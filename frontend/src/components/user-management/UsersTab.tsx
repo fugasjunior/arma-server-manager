@@ -16,6 +16,15 @@ import EditUserRolesDialog from "./EditUserRolesDialog";
 import ResetPasswordDialog from "./ResetPasswordDialog";
 import {useAuthConfig} from "../../hooks/queries/useAuthConfig";
 
+const deleteDescription = (user: UserDto | null): string => {
+    const base = `Delete user "${user?.username}"? This cannot be undone.`;
+    if (user?.authSource !== AuthSource.Oidc) return base;
+    // Accounts of SSO users are created on login, so deleting does not revoke access
+    return `${base} This user signs in with single sign-on: the account is recreated on their next login`
+        + (user.rolesManagedExternally ? " with the same roles." : ".")
+        + " To revoke access, disable the user instead.";
+};
+
 type UsersTabProps = {
     users: UserDto[];
     roles: RoleDto[];
@@ -131,7 +140,7 @@ export default function UsersTab({users, roles}: UsersTabProps) {
             <ConfirmationDialog
                 open={!!deleteUser}
                 title="Delete user"
-                description={`Delete user "${deleteUser?.username}"? This cannot be undone.`}
+                description={deleteDescription(deleteUser)}
                 actionLabel="Delete"
                 actionButtonColor="error"
                 onClose={() => setDeleteUser(null)}

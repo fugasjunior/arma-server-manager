@@ -20,8 +20,8 @@ class OidcLoginFailureHandler : AuthenticationFailureHandler {
         val code = (exception as? OAuth2AuthenticationException)?.error?.errorCode
             ?.takeIf { it in OidcLoginError.KNOWN_CODES }
             ?: OidcLoginError.SSO_FAILED
-        log.warn("Single sign-on login failed ({}): {}", code, exception.message)
-        response.sendRedirect("${request.contextPath}/login?error=$code")
+        log.warn("Single sign-on login failed ({}): {}", code, logSafe(exception.message))
+        response.sendRedirect("/login?error=$code")
     }
 
     companion object {

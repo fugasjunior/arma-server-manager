@@ -24,8 +24,8 @@ class OidcClientRegistrationConfig {
             .bind("spring.security.oauth2.client", OAuth2ClientProperties::class.java)
             .get()
             .apply { validate() }
-        return LazyOidcClientRegistrationRepository {
+        return LazyOidcClientRegistrationRepository(resolve = {
             OAuth2ClientPropertiesMapper(properties).asClientRegistrations().getValue(AuthSettings.OIDC_REGISTRATION_ID)
-        }
+        })
     }
 }

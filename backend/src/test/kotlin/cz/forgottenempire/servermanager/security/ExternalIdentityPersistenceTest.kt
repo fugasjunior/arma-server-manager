@@ -66,6 +66,22 @@ class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
     }
 
     @Test
+    fun `IdP group names match exactly, not case- or accent-insensitively`() {
+        val admins = saveRole("idp-exact", setOf("admins"))
+
+        assertThat(roleRepository.findDistinctByIdpGroupsIn(listOf("ADMINS", "Admins", "ádmins", "admins "))).isEmpty()
+        assertThat(roleRepository.findDistinctByIdpGroupsIn(listOf("admins"))).extracting<Long> { it.id }
+            .containsExactly(admins.id)
+    }
+
+    @Test
+    fun `groups differing only in case can be linked to the same role`() {
+        val role = saveRole("idp-case", setOf("Admins", "admins"))
+
+        assertThat(roleRepository.findById(role.id).orElseThrow().idpGroups).containsExactlyInAnyOrder("Admins", "admins")
+    }
+
+    @Test
     fun `OIDC user cannot log in through the local login form`() {
         saveOidcUser("oidc-bob", "https://idp.example.com", "sub-456")
 

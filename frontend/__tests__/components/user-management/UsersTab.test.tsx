@@ -1,5 +1,6 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import UsersTab from '../../../src/components/user-management/UsersTab';
@@ -63,6 +64,38 @@ describe('UsersTab', () => {
         renderUsersTab();
 
         expect(screen.getAllByTitle('Reset password')).toHaveLength(1);
+    });
+
+    test('delete dialog explains that SSO accounts are recreated and suggests disabling', async () => {
+        const user = userEvent.setup();
+        mockUseAuthConfig.mockReturnValue(authConfigQuery(LOCAL_AND_SSO));
+        renderUsersTab();
+
+        await user.click(screen.getAllByTitle('Delete')[1]);
+
+        expect(screen.getByText(/recreated on their next login with the same roles/)).toBeInTheDocument();
+        expect(screen.getByText(/disable the user instead/)).toBeInTheDocument();
+    });
+
+    test('delete dialog for local user has no SSO hint', async () => {
+        const user = userEvent.setup();
+        const otherLocalUser: UserDto = {...localUser, id: 3, username: 'bob'};
+        mockUseAuthConfig.mockReturnValue(authConfigQuery(LOCAL_AND_SSO));
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <AuthContext.Provider value={{
+                    isLoggedIn: true, isLoadingUser: false,
+                    currentUser: {id: 1, username: 'admin', permissions: ['USER_ADMIN'], roles: []},
+                    hasPermission: () => true, login: async () => undefined, logout: async () => undefined,
+                }}>
+                    <UsersTab users={[localUser, otherLocalUser]} roles={[]}/>
+                </AuthContext.Provider>
+            </QueryClientProvider>
+        );
+
+        await user.click(screen.getAllByTitle('Delete')[1]);
+
+        expect(screen.getByText('Delete user "bob"? This cannot be undone.')).toBeInTheDocument();
     });
 
     test('hides user creation when local login is disabled', () => {

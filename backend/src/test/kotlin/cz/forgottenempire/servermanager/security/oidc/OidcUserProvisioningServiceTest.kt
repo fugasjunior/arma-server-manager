@@ -82,6 +82,14 @@ class OidcUserProvisioningServiceTest {
     }
 
     @Test
+    fun `username with control characters is rejected`() {
+        assertRejected(OidcLoginError.INVALID_USERNAME) {
+            service().provision(oidcUser("sub-1", mapOf("preferred_username" to "alice\nWARN forged log line")))
+        }
+        verify(userRepository, never()).save(any())
+    }
+
+    @Test
     fun `username already taken by another user is rejected`() {
         `when`(userRepository.existsByUsername("testuser")).thenReturn(true)
 
@@ -97,6 +105,16 @@ class OidcUserProvisioningServiceTest {
         `when`(userRepository.findByExternalIssuerAndExternalSubject(ISSUER, "sub-1")).thenReturn(Optional.of(existing))
 
         assertRejected(OidcLoginError.ACCOUNT_DISABLED) { service().provision(oidcUser("sub-1")) }
+    }
+
+    @Test
+    fun `disabled user is reported as disabled even without a matching group`() {
+        val existing = localOidcUser("alice", "sub-1").apply { isEnabled = false }
+        `when`(userRepository.findByExternalIssuerAndExternalSubject(ISSUER, "sub-1")).thenReturn(Optional.of(existing))
+
+        assertRejected(OidcLoginError.ACCOUNT_DISABLED) {
+            service().provision(oidcUser("sub-1", mapOf("groups" to listOf("unlinked"))))
+        }
     }
 
     @Test

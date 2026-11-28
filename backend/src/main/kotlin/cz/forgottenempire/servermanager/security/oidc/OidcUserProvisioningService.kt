@@ -29,14 +29,14 @@ class OidcUserProvisioningService(
     fun provision(oidcUser: OidcUser): LocalOidcUser {
         val issuer = oidcUser.issuer.toString()
         val subject = oidcUser.subject
+        val existing = userRepository.findByExternalIssuerAndExternalSubject(issuer, subject).orElse(null)
+        if (existing != null && !existing.isEnabled) {
+            OidcLoginError.reject(OidcLoginError.ACCOUNT_DISABLED, "User '${existing.username}' is disabled")
+        }
+        // Resolved before any account is created: without a matching group, no account is created at all
         val mappedRoles = if (authSettings.groupSyncEnabled) resolveMappedRoles(oidcUser) else null
 
-        val user = userRepository.findByExternalIssuerAndExternalSubject(issuer, subject).orElse(null)
-            ?: createUser(oidcUser, issuer, subject)
-
-        if (!user.isEnabled) {
-            OidcLoginError.reject(OidcLoginError.ACCOUNT_DISABLED, "User '${user.username}' is disabled")
-        }
+        val user = existing ?: createUser(oidcUser, issuer, subject)
         if (mappedRoles != null) {
             user.roles = mappedRoles.toHashSet()
         }
@@ -51,7 +51,7 @@ class OidcUserProvisioningService(
         if (roles.isEmpty()) {
             OidcLoginError.reject(
                 OidcLoginError.NO_MATCHING_GROUP,
-                "None of the user's groups $groups is linked to an ASM role"
+                "None of the user's groups ${logSafe(groups)} is linked to an ASM role"
             )
         }
         return roles
@@ -65,13 +65,16 @@ class OidcUserProvisioningService(
 
     private fun createUser(oidcUser: OidcUser, issuer: String, subject: String): User {
         val username = resolveUsername(oidcUser)
-        if (username.length !in USERNAME_LENGTH) {
-            OidcLoginError.reject(OidcLoginError.INVALID_USERNAME, "Username '$username' must be 3-64 characters")
+        if (username.length !in USERNAME_LENGTH || containsControlCharacters(username)) {
+            OidcLoginError.reject(
+                OidcLoginError.INVALID_USERNAME,
+                "Username '${logSafe(username)}' must be 3-64 characters without control characters"
+            )
         }
         if (userRepository.existsByUsername(username)) {
             OidcLoginError.reject(OidcLoginError.USERNAME_TAKEN, "Username '$username' is already taken")
         }
-        log.info("Creating single sign-on user '{}' (issuer {}, subject {})", username, issuer, subject)
+        log.info("Creating single sign-on user '{}' (issuer {}, subject {})", username, issuer, logSafe(subject))
         return User().apply {
             this.username = username
             this.authSource = AuthSource.OIDC
