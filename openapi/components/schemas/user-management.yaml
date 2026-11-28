@@ -18,6 +18,15 @@ UserDto:
     passwordChangedAt:
       type: string
       format: date-time
+    authSource:
+      $ref: '#/AuthSource'
+    rolesManagedExternally:
+      type: boolean
+      description: True when the user's roles are synced from the identity provider and cannot be edited in ASM
+
+AuthSource:
+  type: string
+  enum: [LOCAL, OIDC]
 
 CreateUserRequest:
   type: object
@@ -64,6 +73,11 @@ RoleDto:
       type: array
       items:
         type: string
+    idpGroups:
+      type: array
+      description: Identity provider group names linked to this role (used by OIDC group sync)
+      items:
+        type: string
 
 CreateRoleRequest:
   type: object
@@ -79,6 +93,11 @@ CreateRoleRequest:
       type: array
       items:
         type: string
+    idpGroups:
+      type: array
+      items:
+        type: string
+        maxLength: 255
 
 UpdateRoleRequest:
   type: object
@@ -89,6 +108,13 @@ UpdateRoleRequest:
       type: array
       items:
         type: string
+    idpGroups:
+      type: array
+      nullable: true
+      description: Omit or send null to keep the current groups
+      items:
+        type: string
+        maxLength: 255
 
 PermissionDto:
   type: object
@@ -106,6 +132,8 @@ CurrentUserDto:
       format: int64
     username:
       type: string
+    authSource:
+      $ref: '#/AuthSource'
     permissions:
       type: array
       items:

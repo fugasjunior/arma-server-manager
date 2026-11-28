@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Optional single sign-on via OIDC for advanced setups (e.g. Authentik, Keycloak): users are created on first login, with optional role sync from identity provider groups. Local login is unchanged and remains the default. See [docs/sso-oidc.md](docs/sso-oidc.md)
+
 ## [1.7.0]
 
 ### Added

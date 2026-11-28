@@ -53,6 +53,21 @@ services:
       - STEAM_API_KEY=${STEAM_API_KEY}
       - DATABASE_ENCRYPTION_SECRET
       - TZ=${TIMEZONE}
+      # Optional: session timeout before re-login, e.g. 30m (default 2h)
+      - SERVER_SERVLET_SESSION_TIMEOUT
+      # Optional, advanced: single sign-on via OIDC (see docs/sso-oidc.md). Values come from .env;
+      # anything left unset there is not passed to the container, so local login stays unchanged.
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTID
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTSECRET
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_SCOPE
+      - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_REDIRECTURI
+      - SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_OIDC_ISSUERURI
+      - AUTH_OIDC_DISPLAYNAME
+      - AUTH_OIDC_GROUPSYNC
+      - AUTH_OIDC_GROUPSCLAIM
+      - AUTH_OIDC_USERNAMECLAIM
+      - AUTH_LOCALLOGINENABLED
+      - SERVER_FORWARDHEADERSSTRATEGY
       # Optional: force the uid/gid the app runs as. Leave unset to auto-detect
       # from the owner of STORAGE_PATH. Only needed if that dir is root-owned.
       # - PUID=${PUID}

@@ -1,8 +1,10 @@
 import {ChangeEvent, FormEvent, useContext, useState} from 'react';
 import {toast} from "react-toastify";
-import {useNavigate} from "react-router-dom";
-import {Box, Button, Stack, TextField, Typography} from "@mui/material";
+import {useNavigate, useSearchParams} from "react-router-dom";
+import {Alert, Box, Button, Divider, Stack, TextField, Typography} from "@mui/material";
 import {AuthContext} from "../../store/auth-context";
+import {useAuthConfig} from "../../hooks/queries/useAuthConfig";
+import {ssoLoginErrorMessage} from "../../util/ssoLoginErrors";
 
 const Login = () => {
 
@@ -12,6 +14,13 @@ const Login = () => {
     const authCtx = useContext(AuthContext);
 
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams();
+    const ssoError = ssoLoginErrorMessage(searchParams.get("error"));
+
+    // Local login is the default; it stays visible while the config loads or if the request fails.
+    const {data: authConfig} = useAuthConfig();
+    const localLoginEnabled = authConfig?.localLoginEnabled ?? true;
+    const oidcEnabled = authConfig?.oidcEnabled ?? false;
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -48,24 +57,37 @@ const Login = () => {
             alignContent: "center"
         }}>
 
-            <form onSubmit={handleSubmit}>
-                <Stack spacing={2}>
-                    <Typography variant="h4" component="h2">
-                        Log in
-                    </Typography>
-                    <TextField type="text" id="username" name="username" placeholder="Enter username"
-                               label="User name"
-                               required
-                               value={username}
-                               onChange={handleUsernameChange}/>
-                    <TextField type="password" id="password" name="password" placeholder="Password"
-                               label="Password"
-                               required
-                               value={password}
-                               onChange={handlePasswordChange}/>
-                    <Button fullWidth variant="contained" size="large" type="submit" data-testid="login-submit" disabled={authCtx.isLoadingUser}>Submit</Button>
-                </Stack>
-            </form>
+            <Stack spacing={2}>
+                <Typography variant="h4" component="h2">
+                    Log in
+                </Typography>
+                {ssoError && <Alert severity="error">{ssoError}</Alert>}
+                {localLoginEnabled && (
+                    <form onSubmit={handleSubmit}>
+                        <Stack spacing={2}>
+                            <TextField type="text" id="username" name="username" placeholder="Enter username"
+                                       label="User name"
+                                       required
+                                       value={username}
+                                       onChange={handleUsernameChange}/>
+                            <TextField type="password" id="password" name="password" placeholder="Password"
+                                       label="Password"
+                                       required
+                                       value={password}
+                                       onChange={handlePasswordChange}/>
+                            <Button fullWidth variant="contained" size="large" type="submit" data-testid="login-submit" disabled={authCtx.isLoadingUser}>Submit</Button>
+                        </Stack>
+                    </form>
+                )}
+                {localLoginEnabled && oidcEnabled && <Divider>or</Divider>}
+                {oidcEnabled && (
+                    // Full page navigation: the backend redirects to the identity provider
+                    <Button fullWidth variant={localLoginEnabled ? "outlined" : "contained"} size="large"
+                            href={authConfig?.oidcLoginUrl} data-testid="sso-login">
+                        Sign in with {authConfig?.oidcDisplayName}
+                    </Button>
+                )}
+            </Stack>
         </Box>
     );
 };

@@ -74,6 +74,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'org.springframework.boot:spring-boot-starter-freemarker'
@@ -97,6 +98,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client-test'
+    testImplementation 'no.nav.security:mock-oauth2-server:7.0.2'
     testImplementation 'org.testcontainers:junit-jupiter:1.20.4'
     testImplementation 'org.testcontainers:mysql:1.20.4'
     testImplementation 'io.rest-assured:rest-assured:5.5.0'
@@ -137,6 +140,7 @@ openApiGenerate {
         'ServerType'       : 'cz.forgottenempire.servermanager.common.ServerType',
         'InstallationStatus': 'cz.forgottenempire.servermanager.common.InstallationStatus',
         'ErrorStatus'      : 'cz.forgottenempire.servermanager.steamcmd.ErrorStatus',
+        'AuthSource'       : 'cz.forgottenempire.servermanager.security.user.AuthSource',
     ]
 }
 

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -88,7 +89,7 @@ class RoleServiceTest {
             return r;
         });
 
-        Role result = roleService.createRole("CustomRole", "A custom role", Arrays.asList("SERVER_VIEW", "SERVER_OPERATE"));
+        Role result = roleService.createRole("CustomRole", "A custom role", Arrays.asList("SERVER_VIEW", "SERVER_OPERATE"), null);
 
         assertEquals("CustomRole", result.getName());
         assertEquals("A custom role", result.getDescription());
@@ -104,7 +105,7 @@ class RoleServiceTest {
         when(roleRepository.findByName("CustomRole")).thenReturn(Optional.of(existing));
 
         ResponseStatusException e = assertThrows(ResponseStatusException.class,
-                () -> roleService.createRole("CustomRole", "Description", List.of()));
+                () -> roleService.createRole("CustomRole", "Description", List.of(), null));
         assertEquals("Role name already in use: CustomRole", e.getReason());
     }
 
@@ -114,7 +115,7 @@ class RoleServiceTest {
         when(permissionRepository.findById("UNKNOWN_PERM")).thenReturn(Optional.empty());
 
         ResponseStatusException e = assertThrows(ResponseStatusException.class,
-                () -> roleService.createRole("CustomRole", "Description", List.of("UNKNOWN_PERM")));
+                () -> roleService.createRole("CustomRole", "Description", List.of("UNKNOWN_PERM"), null));
         assertEquals("Unknown permission: UNKNOWN_PERM", e.getReason());
     }
 
@@ -129,7 +130,7 @@ class RoleServiceTest {
         when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
         when(roleRepository.save(any())).thenReturn(role);
 
-        Role result = roleService.updateRole(1L, "New description", null);
+        Role result = roleService.updateRole(1L, "New description", null, null);
 
         assertEquals("New description", result.getDescription());
         verify(roleRepository).save(role);
@@ -146,10 +147,47 @@ class RoleServiceTest {
         when(permissionRepository.findById("SERVER_VIEW")).thenReturn(Optional.of(perm));
         when(roleRepository.save(any())).thenReturn(role);
 
-        roleService.updateRole(1L, null, List.of("SERVER_VIEW"));
+        roleService.updateRole(1L, null, List.of("SERVER_VIEW"), null);
 
         assertEquals(1, role.getPermissions().size());
         verify(roleRepository).save(role);
+    }
+
+    @Test
+    void createRole_normalizesIdpGroups() {
+        when(roleRepository.findByName("SsoRole")).thenReturn(Optional.empty());
+        when(roleRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Role result = roleService.createRole("SsoRole", null, List.of(),
+                List.of(" asm-admins ", "", "asm-admins", "/asm/ops"));
+
+        assertThat(result.getIdpGroups()).containsExactlyInAnyOrder("asm-admins", "/asm/ops");
+    }
+
+    @Test
+    void updateRole_nullIdpGroupsKeepsExisting() {
+        Role role = new Role();
+        role.setId(1L);
+        role.setIdpGroups(new HashSet<>(Set.of("asm-admins")));
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+        when(roleRepository.save(any())).thenReturn(role);
+
+        roleService.updateRole(1L, "New description", null, null);
+
+        assertThat(role.getIdpGroups()).containsExactly("asm-admins");
+    }
+
+    @Test
+    void updateRole_replacesIdpGroups() {
+        Role role = new Role();
+        role.setId(1L);
+        role.setIdpGroups(new HashSet<>(Set.of("asm-admins")));
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+        when(roleRepository.save(any())).thenReturn(role);
+
+        roleService.updateRole(1L, null, null, List.of("asm-operators"));
+
+        assertThat(role.getIdpGroups()).containsExactly("asm-operators");
     }
 
     @Test

@@ -9,13 +9,18 @@ import cz.forgottenempire.servermanager.security.role.Role;
 import cz.forgottenempire.servermanager.security.user.User;
 import org.springframework.stereotype.Component;
 
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
 public class UserManagementMapper {
+
+    private final AuthSettings authSettings;
+
+    public UserManagementMapper(AuthSettings authSettings) {
+        this.authSettings = authSettings;
+    }
 
     public UserDto toUserDto(User user) {
         UserDto dto = new UserDto();
@@ -27,6 +32,8 @@ public class UserManagementMapper {
         dto.setPasswordChangedAt(user.getPasswordChangedAt() != null
                 ? user.getPasswordChangedAt().atOffset(ZoneOffset.UTC) : null);
         dto.setRoles(user.getRoles().stream().map(this::toRoleDto).collect(Collectors.toList()));
+        dto.setAuthSource(user.getAuthSource());
+        dto.setRolesManagedExternally(authSettings.rolesManagedExternally(user));
         return dto;
     }
 
@@ -39,6 +46,7 @@ public class UserManagementMapper {
         dto.setPermissions(role.getPermissions().stream()
                 .map(Permission::getCode)
                 .collect(Collectors.toList()));
+        dto.setIdpGroups(role.getIdpGroups().stream().sorted().collect(Collectors.toList()));
         return dto;
     }
 
@@ -53,6 +61,7 @@ public class UserManagementMapper {
         CurrentUserDto dto = new CurrentUserDto();
         dto.setId(user.getId());
         dto.setUsername(user.getUsername());
+        dto.setAuthSource(user.getAuthSource());
         dto.setPermissions(List.copyOf(user.getPermissionCodes()));
         dto.setRoles(user.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
         return dto;
