@@ -1,4 +1,5 @@
 import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Typography} from "@mui/material";
+import {MuiChipsInput} from "mui-chips-input";
 import {useState, useEffect} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {rolesApi} from "../../api/client";
@@ -6,6 +7,10 @@ import {queryKeys} from "../../api/queryKeys";
 import {toast} from "react-toastify";
 import {RoleDto, PermissionDto} from "../../api/generated";
 import ListBuilder from "../../UI/ListBuilder/ListBuilder";
+import {useAuthConfig} from "../../hooks/queries/useAuthConfig";
+
+const normalizeGroups = (groups: string[]): string[] =>
+    [...new Set(groups.map(group => group.trim()).filter(group => group.length > 0))];
 
 type RoleFormDialogProps = {
     open: boolean;
@@ -19,18 +24,31 @@ export default function RoleFormDialog({open, role, permissions, onClose}: RoleF
     const [roleName, setRoleName] = useState("");
     const [roleDescription, setRoleDescription] = useState("");
     const [rolePermissions, setRolePermissions] = useState<string[]>([]);
+    const [roleIdpGroups, setRoleIdpGroups] = useState<string[]>([]);
+    const [pendingIdpGroup, setPendingIdpGroup] = useState("");
+    const {data: authConfig} = useAuthConfig();
+    const oidcEnabled = authConfig?.oidcEnabled ?? false;
 
     useEffect(() => {
         if (role) {
             setRoleName(role.name ?? "");
             setRoleDescription(role.description ?? "");
             setRolePermissions(role.permissions ?? []);
+            setRoleIdpGroups(role.idpGroups ?? []);
+            setPendingIdpGroup("");
         } else {
             setRoleName("");
             setRoleDescription("");
             setRolePermissions([]);
+            setRoleIdpGroups([]);
+            setPendingIdpGroup("");
         }
     }, [role, open]);
+
+    // Typed-but-uncommitted text counts too: the chip input commits on click-away, which fires
+    // only after the Save button's click handler. Omitted when OIDC is off, so the backend keeps
+    // any existing group links untouched.
+    const idpGroupsPayload = oidcEnabled ? normalizeGroups([...roleIdpGroups, pendingIdpGroup]) : undefined;
 
     const toPermElem = (p: PermissionDto) => ({
         id: p.code!,
@@ -51,6 +69,7 @@ export default function RoleFormDialog({open, role, permissions, onClose}: RoleF
                 name: roleName,
                 description: roleDescription,
                 permissions: rolePermissions,
+                idpGroups: idpGroupsPayload,
             }
         }),
         onSuccess: () => {
@@ -66,6 +85,7 @@ export default function RoleFormDialog({open, role, permissions, onClose}: RoleF
             updateRoleRequest: {
                 description: roleDescription,
                 permissions: rolePermissions,
+                idpGroups: idpGroupsPayload,
             }
         }),
         onSuccess: () => {
@@ -118,6 +138,22 @@ export default function RoleFormDialog({open, role, permissions, onClose}: RoleF
                     sx={{mb: 2}}
                     disabled={isLoading}
                 />
+                {oidcEnabled && (
+                    // addOnBlur: typed text becomes a group when the field loses focus (same as launch parameters)
+                    <MuiChipsInput
+                        label="Identity provider groups"
+                        helperText="With group sync enabled, members of these groups get this role."
+                        value={roleIdpGroups}
+                        onChange={groups => setRoleIdpGroups(normalizeGroups(groups))}
+                        inputValue={pendingIdpGroup}
+                        onInputChange={setPendingIdpGroup}
+                        addOnBlur
+                        disabled={isLoading}
+                        fullWidth
+                        size="small"
+                        sx={{mb: 2}}
+                    />
+                )}
                 <Typography variant="h6" sx={{mb: 1}}>
                     Permissions
                 </Typography>

@@ -251,6 +251,16 @@ All OIDC UI is conditional. With default config (OIDC off) every screen below re
 
 **Done when:** `npm test` green, manual run against the Keycloak dev realm.
 
+**Implementation notes (done):**
+- `hooks/queries/useAuthConfig.ts` (TanStack Query, `staleTime: Infinity`, no retry) is shared by Login, UsersTab and RoleFormDialog. The API client interceptor skips the error toast for `/auth/config`, so a failure silently falls back to the local form.
+- Error messages live in `util/ssoLoginErrors.ts`; unknown codes show the generic `sso_failed` text.
+- RoleFormDialog sends `idpGroups` only when OIDC is enabled (otherwise omitted, so the backend keeps existing links). The field uses MUI 9 `Autocomplete` (`multiple`, `freeSolo`, `renderValue`); values are trimmed and blanks dropped.
+- UsersTab: the "SSO" chip shows only when OIDC is enabled; "Edit roles" is disabled with a hint when `rolesManagedExternally`; "Reset password" is hidden for SSO users; "New user" is hidden when local login is disabled.
+- Tests: 15 new Jest tests (Login 6, ProfilePage 2, UsersTab 4, RoleFormDialog 3); shared mock helper `__tests__/helpers/authConfigQuery.ts`. Full suite: 257 passing. ESLint: no new findings (3 pre-existing in `Login.tsx` / `RoleFormDialog.tsx`, left untouched).
+- Manual browser run against the Keycloak dev realm: done by the user (2026-11-28). Fixes from it:
+  - Vite proxy for `/oauth2` and `/login/oauth2` uses `changeOrigin: false`. With `true`, the backend saw `Host: localhost:8080` and redirected to :8080 after login, because Boot's Tomcat sends absolute redirects.
+  - The groups field uses `MuiChipsInput` with `addOnBlur`, consistent with custom launch parameters. The library commits on click-away (a document `click` listener), which fires *after* the Save button's handler, so the dialog also tracks the uncommitted input (`inputValue`/`onInputChange`) and includes it in the payload. The server form doesn't need this because its Save is a form submit, which fires after the click finishes.
+
 ---
 
 ## Phase 6: Documentation

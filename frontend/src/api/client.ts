@@ -5,6 +5,7 @@ import {
     ApplicationLogApi,
     AppSettingsApi,
     ArmaLauncherPresetApi,
+    AuthApi,
     Configuration,
     HeadlessClientApi,
     KeysApi,
@@ -35,9 +36,11 @@ apiAxiosInstance.interceptors.response.use(undefined, (error) => {
 
     // Skip toast for login endpoint errors (handled by component)
     const isLoginEndpoint = error.config?.url?.includes('/login');
+    // Skip toast for login method discovery — the login page falls back to the local login form
+    const isAuthConfigEndpoint = error.config?.url?.includes('/auth/config');
     // Skip toast for local-mod 409 — component shows overwrite dialog instead
     const isLocalModConflict = error.config?.url?.includes('/local-mod') && error.response?.status === 409;
-    if (isLoginEndpoint || isLocalModConflict) {
+    if (isLoginEndpoint || isAuthConfigEndpoint || isLocalModConflict) {
         return Promise.reject(error);
     }
 
@@ -82,3 +85,4 @@ export const systemApi = new SystemApi(apiConfig, "", apiAxiosInstance);
 export const usersApi = new UsersApi(apiConfig, "", apiAxiosInstance);
 export const rolesApi = new RolesApi(apiConfig, "", apiAxiosInstance);
 export const permissionsApi = new PermissionsApi(apiConfig, "", apiAxiosInstance);
+export const authApi = new AuthApi(apiConfig, "", apiAxiosInstance);

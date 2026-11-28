@@ -2,12 +2,14 @@ import {createContext, useCallback, useEffect, useState} from "react";
 import {usersApi} from "../api/client";
 import {login as loginService, logout as logoutService} from "../services/authService";
 import {useQueryClient} from "@tanstack/react-query";
+import {AuthSource} from "../api/generated";
 
 interface CurrentUser {
     id: number;
     username: string;
     permissions: string[];
     roles: string[];
+    authSource?: AuthSource;
 }
 
 interface AuthContextType {

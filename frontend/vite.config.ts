@@ -15,15 +15,17 @@ export default defineConfig({
                 changeOrigin: true,
                 secure: false
             },
-            // Optional single sign-on (OIDC): login start and callback are handled by the backend
+            // Optional single sign-on (OIDC): login start and callback are handled by the backend.
+            // changeOrigin stays false so the backend sees Host localhost:5173 and redirects back
+            // to the dev server (not to :8080) after login.
             '/oauth2': {
                 target: 'http://localhost:8080',
-                changeOrigin: true,
+                changeOrigin: false,
                 secure: false
             },
             '/login/oauth2': {
                 target: 'http://localhost:8080',
-                changeOrigin: true,
+                changeOrigin: false,
                 secure: false
             }
         }
