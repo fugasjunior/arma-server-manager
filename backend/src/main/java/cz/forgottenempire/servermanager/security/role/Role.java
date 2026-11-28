@@ -35,4 +35,9 @@ public class Role {
             joinColumns = @JoinColumn(name = "role_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_code"))
     private Set<Permission> permissions = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "role_idp_groups", joinColumns = @JoinColumn(name = "role_id"))
+    @Column(name = "group_name", nullable = false)
+    private Set<String> idpGroups = new HashSet<>();
 }
