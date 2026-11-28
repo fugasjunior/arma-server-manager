@@ -1,0 +1,27 @@
+# Local Keycloak for developing/testing the optional OIDC login. Not for production.
+#
+#   docker compose -f docker-compose.oidc-dev.yml up -d
+#
+# Admin console: http://localhost:8180 (admin / admin), realm "asm".
+# Users (password = username): alice (group asm-admins), bob (group asm-operators), carol (no group).
+#
+# Add to config/application.properties:
+#   spring.security.oauth2.client.registration.oidc.client-id=asm
+#   spring.security.oauth2.client.registration.oidc.client-secret=asm-dev-secret
+#   spring.security.oauth2.client.registration.oidc.scope=openid,profile,email
+#   # Vite dev server; use http://localhost:8080/... when running the built app
+#   spring.security.oauth2.client.registration.oidc.redirect-uri=http://localhost:5173/login/oauth2/code/oidc
+#   spring.security.oauth2.client.provider.oidc.issuer-uri=http://localhost:8180/realms/asm
+#   # optional: roles from groups (link asm-admins / asm-operators to roles in ASM first)
+#   auth.oidc.group-sync=true
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./dev/keycloak:/opt/keycloak/data/import:ro

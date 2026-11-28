@@ -2,6 +2,8 @@ package cz.forgottenempire.servermanager.security;
 
 import cz.forgottenempire.servermanager.security.user.JpaUserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
+import cz.forgottenempire.servermanager.security.oidc.LocalOidcUserService;
+import cz.forgottenempire.servermanager.security.oidc.OidcLoginFailureHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -39,17 +41,26 @@ class WebSecurityConfig {
     private final String corsAllowedOriginPatterns;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
+    private final AuthSettings authSettings;
+    private final LocalOidcUserService localOidcUserService;
+    private final OidcLoginFailureHandler oidcLoginFailureHandler;
 
     @Autowired
     public WebSecurityConfig(
             JpaUserDetailsService userDetailsService,
             @Value("${cors.allowedOriginPatterns:*}") String corsAllowedOriginPatterns,
             RestAuthenticationEntryPoint authenticationEntryPoint,
-            RestAccessDeniedHandler accessDeniedHandler) {
+            RestAccessDeniedHandler accessDeniedHandler,
+            AuthSettings authSettings,
+            LocalOidcUserService localOidcUserService,
+            OidcLoginFailureHandler oidcLoginFailureHandler) {
         this.userDetailsService = userDetailsService;
         this.corsAllowedOriginPatterns = corsAllowedOriginPatterns;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
+        this.authSettings = authSettings;
+        this.localOidcUserService = localOidcUserService;
+        this.oidcLoginFailureHandler = oidcLoginFailureHandler;
     }
 
     @Bean
@@ -59,7 +70,7 @@ class WebSecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) {
-        return http
+        http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
@@ -93,8 +104,19 @@ class WebSecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
-                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
-                .build();
+                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
+        if (authSettings.getOidcEnabled()) {
+            configureOidcLogin(http);
+        }
+        return http.build();
+    }
+
+    private void configureOidcLogin(HttpSecurity http) {
+        http.oauth2Login(oauth2 -> oauth2
+                .loginPage("/login") // SPA route; also prevents Spring's generated login page
+                .userInfoEndpoint(userInfo -> userInfo.oidcUserService(localOidcUserService))
+                .defaultSuccessUrl("/", true)
+                .failureHandler(oidcLoginFailureHandler));
     }
 
     @Bean

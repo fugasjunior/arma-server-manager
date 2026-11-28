@@ -209,6 +209,14 @@ Vite dev proxy (`frontend/vite.config.ts`): also proxy `/oauth2` and `/login/oau
 
 ---
 
+**Implementation notes (done):**
+- Files in `security/oidc/`: `LocalOidcUser`, `OidcUserProvisioningService`, `LocalOidcUserService` (delegates to `OidcUserService`), `OidcLoginFailureHandler`, `OidcLoginError` (codes + `reject`). `WebSecurityConfig.configureOidcLogin` runs only when `AuthSettings.oidcEnabled`.
+- The failure handler passes only the known codes through; anything else (IdP or Spring errors) becomes `sso_failed` and is logged at WARN.
+- Flow tests share `AbstractOidcFlowTest` (mock-oauth2-server, `RANDOM_PORT`). `OidcLoginFlowTest` covers sync off; `OidcGroupSyncFlowTest` covers sync on.
+- Manual check against the dev Keycloak (`docker-compose.oidc-dev.yml`, image `26.8.1`), done as a scripted throwaway test with ASM on port 5173: alice (`asm-admins`, linked to a role) got that role's permissions; carol (no group) was redirected to `no_matching_group`. Keycloak's login cookies are `Secure`, so a scripted Java client on plain-http localhost must strip that attribute (browsers treat localhost as secure). Not an issue for real browsers.
+
+---
+
 ## Phase 4: Disable local login
 
 - `auth.local-login-enabled=false` → `formLogin` is not configured; `POST /api/login` no longer authenticates.
@@ -258,5 +266,7 @@ All OIDC UI is conditional. With default config (OIDC off) every screen below re
 ## Out of scope (v1)
 Trusted-proxy header auth · SAML · multiple providers · RP-initiated / back-channel logout · plain-OAuth2 providers (Discord) and providers without groups for sync (Google works only with sync off) · SCIM · linking existing local accounts to OIDC identities · updating username from IdP claims · nested claim paths (e.g. Keycloak `realm_access.roles`), pending reporter's IdP answer · E2E (Playwright) coverage of the SSO flow.
 
-## Pending external input
-Reporter's IdP and role-management preference (asked on issue #184). It's not blocking. It may add nested-claim support or a second dev IdP (e.g. Authentik).
+## External input (answered 2026-11-28)
+The reporter on issue #184 uses **Authentik** and wants automatic role sync (roles added and removed from Authentik groups) **as an optional setting**, so others can keep managing roles manually. This matches the design as is: `auth.oidc.group-sync` is opt-in and authoritative; no change needed. Nested-claim support stays out of scope.
+
+To do in Phase 6: confirm from Authentik's docs (or a local Authentik instance) how its default scope mappings emit the `groups` claim and which scope is needed. Document the Authentik setup (provider, application, redirect URI, groups) as a first-class example next to Keycloak.
