@@ -20,7 +20,7 @@ const ssoUser: UserDto = {
     authSource: AuthSource.Oidc, rolesManagedExternally: true,
 };
 
-function renderUsersTab() {
+function renderUsersTab(users: UserDto[] = [localUser, ssoUser]) {
     render(
         <QueryClientProvider client={new QueryClient()}>
             <AuthContext.Provider value={{
@@ -31,7 +31,7 @@ function renderUsersTab() {
                 login: async () => undefined,
                 logout: async () => undefined,
             }}>
-                <UsersTab users={[localUser, ssoUser]} roles={[]}/>
+                <UsersTab users={users} roles={[]}/>
             </AuthContext.Provider>
         </QueryClientProvider>
     );
@@ -81,17 +81,7 @@ describe('UsersTab', () => {
         const user = userEvent.setup();
         const otherLocalUser: UserDto = {...localUser, id: 3, username: 'bob'};
         mockUseAuthConfig.mockReturnValue(authConfigQuery(LOCAL_AND_SSO));
-        render(
-            <QueryClientProvider client={new QueryClient()}>
-                <AuthContext.Provider value={{
-                    isLoggedIn: true, isLoadingUser: false,
-                    currentUser: {id: 1, username: 'admin', permissions: ['USER_ADMIN'], roles: []},
-                    hasPermission: () => true, login: async () => undefined, logout: async () => undefined,
-                }}>
-                    <UsersTab users={[localUser, otherLocalUser]} roles={[]}/>
-                </AuthContext.Provider>
-            </QueryClientProvider>
-        );
+        renderUsersTab([localUser, otherLocalUser]);
 
         await user.click(screen.getAllByTitle('Delete')[1]);
 

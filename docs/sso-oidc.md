@@ -83,13 +83,9 @@ that file.
    (confidential) and **Standard flow**.
 2. **Valid redirect URIs:** the exact ASM callback URL. Copy the client secret from the *Credentials* tab.
 3. For group sync: in the client's **Client scopes** tab open **`asm-dedicated` → Add mapper → By configuration →
-   Group Membership**. Set the
-   token claim name to `groups`, turn **Full group path off** (otherwise names look like `/asm-admins`), and enable
-   *Add to ID token* and *Add to userinfo*.
+   Group Membership**. Set the token claim name to `groups`, turn **Full group path off** (otherwise names look like
+   `/asm-admins`), and enable *Add to ID token* and *Add to userinfo*.
 4. The issuer URL is `https://<keycloak-host>/realms/<realm>`.
-
-A ready-made local Keycloak for trying this out is in `docker-compose.oidc-dev.yml` (see the comment at the top of
-that file).
 
 ## 2. Configure ASM
 

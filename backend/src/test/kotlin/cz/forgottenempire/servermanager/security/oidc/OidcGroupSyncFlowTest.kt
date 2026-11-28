@@ -2,17 +2,53 @@ package cz.forgottenempire.servermanager.security.oidc
 
 import cz.forgottenempire.servermanager.security.permission.PermissionRepository
 import cz.forgottenempire.servermanager.security.role.Role
+import cz.forgottenempire.servermanager.security.user.User
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.TestPropertySource
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 /** OIDC enabled with group sync: roles follow IdP groups on every login. */
-@TestPropertySource(properties = ["auth.oidc.group-sync=true"])
+@TestPropertySource(properties = ["auth.oidc.group-sync=true", "auth.oidc.display-name=Community SSO"])
 class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
 
     @Autowired
     private lateinit var permissionRepository: PermissionRepository
+
+    private val createdLocalUserIds = mutableListOf<Long>()
+
+    @AfterEach
+    fun deleteLocalUsers() {
+        userRepository.deleteAllById(createdLocalUserIds)
+    }
+
+    @Test
+    fun `auth config reports single sign-on alongside local login`() {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/auth/config"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.localLoginEnabled").value(true))
+            .andExpect(jsonPath("$.oidcEnabled").value(true))
+            .andExpect(jsonPath("$.oidcDisplayName").value("Community SSO"))
+            .andExpect(jsonPath("$.oidcLoginUrl").value("/oauth2/authorization/oidc"))
+    }
+
+    @Test
+    fun `roles of synced SSO users are read-only for admins, local users stay editable`() {
+        saveRole("SsoViewers", "asm-viewers", "SERVER_VIEW")
+        newBrowser().ssoLogin("sub-jill", mapOf("preferred_username" to "sso-jill", "groups" to listOf("asm-viewers")))
+        val ssoUserId = userRepository.findByUsername("sso-jill").orElseThrow().id
+        val localUserId = userRepository.save(User().apply { username = "local-frank"; passwordHash = "unused" }).id
+        createdLocalUserIds += localUserId
+
+        api().get("/api/users/$ssoUserId").andExpect(jsonPath("$.rolesManagedExternally").value(true))
+        api().put("/api/users/$ssoUserId/roles", """{"roleIds": []}""").andExpect(status().isBadRequest)
+        api().get("/api/users/$localUserId").andExpect(jsonPath("$.rolesManagedExternally").value(false))
+        api().put("/api/users/$localUserId/roles", """{"roleIds": []}""").andExpect(status().isOk)
+    }
 
     @Test
     fun `roles and permissions come from mapped IdP groups`() {

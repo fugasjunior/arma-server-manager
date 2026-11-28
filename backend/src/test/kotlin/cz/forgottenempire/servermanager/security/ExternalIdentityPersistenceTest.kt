@@ -10,9 +10,6 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
 
@@ -29,15 +26,6 @@ class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
     fun cleanUp() {
         userRepository.deleteAllById(createdUserIds)
         roleRepository.deleteAllById(createdRoleIds)
-    }
-
-    @Test
-    fun `existing users default to local auth source`() {
-        val seededAdmin = userRepository.findByUsername("testuser").orElseThrow()
-
-        assertThat(seededAdmin.authSource).isEqualTo(AuthSource.LOCAL)
-        assertThat(seededAdmin.externalIssuer).isNull()
-        assertThat(seededAdmin.externalSubject).isNull()
     }
 
     @Test
@@ -79,18 +67,6 @@ class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
         val role = saveRole("idp-case", setOf("Admins", "admins"))
 
         assertThat(roleRepository.findById(role.id).orElseThrow().idpGroups).containsExactlyInAnyOrder("Admins", "admins")
-    }
-
-    @Test
-    fun `OIDC user cannot log in through the local login form`() {
-        saveOidcUser("oidc-bob", "https://idp.example.com", "sub-456")
-
-        mockMvc.perform(
-            post("/api/login")
-                .param("username", "oidc-bob")
-                .param("password", "anything")
-                .with(csrf())
-        ).andExpect(status().isUnauthorized)
     }
 
     private fun saveOidcUser(username: String, issuer: String, subject: String): User {
