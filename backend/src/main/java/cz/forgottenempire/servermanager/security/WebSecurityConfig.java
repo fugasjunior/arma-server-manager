@@ -4,6 +4,7 @@ import cz.forgottenempire.servermanager.security.user.JpaUserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
 import cz.forgottenempire.servermanager.security.oidc.LocalOidcUserService;
 import cz.forgottenempire.servermanager.security.oidc.OidcLoginFailureHandler;
+import cz.forgottenempire.servermanager.security.oidc.OidcTokenResponseClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
@@ -124,6 +125,7 @@ class WebSecurityConfig {
             oauth2
                     .loginPage("/login") // SPA route; also prevents Spring's generated login page
                     .userInfoEndpoint(userInfo -> userInfo.oidcUserService(localOidcUserService))
+                    .tokenEndpoint(token -> token.accessTokenResponseClient(OidcTokenResponseClient.INSTANCE.create()))
                     .defaultSuccessUrl("/", true)
                     .failureHandler(oidcLoginFailureHandler);
             // Failures when starting the login (e.g. identity provider unreachable) also go back to the login page
