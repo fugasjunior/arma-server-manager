@@ -1,6 +1,7 @@
 package cz.forgottenempire.servermanager.security.user;
 
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
+import cz.forgottenempire.servermanager.security.AuthSettings;
 import cz.forgottenempire.servermanager.security.role.Role;
 import cz.forgottenempire.servermanager.security.role.RoleRepository;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -31,6 +33,9 @@ class UserServiceTest {
 
     @Mock(lenient = true)
     private PasswordEncoder passwordEncoder;
+
+    @Mock(lenient = true)
+    private AuthSettings authSettings;
 
     @InjectMocks
     private UserService userService;
@@ -87,6 +92,7 @@ class UserServiceTest {
 
     @Test
     void createUser_happyPath() {
+        when(authSettings.getLocalLoginEnabled()).thenReturn(true);
         when(userRepository.existsByUsername("alice")).thenReturn(false);
         when(passwordEncoder.encode("password123")).thenReturn("hashed");
         when(userRepository.save(any())).thenAnswer(i -> {
@@ -104,6 +110,7 @@ class UserServiceTest {
 
     @Test
     void createUser_duplicateUsername() {
+        when(authSettings.getLocalLoginEnabled()).thenReturn(true);
         when(userRepository.existsByUsername("alice")).thenReturn(true);
 
         ResponseStatusException e = assertThrows(ResponseStatusException.class,
@@ -218,5 +225,55 @@ class UserServiceTest {
         ResponseStatusException e = assertThrows(ResponseStatusException.class,
                 () -> userService.changeOwnPassword("alice", "wrong_password", "new_password"));
         assertEquals("Current password is incorrect", e.getReason());
+    }
+
+    @Test
+    void createUser_rejectedWhenLocalLoginDisabled() {
+        when(authSettings.getLocalLoginEnabled()).thenReturn(false);
+
+        assertThatThrownBy(() -> userService.createUser("alice", "password123"))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("Local login is disabled");
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void setUserRoles_rejectedWhenRolesManagedExternally() {
+        User user = oidcUser();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(authSettings.rolesManagedExternally(user)).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.setUserRoles(1L, List.of()))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("managed by the identity provider");
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changePassword_rejectedForSsoUser() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(oidcUser()));
+
+        assertThatThrownBy(() -> userService.changePassword(1L, "newpass"))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("single sign-on users");
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changeOwnPassword_rejectedForSsoUser() {
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(oidcUser()));
+
+        assertThatThrownBy(() -> userService.changeOwnPassword("alice", "old_password", "new_password"))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("single sign-on users");
+        verify(userRepository, never()).save(any());
+    }
+
+    private User oidcUser() {
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("alice");
+        user.setAuthSource(AuthSource.OIDC);
+        return user;
     }
 }

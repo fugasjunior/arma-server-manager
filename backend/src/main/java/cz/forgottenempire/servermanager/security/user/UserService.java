@@ -1,6 +1,7 @@
 package cz.forgottenempire.servermanager.security.user;
 
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
+import cz.forgottenempire.servermanager.security.AuthSettings;
 import cz.forgottenempire.servermanager.security.permission.Permission;
 import cz.forgottenempire.servermanager.security.permission.PermissionCode;
 import cz.forgottenempire.servermanager.security.role.Role;
@@ -23,12 +24,15 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthSettings authSettings;
 
     @Autowired
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder,
+                       AuthSettings authSettings) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authSettings = authSettings;
     }
 
     public List<User> getAllUsers() {
@@ -45,6 +49,10 @@ public class UserService {
 
     @Transactional
     public User createUser(String username, String password) {
+        if (!authSettings.getLocalLoginEnabled()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Local login is disabled; users are created automatically on their first single sign-on login");
+        }
         if (userRepository.existsByUsername(username)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken: " + username);
         }
@@ -76,6 +84,10 @@ public class UserService {
     @Transactional
     public User setUserRoles(Long id, List<Long> roleIds) {
         User user = getUser(id);
+        if (authSettings.rolesManagedExternally(user)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Roles of this user are managed by the identity provider");
+        }
         Set<Role> roles = new HashSet<>();
         for (Long roleId : roleIds) {
             roles.add(roleRepository.findById(roleId)
@@ -96,6 +108,7 @@ public class UserService {
     @Transactional
     public void changePassword(Long id, String newPassword) {
         User user = getUser(id);
+        assertLocalUser(user);
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setPasswordChangedAt(LocalDateTime.now());
         userRepository.save(user);
@@ -104,12 +117,20 @@ public class UserService {
     @Transactional
     public void changeOwnPassword(String username, String currentPassword, String newPassword) {
         User user = getUserByUsername(username);
+        assertLocalUser(user);
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setPasswordChangedAt(LocalDateTime.now());
         userRepository.save(user);
+    }
+
+    private void assertLocalUser(User user) {
+        if (user.getAuthSource() != AuthSource.LOCAL) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Password cannot be set for single sign-on users");
+        }
     }
 
     private void assertNotLastAdmin(User user) {

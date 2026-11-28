@@ -1,5 +1,6 @@
 package cz.forgottenempire.servermanager;
 
+import cz.forgottenempire.servermanager.security.AuthProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -11,7 +12,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableScheduling
 @EnableCaching
 @EnableTransactionManagement
-@EnableConfigurationProperties
+@EnableConfigurationProperties(AuthProperties.class)
 public class ServerManagerApplication {
 
     static void main(String[] args) {

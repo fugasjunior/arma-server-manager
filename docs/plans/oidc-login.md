@@ -138,6 +138,12 @@ auth.oidc.group-sync=false
 - `UserService.createUser` → rejected (400) when local login is disabled (creating a local user would be useless).
 - New `AuthConfigController.kt` implementing the generated interface; `WebSecurityConfig` permits `/api/auth/config`.
 
+**Implementation notes (done):**
+- `spring-boot-starter-security-oauth2-client` was added in this phase, not Phase 3. `AuthSettings` needs `ClientRegistrationRepository` to detect whether OIDC is configured; Phase 0 showed the starter is inert without a registration.
+- OIDC detection plus derived flags (`localLoginEnabled`, `groupSyncEnabled`, `rolesManagedExternally(user)`) live in `security/AuthSettings.kt`, used by the mapper, `UserService` and `AuthConfigController`.
+- The `AuthSource` schema is mapped onto the Kotlin enum via `importMappings` (same pattern as `ServerType`).
+- `UpdateRoleRequest.idpGroups` is `nullable: true`, so the generator leaves it `null` when omitted. Without that, omitted arrays default to an empty list. The existing `permissions` field has exactly that pre-existing quirk (omitting it clears permissions); the frontend always sends it. Left unchanged.
+
 **Done when:** unit tests for mapper/guards, integration tests for `GET /auth/config` (unauthenticated 200; default config → `localLoginEnabled=true`, `oidcEnabled=false`), role `idpGroups` CRUD, and guards on an OIDC user created via repository; `:backend:test` green; `npm run generate` compiles.
 
 ---
@@ -145,7 +151,7 @@ auth.oidc.group-sync=false
 ## Phase 3: OIDC login core
 
 ### 3.1 Dependencies
-- `implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'`
+- Main starter already added in Phase 2.
 - Test: `spring-boot-starter-security-oauth2-client-test`, `no.nav.security:mock-oauth2-server:7.0.2`.
 
 ### 3.2 Principal

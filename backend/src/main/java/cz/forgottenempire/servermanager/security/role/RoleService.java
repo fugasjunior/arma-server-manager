@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class RoleService {
@@ -37,7 +38,7 @@ public class RoleService {
     }
 
     @Transactional
-    public Role createRole(String name, String description, List<String> permissionCodes) {
+    public Role createRole(String name, String description, List<String> permissionCodes, List<String> idpGroups) {
         if (roleRepository.findByName(name).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Role name already in use: " + name);
         }
@@ -45,17 +46,21 @@ public class RoleService {
         role.setName(name);
         role.setDescription(description);
         role.setPermissions(resolvePermissions(permissionCodes));
+        role.setIdpGroups(normalizeGroups(idpGroups));
         return roleRepository.save(role);
     }
 
     @Transactional
-    public Role updateRole(Long id, String description, List<String> permissionCodes) {
+    public Role updateRole(Long id, String description, List<String> permissionCodes, List<String> idpGroups) {
         Role role = getRole(id);
         if (description != null) {
             role.setDescription(description);
         }
         if (permissionCodes != null) {
             role.setPermissions(resolvePermissions(permissionCodes));
+        }
+        if (idpGroups != null) {
+            role.setIdpGroups(normalizeGroups(idpGroups));
         }
         return roleRepository.save(role);
     }
@@ -80,5 +85,13 @@ public class RoleService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown permission: " + code)));
         }
         return permissions;
+    }
+
+    private Set<String> normalizeGroups(List<String> groups) {
+        if (groups == null) return new HashSet<>();
+        return groups.stream()
+                .map(String::trim)
+                .filter(group -> !group.isEmpty())
+                .collect(Collectors.toCollection(HashSet::new));
     }
 }

@@ -42,13 +42,13 @@ public class RoleController implements RolesApi {
 
     @Override
     public ResponseEntity<RoleDto> createRole(CreateRoleRequest request) {
-        Role role = roleService.createRole(request.getName(), request.getDescription(), request.getPermissions());
+        Role role = roleService.createRole(request.getName(), request.getDescription(), request.getPermissions(), request.getIdpGroups());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toRoleDto(role));
     }
 
     @Override
     public ResponseEntity<RoleDto> updateRole(Long id, UpdateRoleRequest request) {
-        Role role = roleService.updateRole(id, request.getDescription(), request.getPermissions());
+        Role role = roleService.updateRole(id, request.getDescription(), request.getPermissions(), request.getIdpGroups());
         return ResponseEntity.ok(mapper.toRoleDto(role));
     }
 
