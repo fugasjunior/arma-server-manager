@@ -81,20 +81,6 @@ class WebSecurityConfig {
                         .anyRequest().permitAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authenticationProvider(authenticationProvider())
-                .formLogin(form -> form
-                        .loginProcessingUrl("/api/login")
-                        .successHandler((_, res, auth) -> {
-                            res.setStatus(HttpServletResponse.SC_OK);
-                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            res.setCharacterEncoding("UTF-8");
-                            res.getWriter().write("{\"username\":\"" + auth.getName() + "\"}");
-                        })
-                        .failureHandler((_, res, _) -> {
-                            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            res.setCharacterEncoding("UTF-8");
-                            res.getWriter().write("{\"status\":\"UNAUTHORIZED\",\"message\":\"Invalid username or password\"}");
-                        }))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .invalidateHttpSession(true)
@@ -105,10 +91,30 @@ class WebSecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
                 .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
+        if (authSettings.getLocalLoginEnabled()) {
+            configureLocalLogin(http);
+        }
         if (authSettings.getOidcEnabled()) {
             configureOidcLogin(http);
         }
         return http.build();
+    }
+
+    private void configureLocalLogin(HttpSecurity http) {
+        http.formLogin(form -> form
+                .loginProcessingUrl("/api/login")
+                .successHandler((_, res, auth) -> {
+                    res.setStatus(HttpServletResponse.SC_OK);
+                    res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    res.setCharacterEncoding("UTF-8");
+                    res.getWriter().write("{\"username\":\"" + auth.getName() + "\"}");
+                })
+                .failureHandler((_, res, _) -> {
+                    res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    res.setCharacterEncoding("UTF-8");
+                    res.getWriter().write("{\"status\":\"UNAUTHORIZED\",\"message\":\"Invalid username or password\"}");
+                }));
     }
 
     private void configureOidcLogin(HttpSecurity http) {

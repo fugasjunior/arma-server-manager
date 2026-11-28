@@ -228,6 +228,11 @@ Vite dev proxy (`frontend/vite.config.ts`): also proxy `/oauth2` and `/login/oau
 
 **Done when:** integration tests for disabled form login and for both startup validations.
 
+**Implementation notes (done):**
+- `WebSecurityConfig` adds `formLogin` (`configureLocalLogin`) only when local login is enabled, just as `oauth2Login` is added only when OIDC is enabled.
+- Startup checks are in `security/AuthStartupValidator.kt` (`@PostConstruct`): fail fast with an `IllegalStateException` when local login is disabled without an `oidc` registration; WARN when local login is disabled, sync is on, and no role has IdP groups.
+- The startup checks are covered by unit tests (`AuthStartupValidatorTest`), not integration tests: booting a context that is meant to fail adds nothing over the unit test. `LocalLoginDisabledFlowTest` (integration, mock IdP) covers: `/auth/config` reports SSO only, valid local credentials no longer authenticate, SSO still works.
+
 ---
 
 ## Phase 5: Frontend
