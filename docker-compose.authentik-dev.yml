@@ -44,7 +44,7 @@ services:
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__PASSWORD: authentik
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
 
   worker:
     image: ghcr.io/goauthentik/server:2026.8.5

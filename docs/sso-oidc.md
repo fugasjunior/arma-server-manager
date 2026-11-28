@@ -33,9 +33,19 @@ Create an OIDC client (often called an *application* or *provider*) with:
 | Scopes | `openid`, `profile`, `email` |
 | ID token signing | An **asymmetric key (e.g. RS256)** published via JWKS |
 
+**Restrict who can use the application in the IdP.** ASM creates an account for everyone the IdP lets through.
+Without group sync these accounts have no permissions, but they still fill the user list and claim usernames. Bind the
+application to the users or groups who should have access, and don't allow self-registration (e.g. Authentik
+enrollment flows, Keycloak "User registration") for it.
+
 For group sync, the IdP must also send the user's groups as a **`groups` claim**: a list of group names, in the ID
-token or from the userinfo endpoint. ASM compares group names exactly, so the names you link in ASM must match what
-the IdP sends. Some providers send IDs instead of names; Microsoft Entra ID, for example, sends group object IDs.
+token or from the userinfo endpoint. ASM compares group names **exactly** (case, accents and spaces matter), so the
+names you link in ASM must match what the IdP sends. Some providers send IDs instead of names; Microsoft Entra ID, for
+example, sends group object IDs.
+
+> **Only link groups that only administrators can create and join.** A role linked to a group is granted to anyone
+> in that group. If users can create groups or add themselves to groups in your IdP (self-service groups, or an IdP
+> such as GitLab where users create their own groups), they could give themselves ASM roles.
 
 ### Authentik
 
@@ -56,7 +66,8 @@ the IdP sends. Some providers send IDs instead of names; Microsoft Entra ID, for
 4. The **issuer URL** is `https://<authentik-host>/application/o/<slug>/`, **with** the trailing slash. It must
    match exactly. Check it with:
    `curl https://<authentik-host>/application/o/<slug>/.well-known/openid-configuration` and look at `"issuer"`.
-5. Bind the application to the users or groups that should have access (optional, but recommended).
+5. Bind the application to the users or groups that should have access (see "Restrict who can use the
+   application" above).
 
 If logins fail right away with `invalid_request` and the Authentik server log says
 `Invalid grant_type for provider`, allow the **authorization code** grant type on the provider. Providers created
@@ -138,6 +149,19 @@ The username is taken from the IdP once, when the account is created, and doesn'
 username already belongs to another ASM account (for example a local user with the same name), the SSO login is
 refused. Rename or delete the local account, then sign in again.
 
+**Changing the issuer URL** (for example renaming the Authentik application slug, a new IdP host name, or switching
+from `http://` to `https://`) makes all existing SSO users unknown to ASM: they are identified by issuer plus `sub`,
+and their next login is refused with "username already exists". Before switching, update the stored issuer in the
+database, then restart ASM with the new issuer URL:
+
+```sql
+UPDATE users SET external_issuer = 'https://auth.example.com/application/o/asm/'
+WHERE external_issuer = 'http://auth.example.com/application/o/asm/';
+```
+
+This only works if the user IDs (`sub`) stay the same, which is the case when only the URL changes. A completely new
+IdP creates new accounts.
+
 ## 3. Group sync and the first admin
 
 Group sync refuses everyone until at least one group is linked to a role, so set up the links **before** enabling
@@ -161,6 +185,11 @@ Without group sync, the first SSO login creates an account with no roles. Promot
 
 Only disable local login after SSO works and at least one SSO account has the Admin role (via group sync or
 promoted manually). ASM refuses to start if local login is disabled without OIDC configured.
+
+With group sync, **the IdP decides who is an admin**. ASM's "at least one admin" protection only covers changes
+made in ASM. If everyone is removed from the group linked to the Admin role, the next logins take Admin away from
+all SSO users. Group sync never changes local accounts, so keep the local admin account with the Admin role as a
+way back in.
 
 **Recovery:** set `AUTH_LOCALLOGINENABLED=true` (or remove the line) and restart ASM. The local admin account still
 exists and works again.
@@ -194,7 +223,8 @@ proxy_set_header X-Forwarded-Host $host;
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
-Only use this if ASM is reachable **only** through the proxy, otherwise clients can send these headers themselves.
+Only use this if ASM is reachable **only** through the proxy, and the proxy **replaces** any `X-Forwarded-*`
+headers sent by clients (the nginx lines above do). Otherwise clients can set these headers themselves.
 With the default `network_mode: host`, make sure port 8080 isn't reachable from the internet, e.g. with a firewall.
 
 ## Logging out
@@ -203,9 +233,16 @@ ASM's **Logout** ends the ASM session only. You stay signed in at the IdP, so cl
 you straight back in without a password prompt. To sign out completely, also sign out at the IdP. Single logout
 from ASM isn't supported.
 
-Removing a user from a group, or disabling them in the IdP, takes effect at their **next ASM login**. A session that
-is already open stays valid until it times out (`server.servlet.session.timeout`, 2 hours by default). To cut access
-immediately, disable the user in *User Management*.
+## Revoking access
+
+- **Disable the user in *User Management*** to block their future logins. Disabling, or removing them in the IdP,
+  is the way to revoke access.
+- **Don't rely on deleting SSO users:** the account is recreated automatically on their next SSO login, with the same
+  roles if group sync is on. The delete dialog warns about this.
+- **Open sessions are not cut off.** Disabling a user, changing their roles in ASM, or removing them from a group in
+  the IdP takes effect at their **next login**. A session that is already open keeps its permissions until it times
+  out. The same applies to local users. The timeout is `server.servlet.session.timeout` (2 hours by default;
+  `SERVER_SERVLET_SESSION_TIMEOUT` in Docker). Lower it if you need revocation to take effect sooner.
 
 ## Troubleshooting
 
