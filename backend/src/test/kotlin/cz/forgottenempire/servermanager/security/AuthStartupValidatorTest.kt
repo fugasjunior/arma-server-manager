@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.InjectMocks
 import org.mockito.Mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.junit.jupiter.MockitoExtension
 
@@ -24,10 +26,11 @@ class AuthStartupValidatorTest {
     private lateinit var validator: AuthStartupValidator
 
     @Test
-    fun `local login enabled is always valid`() {
+    fun `default local login is valid and skips the role check`() {
         `when`(authSettings.localLoginEnabled).thenReturn(true)
 
         assertThatCode { validator.validate() }.doesNotThrowAnyException()
+        verify(roleRepository, never()).findAll()
     }
 
     @Test
@@ -49,12 +52,12 @@ class AuthStartupValidatorTest {
     }
 
     @Test
-    fun `group sync without any linked role only warns`() {
-        `when`(authSettings.localLoginEnabled).thenReturn(false)
-        `when`(authSettings.oidcEnabled).thenReturn(true)
+    fun `group sync without any linked role is checked even with local login and only warns`() {
+        `when`(authSettings.localLoginEnabled).thenReturn(true)
         `when`(authSettings.groupSyncEnabled).thenReturn(true)
         `when`(roleRepository.findAll()).thenReturn(listOf(Role()))
 
         assertThatCode { validator.validate() }.doesNotThrowAnyException()
+        verify(roleRepository).findAll()
     }
 }

@@ -44,7 +44,7 @@ class LocalLoginDisabledFlowTest : AbstractOidcFlowTest() {
 
         val callback = browser.ssoLogin("sub-ivy", mapOf("preferred_username" to "sso-ivy"))
 
-        assertThat(callback.location()).isEqualTo("$baseUrl/")
+        assertThat(callback.location()).isEqualTo("/")
         assertThat(browser.get("/api/users/me").statusCode()).isEqualTo(200)
     }
 }

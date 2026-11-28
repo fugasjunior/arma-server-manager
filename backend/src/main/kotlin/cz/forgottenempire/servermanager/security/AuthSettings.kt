@@ -1,9 +1,9 @@
 package cz.forgottenempire.servermanager.security
 
+import cz.forgottenempire.servermanager.security.oidc.LazyOidcClientRegistrationRepository
 import cz.forgottenempire.servermanager.security.user.AuthSource
 import cz.forgottenempire.servermanager.security.user.User
 import org.springframework.beans.factory.ObjectProvider
-import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.stereotype.Component
 
 /**
@@ -13,11 +13,11 @@ import org.springframework.stereotype.Component
 @Component
 class AuthSettings(
     private val properties: AuthProperties,
-    clientRegistrations: ObjectProvider<ClientRegistrationRepository>,
+    oidcClientRegistrations: ObjectProvider<LazyOidcClientRegistrationRepository>,
 ) {
 
-    val oidcEnabled: Boolean =
-        clientRegistrations.ifAvailable?.findByRegistrationId(OIDC_REGISTRATION_ID) != null
+    // Presence of the (lazy) repository, not a lookup: a lookup would contact the identity provider at startup.
+    val oidcEnabled: Boolean = oidcClientRegistrations.ifAvailable != null
 
     val localLoginEnabled: Boolean
         get() = properties.localLoginEnabled

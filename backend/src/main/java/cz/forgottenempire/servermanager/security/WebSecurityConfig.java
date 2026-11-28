@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import cz.forgottenempire.servermanager.security.oidc.LocalOidcUserService;
 import cz.forgottenempire.servermanager.security.oidc.OidcLoginFailureHandler;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.config.ObjectPostProcessor;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -118,11 +120,21 @@ class WebSecurityConfig {
     }
 
     private void configureOidcLogin(HttpSecurity http) {
-        http.oauth2Login(oauth2 -> oauth2
-                .loginPage("/login") // SPA route; also prevents Spring's generated login page
-                .userInfoEndpoint(userInfo -> userInfo.oidcUserService(localOidcUserService))
-                .defaultSuccessUrl("/", true)
-                .failureHandler(oidcLoginFailureHandler));
+        http.oauth2Login(oauth2 -> {
+            oauth2
+                    .loginPage("/login") // SPA route; also prevents Spring's generated login page
+                    .userInfoEndpoint(userInfo -> userInfo.oidcUserService(localOidcUserService))
+                    .defaultSuccessUrl("/", true)
+                    .failureHandler(oidcLoginFailureHandler);
+            // Failures when starting the login (e.g. identity provider unreachable) also go back to the login page
+            oauth2.addObjectPostProcessor(new ObjectPostProcessor<OAuth2AuthorizationRequestRedirectFilter>() {
+                @Override
+                public <O extends OAuth2AuthorizationRequestRedirectFilter> O postProcess(O filter) {
+                    filter.setAuthenticationFailureHandler(oidcLoginFailureHandler);
+                    return filter;
+                }
+            });
+        });
     }
 
     @Bean

@@ -15,7 +15,7 @@ class OidcLoginFlowTest : AbstractOidcFlowTest() {
         val callback = browser.ssoLogin("sub-alice", mapOf("preferred_username" to "sso-alice"))
 
         assertThat(callback.statusCode()).isEqualTo(302)
-        assertThat(callback.location()).isEqualTo("$baseUrl/")
+        assertThat(callback.location()).isEqualTo("/")
         val me = browser.get("/api/users/me")
         assertThat(me.statusCode()).isEqualTo(200)
         assertThat(me.body()).contains("\"username\":\"sso-alice\"", "\"authSource\":\"OIDC\"", "\"permissions\":[]")
@@ -44,7 +44,7 @@ class OidcLoginFlowTest : AbstractOidcFlowTest() {
 
         val callback = browser.ssoLogin("testuser", mapOf("preferred_username" to "testuser"))
 
-        assertThat(callback.location()).isEqualTo("$baseUrl/login?error=username_taken")
+        assertThat(callback.location()).isEqualTo("/login?error=username_taken")
         assertThat(browser.get("/api/users/me").statusCode()).isEqualTo(401)
     }
 
@@ -58,7 +58,7 @@ class OidcLoginFlowTest : AbstractOidcFlowTest() {
 
         val callback = browser.ssoLogin("sub-dave", mapOf("preferred_username" to "sso-dave"))
 
-        assertThat(callback.location()).isEqualTo("$baseUrl/login?error=account_disabled")
+        assertThat(callback.location()).isEqualTo("/login?error=account_disabled")
         assertThat(browser.get("/api/users/me").statusCode()).isEqualTo(401)
     }
 

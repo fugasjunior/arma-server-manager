@@ -21,7 +21,7 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
 
         val callback = browser.ssoLogin("sub-erin", mapOf("preferred_username" to "sso-erin", "groups" to listOf("asm-viewers")))
 
-        assertThat(callback.location()).isEqualTo("$baseUrl/")
+        assertThat(callback.location()).isEqualTo("/")
         val me = browser.get("/api/users/me").body()
         assertThat(me).contains("\"roles\":[\"SsoViewers\"]", "\"permissions\":[\"SERVER_VIEW\"]")
         assertThat(browser.get("/api/users").statusCode()).isEqualTo(403)
@@ -47,7 +47,7 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
 
         val callback = browser.ssoLogin("sub-hank", mapOf("preferred_username" to "sso-hank", "groups" to listOf("unlinked")))
 
-        assertThat(callback.location()).isEqualTo("$baseUrl/login?error=no_matching_group")
+        assertThat(callback.location()).isEqualTo("/login?error=no_matching_group")
         assertThat(browser.get("/api/users/me").statusCode()).isEqualTo(401)
         assertThat(userRepository.findByUsername("sso-hank")).isEmpty()
     }

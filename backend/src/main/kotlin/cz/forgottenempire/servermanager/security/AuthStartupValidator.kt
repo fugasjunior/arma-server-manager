@@ -14,19 +14,24 @@ class AuthStartupValidator(
 
     @PostConstruct
     fun validate() {
-        if (authSettings.localLoginEnabled) return
-
-        check(authSettings.oidcEnabled) {
+        check(authSettings.localLoginEnabled || authSettings.oidcEnabled) {
             "auth.local-login-enabled=false requires a configured OIDC client registration " +
                 "'${AuthSettings.OIDC_REGISTRATION_ID}' (spring.security.oauth2.client.registration." +
                 "${AuthSettings.OIDC_REGISTRATION_ID}.*); otherwise nobody could log in"
         }
         if (authSettings.groupSyncEnabled && roleRepository.findAll().none { it.idpGroups.isNotEmpty() }) {
-            log.warn(
-                "Local login is disabled and group sync is enabled, but no role is linked to an IdP group: " +
-                    "every single sign-on login will be rejected. Re-enable local login to fix the role mapping."
-            )
+            log.warn(groupSyncWithoutLinkedRolesMessage())
         }
+    }
+
+    private fun groupSyncWithoutLinkedRolesMessage(): String {
+        val fix = if (authSettings.localLoginEnabled) {
+            "Log in locally and link IdP groups to roles in User Management > Roles."
+        } else {
+            "Re-enable local login (auth.local-login-enabled=true) to link IdP groups to roles."
+        }
+        return "Group sync is enabled but no role is linked to an identity provider group, " +
+            "so every single sign-on login will be rejected. $fix"
     }
 
     companion object {
