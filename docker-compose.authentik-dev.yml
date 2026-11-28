@@ -1,0 +1,64 @@
+# Local Authentik for developing/testing the optional OIDC login. Not for production.
+#
+#   docker compose -f docker-compose.authentik-dev.yml up -d
+#
+# First start takes a minute or two (migrations, then the blueprint in dev/authentik is applied).
+# Admin interface: http://localhost:9000/if/admin/ (akadmin / admin).
+# Users (password = username): alice (group asm-admins), bob (group asm-operators), carol (no group).
+#
+# Add to config/application.properties:
+#   spring.security.oauth2.client.registration.oidc.client-id=asm
+#   spring.security.oauth2.client.registration.oidc.client-secret=asm-dev-secret
+#   spring.security.oauth2.client.registration.oidc.scope=openid,profile,email
+#   spring.security.oauth2.client.provider.oidc.issuer-uri=http://localhost:9000/application/o/asm/
+#   auth.oidc.display-name=Authentik
+#   # optional: roles from groups (link asm-admins / asm-operators to roles in ASM first)
+#   auth.oidc.group-sync=true
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: authentik
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+      timeout: 5s
+    volumes:
+      - authentik-dev-db:/var/lib/postgresql/data
+
+  server:
+    image: ghcr.io/goauthentik/server:2026.8.5
+    command: server
+    shm_size: 512mb
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment: &authentik-env
+      AUTHENTIK_SECRET_KEY: dev-only-not-secret-0123456789abcdef0123456789abcdef
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: authentik
+      AUTHENTIK_POSTGRESQL__PASSWORD: authentik
+    ports:
+      - "9000:9000"
+
+  worker:
+    image: ghcr.io/goauthentik/server:2026.8.5
+    command: worker
+    shm_size: 512mb
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment:
+      <<: *authentik-env
+      AUTHENTIK_BOOTSTRAP_PASSWORD: admin
+      AUTHENTIK_BOOTSTRAP_EMAIL: admin@example.com
+    volumes:
+      - ./dev/authentik:/blueprints/custom:ro
+
+volumes:
+  authentik-dev-db:

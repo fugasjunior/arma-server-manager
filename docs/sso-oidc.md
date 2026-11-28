@@ -50,13 +50,21 @@ the IdP sends. Some providers send IDs instead of names; Microsoft Entra ID, for
      the tokens.
    - **Subject mode:** keep the default (hashed user ID) or use the user's UUID. Don't base `sub` on the username
      or email: these can change, and ASM would then treat the person as a new user.
-3. Authentik's default `profile` scope already includes a `groups` claim with the user's group names, so no extra
-   property mapping is needed. ASM requests `profile` and reads claims from the userinfo endpoint as well as the ID
-   token.
+3. Authentik's default `profile` scope already includes a `groups` claim with the user's group names (in the ID
+   token and from the userinfo endpoint), so no extra property mapping is needed. Make sure the provider uses the
+   default `openid`, `profile` and `email` scope mappings.
 4. The **issuer URL** is `https://<authentik-host>/application/o/<slug>/`, **with** the trailing slash. It must
    match exactly. Check it with:
    `curl https://<authentik-host>/application/o/<slug>/.well-known/openid-configuration` and look at `"issuer"`.
 5. Bind the application to the users or groups that should have access (optional, but recommended).
+
+If logins fail right away with `invalid_request` and the Authentik server log says
+`Invalid grant_type for provider`, allow the **authorization code** grant type on the provider. Providers created
+through blueprints or the API allow none by default.
+
+A ready-made local Authentik for trying this out is in `docker-compose.authentik-dev.yml`. It provisions the
+`asm` application, groups and test users through the blueprint in `dev/authentik/`; see the comment at the top of
+that file.
 
 ### Keycloak
 

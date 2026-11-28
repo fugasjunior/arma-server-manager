@@ -299,6 +299,21 @@ All OIDC UI is conditional. With default config (OIDC off) every screen below re
   - Post-login and error redirects are now `Location: /` and `/login?error=...`; the flow tests were updated.
   - The guide recommends an explicit redirect URI behind a proxy, with forwarded headers as the alternative.
 
+**Local Authentik check (2026-11-28):**
+- `docker-compose.authentik-dev.yml` runs Authentik `2026.8.5`: postgres, server and worker; Redis isn't needed in this release. The blueprint `dev/authentik/asm-blueprint.yaml` provisions groups `asm-admins`/`asm-operators`, users alice/bob/carol (password = username), and the confidential provider `asm` / `asm-dev-secret` with strict redirect URIs for :8080 and :5173, the self-signed signing key and the default openid/profile/email mappings, plus application slug `asm`.
+- Finding: a provider's `grant_types` defaults to an **empty list**, meaning no grant allowed, when created via blueprint. Authorize then fails with `invalid_request`, and the server log says `Invalid grant_type for provider`. The blueprint sets `[authorization_code, refresh_token]`, and the guide mentions it.
+- Verified with a scripted login through the authorize endpoint, the flow executor API and the token endpoint (throwaway script in the scratchpad):
+  - discovery issuer `http://localhost:9000/application/o/asm/` (trailing slash), RS256, PKCE S256 supported;
+  - ID token `preferred_username`, `email`, hashed `sub`;
+  - `groups` in both the ID token and userinfo: alice `["asm-admins"]`, bob `["asm-operators"]`, carol `[]`.
+- The ASM end-to-end browser check against Authentik is done by the user (ports 8080/5173 are in use by their dev processes).
+- **Finding, fixed:** the first browser login against Authentik failed with `sso_failed` / `invalid_token_response ... content type [text/plain]`.
+  - Cause: Spring Security's token client uses Java's `HttpClient`, which on `http://` URLs attempts an HTTP/2 cleartext upgrade (`Upgrade: h2c`). Authentik's server rejects that with `400 Invalid HTTP request received.` Keycloak accepts it, and HTTPS isn't affected (ALPN).
+  - Reproduced with a standalone Java program: default client gets the 400 `text/plain`, HTTP/1.1 gets a normal OAuth error response.
+  - Relevant beyond dev, e.g. an internal Docker issuer `http://authentik-server:9000`.
+  - Fix: `security/oidc/OidcTokenResponseClient` is Spring's default token client (same converters and error handler) on an HTTP/1.1 `JdkClientHttpRequestFactory`, wired via `oauth2Login().tokenEndpoint(...)`. Discovery, JWKS and userinfo use `RestTemplate`/`HttpURLConnection` (HTTP/1.1) and were unaffected.
+  - Test: `OidcTokenResponseClientTest`, with a local token endpoint that rejects `Upgrade` like Authentik; a control test asserts Spring's default client fails there.
+
 ---
 
 ## Out of scope (v1)
