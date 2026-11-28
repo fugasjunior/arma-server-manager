@@ -276,6 +276,29 @@ All OIDC UI is conditional. With default config (OIDC off) every screen below re
   - reverse-proxy redirect URI.
 - CHANGELOG entry framed as an optional advanced feature ("Optional SSO via OIDC for advanced setups; local login unchanged").
 
+**Implementation notes (done):**
+- Guide: `docs/sso-oidc.md`, covering how it works, IdP setup (generic, Authentik, Keycloak), ASM config (Docker first, then properties, full settings table), group sync and first admin, disabling local login (lockout and recovery), reverse proxy, logout and revocation, troubleshooting by error code.
+- **Docker is the primary hosting path:** `docker-compose.yml` passes the OIDC variables through (`- VAR` with no value). Verified: with `docker compose`, values come from `.env`, and unset variables are absent in the container (not empty), so default installs are unaffected. `.env.EXAMPLE` has a commented template. Env names verified against Spring relaxed binding with a throwaway `Binder` test, e.g. `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTID`, `AUTH_OIDC_GROUPSYNC`, `AUTH_LOCALLOGINENABLED`.
+- `config/application.properties.EXAMPLE`: commented "Advanced (optional)" block. README: two-line pointer under *User management*. CHANGELOG: `[Unreleased]` entry.
+- Authentik facts are from goauthentik.io docs (researched 2026-11-28):
+  - issuer `https://<host>/application/o/<slug>/` with a trailing slash;
+  - the default `profile` scope includes `groups` (group names);
+  - **a signing key must be selected**, otherwise tokens are HS256 with no JWKS;
+  - subject mode: keep the hashed ID or UUID, not username/email.
+
+  Not verified: exact UI labels for client type and redirect matching. The guide words these generically.
+- `AuthStartupValidator` now warns about "group sync on, no role linked to a group" regardless of the local-login setting; the message suggests the matching fix.
+- Decisions from the user (2026-11-28): logging out at the IdP (RP-initiated logout) stays **out of scope**; the compose file comment stays as is.
+- **Finding, fixed:** ASM failed to start when the issuer was unreachable at startup (Boot resolves `issuer-uri` discovery eagerly while building the `ClientRegistrationRepository`). Verified with a throwaway test. The user chose to fix it (2026-11-28):
+  - `security/oidc/LazyOidcClientRegistrationRepository` resolves the `oidc` registration through Boot's own `OAuth2ClientPropertiesMapper` on first lookup and caches it. Failures are not cached, so the next attempt retries.
+  - `security/oidc/OidcClientRegistrationConfig` provides it under `@ConditionalOnProperty(spring.security.oauth2.client.registration.oidc.client-id)`, so Boot's eager repository backs off. Properties are still bound and validated at startup, so misconfiguration fails fast.
+  - `AuthSettings.oidcEnabled` = presence of that bean. It doesn't look up the registration, because a lookup would contact the IdP.
+  - `OAuth2AuthorizationRequestRedirectFilter` gets `OidcLoginFailureHandler` via `addObjectPostProcessor` (Security 7 has no `withObjectPostProcessor`), so an unreachable IdP when starting SSO redirects to `/login?error=sso_failed` instead of a 500.
+  - Tests: `LazyOidcClientRegistrationRepositoryTest` (unit); `IdpUnreachableAtStartupTest` (integration: context starts, `oidcEnabled` true, local login works, SSO attempt redirects to `sso_failed`).
+- **Relative redirects on by default** (user decision 2026-11-28): new classpath `backend/src/main/resources/application.properties` with `server.tomcat.use-relative-redirects=true`. It's in the jar rather than `config/application-docker.properties`, because existing Docker installs keep their old `config` volume. External config can still override it.
+  - Post-login and error redirects are now `Location: /` and `/login?error=...`; the flow tests were updated.
+  - The guide recommends an explicit redirect URI behind a proxy, with forwarded headers as the alternative.
+
 ---
 
 ## Out of scope (v1)

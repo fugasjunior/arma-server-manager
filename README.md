@@ -97,6 +97,9 @@ You can upload and manage `.pbo` scenarios which will be available to play on yo
 Create and manage multiple user accounts with granular role-based permissions. Admins can define roles with specific
 permissions (e.g. read-only server view, mod management) and assign them to users.
 
+Advanced: communities with an existing identity provider (Authentik, Keycloak, ...) can additionally enable single
+sign-on via OIDC, optionally syncing roles from provider groups. See [Single sign-on (OIDC)](docs/sso-oidc.md).
+
 ### Additional game servers
 Besides the main supported games, you can also use the manager for very basic control of any other server you wish. That's
 very useful in case you want to run other servers like Minecraft besides your primary Arma/DayZ servers. For setup,
