@@ -220,11 +220,17 @@ This works with any proxy and needs no proxy configuration.
 proxy_set_header Host $host;
 proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header X-Forwarded-Host $host;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-For $remote_addr;
+# ASM also reads these; clear them so clients cannot set them
+proxy_set_header Forwarded "";
+proxy_set_header X-Forwarded-Port "";
+proxy_set_header X-Forwarded-Prefix "";
+proxy_set_header X-Forwarded-Ssl "";
 ```
 
-Only use this if ASM is reachable **only** through the proxy, and the proxy **replaces** any `X-Forwarded-*`
-headers sent by clients (the nginx lines above do). Otherwise clients can set these headers themselves.
+Only use this if ASM is reachable **only** through the proxy, and the proxy **replaces or removes** every forwarding
+header sent by clients: `Forwarded` and all `X-Forwarded-*` headers (the nginx lines above do). Otherwise clients can
+set these headers themselves.
 With the default `network_mode: host`, make sure port 8080 isn't reachable from the internet, e.g. with a firewall.
 
 ## Logging out

@@ -13,8 +13,20 @@ class LogSafeTest {
     }
 
     @Test
+    fun `non-ASCII line breaks are replaced`() {
+        assertThat(logSafe("a\u0085b c d")).isEqualTo("a?b?c?d")
+    }
+
+    @Test
     fun `detects control characters`() {
         assertThat(containsControlCharacters("alice\tx")).isTrue()
         assertThat(containsControlCharacters("alice.o'neil@example.com")).isFalse()
+    }
+
+    @Test
+    fun `detects invisible and bidi characters used for look-alike usernames`() {
+        assertThat(containsControlCharacters("admin​")).isTrue()
+        assertThat(containsControlCharacters("‮nimda")).isTrue()
+        assertThat(containsControlCharacters("Jürgen Ødegård")).isFalse()
     }
 }
