@@ -1,25 +1,24 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import ServersPage from '../../../src/pages/ServersPage';
 import {useServers} from '../../../src/hooks/queries/useServers';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServers');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/useServers');
+vi.mock('../../../src/api/client', () => ({
     serversApi: {
-        getServerStatus: jest.fn(),
-        startServer: jest.fn(),
-        stopServer: jest.fn(),
-        restartServer: jest.fn(),
-        deleteServer: jest.fn(),
-        createServer: jest.fn(),
+        getServerStatus: vi.fn(),
+        startServer: vi.fn(),
+        stopServer: vi.fn(),
+        restartServer: vi.fn(),
+        deleteServer: vi.fn(),
+        createServer: vi.fn(),
     },
     scenariosApi: {},
 }));
-jest.mock('../../../src/hooks/queries/useServerScenarios', () => ({
+vi.mock('../../../src/hooks/queries/useServerScenarios', () => ({
     useServerScenarios: () => ({data: [], isLoading: false}),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -27,15 +26,15 @@ jest.mock('../../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('react-router', () => ({
+vi.mock('react-router', () => ({
     Link: ({children}: {children: React.ReactNode}) => <a>{children}</a>,
 }));
-jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn()}}));
+vi.mock('react-toastify', () => ({toast: {success: vi.fn(), error: vi.fn()}}));
 
-const mockUseServers = jest.mocked(useServers);
+const mockUseServers = vi.mocked(useServers);
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServers.mockReturnValue({data: []} as any);
 });
 

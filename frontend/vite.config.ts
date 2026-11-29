@@ -1,5 +1,9 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+
+const mock = (file: string) => fileURLToPath(new URL(`./__mocks__/${file}`, import.meta.url))
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -7,6 +11,20 @@ export default defineConfig({
         outDir: 'build',
     },
     plugins: [react()],
+    test: {
+        environment: 'jsdom',
+        globals: true,
+        include: ['__tests__/**/*.test.{ts,tsx}'],
+        setupFiles: ['./vitest.setup.ts'],
+        // CodeMirror needs browser layout APIs that jsdom lacks; tests get lightweight stand-ins
+        alias: {
+            '@uiw/react-codemirror': mock('reactCodemirrorMock.tsx'),
+            '@codemirror/lang-json': mock('langJsonMock.ts'),
+            '@codemirror/lang-cpp': mock('langCppMock.ts'),
+            '@codemirror/view': mock('viewMock.ts'),
+            '@codemirror/lint': mock('lintMock.ts'),
+        },
+    },
     server: {
         // Add proxy for API requests during development
         proxy: {

@@ -7,7 +7,7 @@ This guide will help you set up the Arma Server Manager project for development.
 The project consists of two main components:
 
 - **Backend**: Spring Boot application (Java 25 + Kotlin 2.3.21, mixed)
-- **Frontend**: React application with TypeScript, Vite, and Jest
+- **Frontend**: React application with TypeScript, Vite, and Vitest
 
 ## Prerequisites
 

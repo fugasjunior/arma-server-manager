@@ -1,20 +1,19 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
     CustomLaunchParametersInput: () => null,
 }));
-jest.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsForm', () => ({
+vi.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsForm', () => ({
     __esModule: true,
     default: () => null,
 }));
-jest.mock('../../../src/components/servers/Arma3NetworkSettingsForm', () => ({
+vi.mock('../../../src/components/servers/Arma3NetworkSettingsForm', () => ({
     __esModule: true,
     default: () => null,
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -37,11 +36,11 @@ const server: Arma3ServerDto = {
 
 const defaultProps = {
     server,
-    onSubmit: jest.fn(),
-    onCancel: jest.fn(),
+    onSubmit: vi.fn(),
+    onCancel: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('EditArma3ServerSettingsForm permissions', () => {
     it('hides password fields without SERVER_SECRETS_VIEW', () => {

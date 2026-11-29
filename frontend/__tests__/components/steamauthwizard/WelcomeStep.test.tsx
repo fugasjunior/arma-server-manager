@@ -1,14 +1,13 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import WelcomeStep from '../../../src/components/steamauthwizard/WelcomeStep.tsx';
 
 describe('WelcomeStep', () => {
-  const mockOnNext = jest.fn();
-  const mockOnSkip = jest.fn();
+  const mockOnNext = vi.fn();
+  const mockOnSkip = vi.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders the welcome message and instructions', () => {

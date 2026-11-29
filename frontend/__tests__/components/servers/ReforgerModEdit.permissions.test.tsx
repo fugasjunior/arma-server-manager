@@ -1,18 +1,18 @@
 import React from 'react';
 import {screen, fireEvent, waitFor} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import ReforgerModEdit from '../../../src/components/servers/ReforgerModEdit';
 import {useServer} from '../../../src/hooks/queries/useServer';
-import {ReforgerServerDto, ServerType} from '../../../src/api/generated';
+import {ServerType} from '../../../src/api/generated';
+import {ReforgerServerDto} from '../../../src/api/serverModels';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServer');
-jest.mock('../../../src/api/client', () => ({
-    serversApi: {updateServer: jest.fn()},
+vi.mock('../../../src/hooks/queries/useServer');
+vi.mock('../../../src/api/client', () => ({
+    serversApi: {updateServer: vi.fn()},
 }));
-jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn()}}));
+vi.mock('react-toastify', () => ({toast: {success: vi.fn(), error: vi.fn()}}));
 
-const mockUseServer = jest.mocked(useServer);
+const mockUseServer = vi.mocked(useServer);
 
 const server: ReforgerServerDto = {
     id: 1,
@@ -24,7 +24,7 @@ const server: ReforgerServerDto = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServer.mockReturnValue({data: server, isLoading: false} as any);
 });
 

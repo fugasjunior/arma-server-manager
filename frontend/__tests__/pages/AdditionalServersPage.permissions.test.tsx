@@ -1,8 +1,8 @@
 import React from 'react';
 import {screen} from '@testing-library/react';
 
-jest.mock('../../src/api/client', () => ({}));
-jest.mock('../../src/config', () => ({
+vi.mock('../../src/api/client', () => ({}));
+vi.mock('../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -10,9 +10,8 @@ jest.mock('../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('../../src/hooks/queries/useAdditionalServers');
+vi.mock('../../src/hooks/queries/useAdditionalServers');
 
-import '@testing-library/jest-dom';
 import AdditionalServersPage from '../../src/pages/AdditionalServersPage';
 import {AdditionalServerDto} from '../../src/api/generated';
 import renderWithPermissions from '../helpers/renderWithPermissions';
@@ -27,12 +26,12 @@ const mockServer: AdditionalServerDto = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('AdditionalServersPage permissions', () => {
     it('does not poll API without ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [],
             isLoading: false,
@@ -47,7 +46,7 @@ describe('AdditionalServersPage permissions', () => {
     });
 
     it('polls API with ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [],
             isLoading: false,
@@ -62,7 +61,7 @@ describe('AdditionalServersPage permissions', () => {
     });
 
     it('hides server list without ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
@@ -77,7 +76,7 @@ describe('AdditionalServersPage permissions', () => {
     });
 
     it('shows server list with ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
@@ -92,7 +91,7 @@ describe('AdditionalServersPage permissions', () => {
     });
 
     it('hides Stop button without ADDITIONAL_SERVER_OPERATE', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
@@ -107,7 +106,7 @@ describe('AdditionalServersPage permissions', () => {
     });
 
     it('shows Stop button with ADDITIONAL_SERVER_OPERATE', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
@@ -128,7 +127,7 @@ describe('AdditionalServersPage permissions', () => {
             alive: false,
         };
 
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [notStartedServer],
             isLoading: false,
@@ -149,7 +148,7 @@ describe('AdditionalServersPage permissions', () => {
             alive: false,
         };
 
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [notStartedServer],
             isLoading: false,

@@ -1,16 +1,15 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import {MemoryRouter} from 'react-router';
 import Login from '../../../src/components/auth/Login';
 import {AuthContext} from '../../../src/store/auth-context';
 import {useAuthConfig} from '../../../src/hooks/queries/useAuthConfig';
 import {authConfigQuery, LOCAL_AND_SSO, LOCAL_ONLY, SSO_ONLY} from '../../helpers/authConfigQuery';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/hooks/queries/useAuthConfig');
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/hooks/queries/useAuthConfig');
 
-const mockUseAuthConfig = jest.mocked(useAuthConfig);
+const mockUseAuthConfig = vi.mocked(useAuthConfig);
 
 function renderLogin(url = '/login') {
     render(
@@ -29,7 +28,7 @@ function renderLogin(url = '/login') {
     );
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('Login', () => {
     test('default config shows only the local login form', () => {

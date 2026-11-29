@@ -1,12 +1,11 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import ProfilePage from '../../src/pages/ProfilePage';
 import {AuthContext} from '../../src/store/auth-context';
 import {AuthSource} from '../../src/api/generated';
 
-jest.mock('../../src/api/client', () => ({}));
+vi.mock('../../src/api/client', () => ({}));
 
 function renderProfile(authSource: AuthSource) {
     render(

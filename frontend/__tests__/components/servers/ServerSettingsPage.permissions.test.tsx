@@ -1,29 +1,28 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {useServer} from '../../../src/hooks/queries/useServer';
 import {useServerStatus} from '../../../src/hooks/queries/useServerStatus';
 
-jest.mock('../../../src/hooks/queries/useServer');
-jest.mock('../../../src/hooks/queries/useServerStatus');
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/components/servers/EditArma3ServerSettingsForm', () => ({
+vi.mock('../../../src/hooks/queries/useServer');
+vi.mock('../../../src/hooks/queries/useServerStatus');
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/components/servers/EditArma3ServerSettingsForm', () => ({
     __esModule: true,
     default: () => null,
 }));
-jest.mock('../../../src/components/servers/EditDayZServerSettingsForm', () => ({
+vi.mock('../../../src/components/servers/EditDayZServerSettingsForm', () => ({
     __esModule: true,
     default: () => null,
 }));
-jest.mock('../../../src/components/servers/EditReforgerServerSettingsForm', () => ({
+vi.mock('../../../src/components/servers/EditReforgerServerSettingsForm', () => ({
     __esModule: true,
     default: () => null,
 }));
-jest.mock('react-router', () => ({
+vi.mock('react-router', () => ({
     useParams: () => ({id: '1'}),
-    useNavigate: () => jest.fn(),
+    useNavigate: () => vi.fn(),
 }));
-jest.mock('react-toastify', () => ({toast: {success: jest.fn()}}));
-jest.mock('../../../src/config', () => ({
+vi.mock('react-toastify', () => ({toast: {success: vi.fn()}}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -35,11 +34,11 @@ jest.mock('../../../src/config', () => ({
 import ServerSettingsPage from '../../../src/pages/ServerSettingsPage';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-const mockUseServer = jest.mocked(useServer);
-const mockUseServerStatus = jest.mocked(useServerStatus);
+const mockUseServer = vi.mocked(useServer);
+const mockUseServerStatus = vi.mocked(useServerStatus);
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServer.mockReturnValue({data: undefined, isLoading: false} as any);
     mockUseServerStatus.mockReturnValue({data: undefined} as any);
 });

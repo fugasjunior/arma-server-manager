@@ -1,18 +1,17 @@
 import React from 'react';
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import {HeadlessClientControls} from '../../../src/components/servers/serverListEntry/HeadlessClientControls.tsx';
 import {headlessClientApi} from '../../../src/api/client';
 import {ServerInstanceInfoDto} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
     headlessClientApi: {
-        setHeadlessClientsTarget: jest.fn()
+        setHeadlessClientsTarget: vi.fn()
     }
 }));
 
-const mockedApi = jest.mocked(headlessClientApi);
+const mockedApi = vi.mocked(headlessClientApi);
 
 const aliveStatus = (headlessClientsCount: number): ServerInstanceInfoDto => ({
     alive: true,
@@ -26,7 +25,7 @@ const aliveStatus = (headlessClientsCount: number): ServerInstanceInfoDto => ({
 });
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockedApi.setHeadlessClientsTarget.mockResolvedValue({} as any);
 });
 

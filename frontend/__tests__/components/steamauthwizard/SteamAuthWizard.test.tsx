@@ -1,31 +1,31 @@
+import type {Mock} from 'vitest';
 import { screen, waitFor, act } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import SteamAuthWizard from '../../../src/components/steamauthwizard/SteamAuthWizard.tsx';
 import {steamAuthApi} from '../../../src/api/client';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
   steamAuthApi: {
-    getSteamAuthStatus: jest.fn(),
-    steamLogin: jest.fn(),
+    getSteamAuthStatus: vi.fn(),
+    steamLogin: vi.fn(),
   }
 }));
 
-const mockedSteamAuthApi = jest.mocked(steamAuthApi);
+const mockedSteamAuthApi = vi.mocked(steamAuthApi);
 
-jest.mock('../../../src/components/steamauthwizard/WelcomeStep.tsx', () => {
-  return function MockWelcomeStep(props: any) {
+vi.mock('../../../src/components/steamauthwizard/WelcomeStep.tsx', () => {
+  return {default: function MockWelcomeStep(props: any) {
     return (
       <div data-testid="welcome-step">
         <button onClick={props.onNext}>Continue</button>
         <button onClick={props.onSkip}>Skip</button>
       </div>
     );
-  };
+  }};
 });
 
-jest.mock('../../../src/components/steamauthwizard/CredentialsStep.tsx', () => {
-  return function MockCredentialsStep(props: any) {
+vi.mock('../../../src/components/steamauthwizard/CredentialsStep.tsx', () => {
+  return {default: function MockCredentialsStep(props: any) {
     return (
       <div data-testid="credentials-step">
         <button onClick={() => props.onCodeRequired('EMAIL')}>Continue</button>
@@ -33,45 +33,45 @@ jest.mock('../../../src/components/steamauthwizard/CredentialsStep.tsx', () => {
         <button onClick={props.onBack}>Back</button>
       </div>
     );
-  };
+  }};
 });
 
-jest.mock('../../../src/components/steamauthwizard/TokenStep.tsx', () => {
-  return function MockTokenStep(props: any) {
+vi.mock('../../../src/components/steamauthwizard/TokenStep.tsx', () => {
+  return {default: function MockTokenStep(props: any) {
     return (
       <div data-testid="token-step">
         <button onClick={props.onNext}>Continue</button>
         <button onClick={props.onBack}>Back</button>
       </div>
     );
-  };
+  }};
 });
 
-jest.mock('../../../src/components/steamauthwizard/CompletionStep.tsx', () => {
-  return function MockCompletionStep(props: any) {
+vi.mock('../../../src/components/steamauthwizard/CompletionStep.tsx', () => {
+  return {default: function MockCompletionStep(props: any) {
     return (
       <div data-testid="completion-step">
         <button onClick={props.onComplete}>Finish</button>
       </div>
     );
-  };
+  }};
 });
 
 describe('SteamAuthWizard', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     localStorage.clear();
 
     const localStorageMock = {
-      getItem: jest.fn(),
-      setItem: jest.fn(),
-      clear: jest.fn()
+      getItem: vi.fn(),
+      setItem: vi.fn(),
+      clear: vi.fn()
     };
     Object.defineProperty(window, 'localStorage', { value: localStorageMock });
   });
 
   it('does not show the wizard if it has been completed before', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue('true');
+    (localStorage.getItem as Mock).mockReturnValue('true');
 
     renderWithPermissions(<SteamAuthWizard />, ['STEAM_AUTH_ADMIN']);
 
@@ -83,8 +83,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('shows the wizard if auth is not configured', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -101,8 +101,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('does not show the wizard if auth is already configured', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: true }
     });
 
@@ -118,8 +118,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('navigates through the wizard steps correctly (CODE_REQUIRED path)', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -140,8 +140,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('goes directly to completion when credentials succeed without 2FA', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -158,8 +158,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('handles back navigation correctly', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -175,8 +175,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('completes the wizard when Finish is clicked', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -193,8 +193,8 @@ describe('SteamAuthWizard', () => {
   });
 
   it('skips the wizard when Skip is clicked', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
-    (mockedSteamAuthApi.getSteamAuthStatus as jest.Mock).mockResolvedValue({
+    (localStorage.getItem as Mock).mockReturnValue(null);
+    (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
       data: { isConfigured: false }
     });
 
@@ -208,7 +208,7 @@ describe('SteamAuthWizard', () => {
   });
 
   it('does not call getSteamAuthStatus when user lacks STEAM_AUTH_ADMIN permission', async () => {
-    (localStorage.getItem as jest.Mock).mockReturnValue(null);
+    (localStorage.getItem as Mock).mockReturnValue(null);
 
     await act(async () => {
       renderWithPermissions(<SteamAuthWizard />, []);

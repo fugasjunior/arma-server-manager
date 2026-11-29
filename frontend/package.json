@@ -34,7 +34,7 @@
         "build": "tsc && vite build",
         "lint": "eslint src",
         "preview": "vite preview",
-        "test": "jest",
+        "test": "tsc -p tsconfig.test.json && vitest run",
         "e2e": "playwright test --config e2e/playwright.config.ts",
         "e2e:ui": "playwright test --config e2e/playwright.config.ts --ui",
         "e2e:install": "playwright install chromium",
@@ -60,7 +60,6 @@
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.3.3",
         "@testing-library/user-event": "^14.6.13",
-        "@types/jest": "^30.0.0",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -68,11 +67,10 @@
         "eslint": "^10.15.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.8",
-        "jest": "^30.5.2",
-        "jest-environment-jsdom": "^30.5.2",
-        "ts-jest": "^29.4.15",
+        "jsdom": "^31.0.1",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.74.0",
-        "vite": "^8.4.0"
+        "vite": "^8.4.0",
+        "vitest": "^5.1.2"
     }
 }

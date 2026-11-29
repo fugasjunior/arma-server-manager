@@ -1,6 +1,5 @@
 import React from 'react';
 import {act, render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {MuiChipsInput} from 'mui-chips-input';
@@ -10,24 +9,24 @@ import {RoleDto} from '../../../src/api/generated';
 import {useAuthConfig} from '../../../src/hooks/queries/useAuthConfig';
 import {authConfigQuery, LOCAL_AND_SSO, LOCAL_ONLY} from '../../helpers/authConfigQuery';
 
-jest.mock('../../../src/api/client', () => ({
-    rolesApi: {createRole: jest.fn(), updateRole: jest.fn()},
+vi.mock('../../../src/api/client', () => ({
+    rolesApi: {createRole: vi.fn(), updateRole: vi.fn()},
 }));
-jest.mock('../../../src/hooks/queries/useAuthConfig');
+vi.mock('../../../src/hooks/queries/useAuthConfig');
 // ESM-only library Jest cannot parse; chip entry itself (Enter / addOnBlur) is the library's behaviour
-jest.mock('mui-chips-input', () => ({MuiChipsInput: jest.fn(() => null)}));
+vi.mock('mui-chips-input', () => ({MuiChipsInput: vi.fn(() => null)}));
 
-const mockUseAuthConfig = jest.mocked(useAuthConfig);
-const mockCreateRole = jest.mocked(rolesApi.createRole);
-const mockUpdateRole = jest.mocked(rolesApi.updateRole);
-const mockChipsInput = jest.mocked(MuiChipsInput);
+const mockUseAuthConfig = vi.mocked(useAuthConfig);
+const mockCreateRole = vi.mocked(rolesApi.createRole);
+const mockUpdateRole = vi.mocked(rolesApi.updateRole);
+const mockChipsInput = vi.mocked(MuiChipsInput);
 
 const existingRole: RoleDto = {id: 5, name: 'Operators', permissions: [], idpGroups: ['asm-ops']};
 
 function renderDialog(role: RoleDto | null) {
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <RoleFormDialog open={true} role={role} permissions={[]} onClose={jest.fn()}/>
+            <RoleFormDialog open={true} role={role} permissions={[]} onClose={vi.fn()}/>
         </QueryClientProvider>
     );
 }
@@ -35,7 +34,7 @@ function renderDialog(role: RoleDto | null) {
 const groupsInputProps = () => mockChipsInput.mock.lastCall![0];
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockCreateRole.mockResolvedValue({data: {}} as Awaited<ReturnType<typeof rolesApi.createRole>>);
     mockUpdateRole.mockResolvedValue({data: {}} as Awaited<ReturnType<typeof rolesApi.updateRole>>);
 });

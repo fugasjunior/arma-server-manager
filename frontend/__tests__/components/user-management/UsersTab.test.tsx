@@ -1,7 +1,6 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import UsersTab from '../../../src/components/user-management/UsersTab';
 import {AuthContext} from '../../../src/store/auth-context';
@@ -9,10 +8,10 @@ import {AuthSource, UserDto} from '../../../src/api/generated';
 import {useAuthConfig} from '../../../src/hooks/queries/useAuthConfig';
 import {authConfigQuery, LOCAL_AND_SSO, LOCAL_ONLY, SSO_ONLY} from '../../helpers/authConfigQuery';
 
-jest.mock('../../../src/api/client', () => ({usersApi: {}}));
-jest.mock('../../../src/hooks/queries/useAuthConfig');
+vi.mock('../../../src/api/client', () => ({usersApi: {}}));
+vi.mock('../../../src/hooks/queries/useAuthConfig');
 
-const mockUseAuthConfig = jest.mocked(useAuthConfig);
+const mockUseAuthConfig = vi.mocked(useAuthConfig);
 
 const localUser: UserDto = {id: 1, username: 'admin', enabled: true, roles: [], authSource: AuthSource.Local};
 const ssoUser: UserDto = {
@@ -37,7 +36,7 @@ function renderUsersTab(users: UserDto[] = [localUser, ssoUser]) {
     );
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('UsersTab', () => {
     test('default config shows no SSO elements', () => {

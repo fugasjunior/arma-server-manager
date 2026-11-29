@@ -143,7 +143,7 @@ All API calls go through instances exported from `src/api/client.ts`. Generator 
 
 Backend integration tests extend `AbstractIntegrationTest` — spins up MySQL via Testcontainers. Test helpers in `backend/src/test/java/.../support/`: `Api.java` (REST Assured builder), `AuthTestHelper.java`, `Builders.java` (object mothers), fake process implementations.
 
-Frontend tests use Jest + jsdom + ts-jest. Tests in `frontend/__tests__/`. Mock `src/api/client` for tests calling API methods — use `jest.mocked()` for type-safe mock access (not `as any`).
+Frontend tests use Vitest + jsdom (config in `vite.config.ts`, globals enabled; `npm test` typechecks tests via `tsconfig.test.json` first). Tests in `frontend/__tests__/`. Mock `src/api/client` for tests calling API methods — use `vi.mocked()` for type-safe mock access (not `as any`). `vi.mock` factories are hoisted: share mocks with the test body via `vi.hoisted()`.
 
 **E2E (Playwright):** use the `/e2e` skill. Before any E2E run, check for and kill a stale backend on port 8080 (`fuser -k 8080/tcp`) — Playwright's `reuseExistingServer` reuses whatever is listening and produces false failures. Playwright starts its own backend (`:backend:e2eApp`) and Vite dev server; never start them manually for E2E.
 

@@ -3,10 +3,7 @@
   "compilerOptions": {
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "esModuleInterop": true,
-    "moduleResolution": "node",
-    "module": "commonjs",
-    "ignoreDeprecations": "6.0"
+    "types": ["vitest/globals"]
   },
-  "include": ["src", "__tests__"]
+  "include": ["src", "__tests__", "__mocks__", "vitest.setup.ts"]
 }

@@ -1,11 +1,10 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 import {ScenariosTableToolbar} from '../../../src/components/scenarios/ScenariosTableToolbar';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -18,12 +17,12 @@ const defaultProps = {
     selectedScenariosCount: 1,
     uploadInProgress: false,
     percentUploaded: 0,
-    onFileChange: jest.fn(),
-    onDeleteClicked: jest.fn(),
+    onFileChange: vi.fn(),
+    onDeleteClicked: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ScenariosTableToolbar permissions', () => {

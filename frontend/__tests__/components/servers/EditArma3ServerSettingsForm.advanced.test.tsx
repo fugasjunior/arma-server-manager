@@ -1,19 +1,19 @@
+import type {Mock} from 'vitest';
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
     serversApi: {
-        seedConfigOverride: jest.fn(),
+        seedConfigOverride: vi.fn(),
     },
 }));
-jest.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
-    CustomLaunchParametersInput: jest.fn(() => null),
+vi.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
+    CustomLaunchParametersInput: vi.fn(() => null),
 }));
-jest.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsForm', () => {
-    const AdvancedConfigToggle = require('../../../src/components/servers/AdvancedConfigToggle').default;
-    const AdvancedConfigSection = require('../../../src/components/servers/AdvancedConfigSection').default;
+vi.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsForm', async () => {
+    const AdvancedConfigToggle = (await import('../../../src/components/servers/AdvancedConfigToggle')).default;
+    const AdvancedConfigSection = (await import('../../../src/components/servers/AdvancedConfigSection')).default;
     return {
         __esModule: true,
         default: ({override, onOverrideChange, serverDraft}: any) => (
@@ -34,9 +34,9 @@ jest.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsFor
         ),
     };
 });
-jest.mock('../../../src/components/servers/Arma3NetworkSettingsForm', () => {
-    const AdvancedConfigToggle = require('../../../src/components/servers/AdvancedConfigToggle').default;
-    const AdvancedConfigSection = require('../../../src/components/servers/AdvancedConfigSection').default;
+vi.mock('../../../src/components/servers/Arma3NetworkSettingsForm', async () => {
+    const AdvancedConfigToggle = (await import('../../../src/components/servers/AdvancedConfigToggle')).default;
+    const AdvancedConfigSection = (await import('../../../src/components/servers/AdvancedConfigSection')).default;
     return {
         __esModule: true,
         default: ({override, onOverrideChange, serverDraft}: any) => (
@@ -57,13 +57,13 @@ jest.mock('../../../src/components/servers/Arma3NetworkSettingsForm', () => {
         ),
     };
 });
-jest.mock('react-toastify', () => ({
+vi.mock('react-toastify', () => ({
     toast: {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     },
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -77,8 +77,8 @@ import {Arma3ServerDto} from '../../../src/api/serverModels';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {ServerType} from '../../../src/api/generated';
 
-const {serversApi} = require('../../../src/api/client');
-const mockSeedConfigOverride = serversApi.seedConfigOverride;
+import {serversApi} from '../../../src/api/client';
+const mockSeedConfigOverride = serversApi.seedConfigOverride as Mock;
 
 const baseServer: Arma3ServerDto = {
     name: 'Test',
@@ -90,13 +90,13 @@ const baseServer: Arma3ServerDto = {
 
 const defaultProps = {
     server: baseServer,
-    onSubmit: jest.fn(),
-    onCancel: jest.fn(),
+    onSubmit: vi.fn(),
+    onCancel: vi.fn(),
 };
 
 const bothPermissions = ['SERVER_VIEW', 'SERVER_MODIFY', 'ADVANCED_CONFIG_EDIT', 'SERVER_SECRETS_VIEW'];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
     it('hides server.cfg toggle without ADVANCED_CONFIG_EDIT or SERVER_SECRETS_VIEW', () => {
@@ -178,12 +178,12 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
 
     it('includes server.cfg override in submit payload', async () => {
         const user = userEvent.setup();
-        const onSubmit = jest.fn();
+        const onSubmit = vi.fn();
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'},
         });
         renderWithPermissions(
-            <EditArma3ServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={jest.fn()}/>,
+            <EditArma3ServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()}/>,
             bothPermissions,
         );
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));

@@ -1,11 +1,10 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 import ModsTableToolbar from '../../../src/components/mods/ModsTableToolbar';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -17,13 +16,13 @@ jest.mock('../../../src/config', () => ({
 const defaultProps = {
     selectedModsCount: 1,
     mixedModsSelected: false,
-    onUpdateClicked: jest.fn(),
-    onCreatePresetClicked: jest.fn(),
-    onUninstallClicked: jest.fn(),
+    onUpdateClicked: vi.fn(),
+    onCreatePresetClicked: vi.fn(),
+    onUninstallClicked: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ModsTableToolbar permissions', () => {
