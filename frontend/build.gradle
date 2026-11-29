@@ -53,6 +53,8 @@ tasks.register('appNpmTest', NpmTask) {
     inputs.file('tsconfig.json')
     inputs.file('tsconfig.test.json')
 
+    outputs.dir('coverage')
+
     args = ["run", "test"]
 }
 

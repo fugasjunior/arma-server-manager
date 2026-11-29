@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
     id 'java'
+    id 'jacoco'
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.kotlin.jpa)
@@ -157,6 +158,18 @@ bootJar {
 
 test {
     useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+
+// Coverage is report-only (build/reports/jacoco); generated OpenAPI code is excluded
+jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(sourceSets.main.output.classesDirs.asFileTree.matching {
+        exclude 'cz/forgottenempire/servermanager/api/**'
+    })
 }
 
 tasks.register('e2eApp', JavaExec) {
