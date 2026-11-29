@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.lombok)
     alias(libs.plugins.flyway)
     alias(libs.plugins.openapi.generator)
+    alias(libs.plugins.spotless)
 }
 
 group = 'cz.forgottenempire'
@@ -154,6 +155,14 @@ compileKotlin.dependsOn tasks.openApiGenerate
 
 bootJar {
     archiveFileName = 'app.jar'
+}
+
+// Kotlin only: ktlint (settings in .editorconfig). Java is legacy and intentionally not formatted.
+spotless {
+    kotlin {
+        target 'src/**/*.kt'
+        ktlint()
+    }
 }
 
 test {

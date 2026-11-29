@@ -21,6 +21,7 @@ cd frontend && npm run dev
 ### Code style
 
 - Prefer short, well-named methods over comments.
+- Formatting: Kotlin via Spotless + ktlint (`./gradlew :backend:spotlessApply`, settings in `.editorconfig`); frontend via Prettier (`cd frontend && npm run format`). Java is legacy and intentionally not auto-formatted. CI checks both.
 - Use annotation-based Mockito with AssertJ for backend unit tests. Prefer stub-only mocks where possible.
 
 ### Build
