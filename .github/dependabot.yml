@@ -1,0 +1,74 @@
+version: 2
+
+# Security updates always target the default branch (master), and an entry with target-branch
+# no longer applies its options to them. Hence two kinds of entries:
+#  - master entries: version updates disabled (limit 0), security fixes batched into one PR
+#  - dev entries: weekly version updates, minor + patch grouped, majors as separate PRs
+
+updates:
+  # --- Security updates (master) ---
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      gradle-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # --- Version updates (dev) ---
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    ignore:
+      # A MySQL major upgrade changes the data directory format of every deployment; do it deliberately
+      - dependency-name: mysql
+        update-types: [version-update:semver-major]
