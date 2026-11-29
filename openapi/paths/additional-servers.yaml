@@ -50,6 +50,8 @@
         description: OK
       '404':
         $ref: '../components/responses.yaml#/ApiError'
+      '409':
+        $ref: '../components/responses.yaml#/ApiError'
 
 /additionalServers/{serverId}/auto-start:
   patch:

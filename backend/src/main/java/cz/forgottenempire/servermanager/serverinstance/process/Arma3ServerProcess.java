@@ -1,6 +1,7 @@
 package cz.forgottenempire.servermanager.serverinstance.process;
 
 import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.serverinstance.ServerLaunchContext;
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
@@ -20,11 +21,13 @@ public class Arma3ServerProcess extends ServerProcess {
     private final String[] additionalMods;
     private final int logMaxFiles;
     private final Deque<HeadlessClient> headlessClients;
+    private final ServerLifecycleExecutor lifecycleExecutor;
 
     public Arma3ServerProcess(long serverId, ServerProcessCreator serverProcessCreator,
                               ServerLaunchContext launchContext, String[] additionalMods, int logMaxFiles,
-                              ProcessStopper processStopper) {
+                              ProcessStopper processStopper, ServerLifecycleExecutor lifecycleExecutor) {
         super(serverId, serverProcessCreator, launchContext, logMaxFiles, processStopper);
+        this.lifecycleExecutor = lifecycleExecutor;
         this.additionalMods = additionalMods;
         this.logMaxFiles = logMaxFiles;
         headlessClients = new LinkedList<>();
@@ -61,7 +64,7 @@ public class Arma3ServerProcess extends ServerProcess {
         }
         HeadlessClient client = headlessClients.pop();
         // Don't block callers (status cron, HTTP requests) while the client shuts down
-        Thread.ofVirtual().start(client::stop);
+        lifecycleExecutor.execute(client::stop);
         instanceInfo.setHeadlessClientsCount(headlessClients.size());
     }
 

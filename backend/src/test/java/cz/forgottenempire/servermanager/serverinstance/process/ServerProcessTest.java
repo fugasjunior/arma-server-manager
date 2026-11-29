@@ -127,19 +127,6 @@ class ServerProcessTest {
     }
 
     @Test
-    void stop_whenServerIsRunning_thenProcessIsStoppedAndServerIsOff() {
-        serverProcess.start(server);
-        when(process.isAlive()).thenReturn(true);
-        stopperEndsProcess();
-
-        serverProcess.stop();
-
-        verify(processStopper).stop(process);
-        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.OFF);
-        assertThat(serverProcess.isAlive()).isFalse();
-    }
-
-    @Test
     void beginStop_whenServerIsRunning_thenMarksStoppingWithoutStoppingProcess() {
         serverProcess.start(server);
         when(process.isAlive()).thenReturn(true);
@@ -172,6 +159,7 @@ class ServerProcessTest {
 
         verify(processStopper).stop(process);
         assertThat(serverProcess.isStopping()).isFalse();
+        assertThat(serverProcess.isAlive()).isFalse();
         assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.OFF);
     }
 
@@ -188,6 +176,15 @@ class ServerProcessTest {
         assertThat(serverProcess.isStopping()).isFalse();
         assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.ERROR);
         assertThat(serverProcess.beginStop()).isEqualTo(process);
+    }
+
+    @Test
+    void restart_whenStartFails_thenServerIsErrored() {
+        when(server.getConfigFiles(any())).thenThrow(new IllegalStateException("config generation failed"));
+
+        assertThatThrownBy(() -> serverProcess.restart(server)).isInstanceOf(IllegalStateException.class);
+
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.ERROR);
     }
 
     @Test
@@ -211,10 +208,11 @@ class ServerProcessTest {
     @Test
     void stop_whenProcessIsNotAlive_thenNoActionIsTaken() {
         serverProcess.start(server);
-        verify(process).pid();
         when(process.isAlive()).thenReturn(false);
 
-        verifyNoMoreInteractions(process);
+        serverProcess.stop();
+
+        verifyNoInteractions(processStopper);
     }
 
     @Test

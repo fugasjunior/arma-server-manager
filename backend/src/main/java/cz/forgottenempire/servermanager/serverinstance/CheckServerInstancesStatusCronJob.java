@@ -64,6 +64,9 @@ class CheckServerInstancesStatusCronJob {
 
     private void updateServerInstanceInfo(ServerProcess process, Server server) {
         ServerInstanceInfo instanceInfo = process.getInstanceInfo();
+        if (instanceInfo == null || !instanceInfo.isAlive()) {
+            return; // stopped or stopping since the check started
+        }
         try (SourceQueryClient sourceQueryClient = new SourceQueryClient()) {
             InetSocketAddress serverAddress = new InetSocketAddress(LOCALHOST, server.getQueryPort());
             SourceQueryInfoResponse sourceQueryInfoResponse = sourceQueryClient.getInfo(serverAddress).get(30, TimeUnit.SECONDS);

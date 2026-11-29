@@ -93,16 +93,6 @@ class ServerProcessServiceTest {
     }
 
     @Test
-    fun `shutDownServer while stopping is rejected with conflict`() {
-        `when`(processRepository.get(SERVER_ID)).thenReturn(Optional.of(serverProcess))
-        `when`(serverProcess.isStopping).thenReturn(true)
-
-        assertThatThrownBy { service.shutDownServer(SERVER_ID) }
-            .isInstanceOf(CustomUserErrorException::class.java)
-        verify(serverProcess, never()).beginStop()
-    }
-
-    @Test
     fun `scheduled restart that fails does not throw, so the schedule keeps running`() {
         givenServerProcess()
         `when`(server.isRestartAutomatically).thenReturn(true)
@@ -117,23 +107,21 @@ class ServerProcessServiceTest {
     }
 
     @Test
-    fun `startServer while stopping is rejected with conflict`() {
+    fun `start, stop and restart are rejected with conflict while stopping`() {
         givenServerProcess()
         `when`(serverProcess.isStopping).thenReturn(true)
 
-        assertThatThrownBy { service.startServer(SERVER_ID) }
-            .isInstanceOf(CustomUserErrorException::class.java)
-            .extracting("httpStatus").isEqualTo(HttpStatus.CONFLICT)
+        listOf(
+            { service.startServer(SERVER_ID) },
+            { service.shutDownServer(SERVER_ID) },
+            { service.restartServer(SERVER_ID) },
+        ).forEach { operation ->
+            assertThatThrownBy { operation() }
+                .isInstanceOf(CustomUserErrorException::class.java)
+                .extracting("httpStatus").isEqualTo(HttpStatus.CONFLICT)
+        }
         verify(serverProcess, never()).start(server)
-    }
-
-    @Test
-    fun `restartServer while stopping is rejected with conflict`() {
-        givenServerProcess()
-        `when`(serverProcess.isStopping).thenReturn(true)
-
-        assertThatThrownBy { service.restartServer(SERVER_ID) }
-            .isInstanceOf(CustomUserErrorException::class.java)
+        verify(serverProcess, never()).beginStop()
         assertThat(deferredTasks).isEmpty()
     }
 

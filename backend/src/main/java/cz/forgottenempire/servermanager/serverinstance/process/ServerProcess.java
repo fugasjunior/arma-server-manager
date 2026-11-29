@@ -146,7 +146,13 @@ public class ServerProcess {
     public void completeRestart(@Nullable Process stoppingProcess, Server server) {
         log.info("Restarting server ID {}", serverId);
         completeStop(stoppingProcess);
-        start(server);
+        try {
+            start(server);
+        } catch (RuntimeException e) {
+            // Runs in the background, so the caller can't report this; show it as an error state instead
+            instanceInfo = ServerInstanceInfo.builder().status(ServerStatus.ERROR).build();
+            throw e;
+        }
     }
 
     public boolean isAlive() {

@@ -142,7 +142,10 @@ public class AdditionalServersService {
 
         AdditionalServerInstanceInfo stopping = new AdditionalServerInstanceInfo(
                 serverId, false, ServerStatus.STOPPING, instanceInfo.startedAt(), process);
-        instanceInfoRepository.storeServerInstanceInfo(serverId, stopping);
+        if (!instanceInfoRepository.replaceServerInstanceInfo(serverId, instanceInfo, stopping)) {
+            log.warn("Server ID {} changed state concurrently, not stopping it", serverId);
+            return;
+        }
         lifecycleExecutor.execute(() -> completeStop(stopping));
     }
 

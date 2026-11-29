@@ -4,6 +4,7 @@ import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
 import cz.forgottenempire.servermanager.common.Arma3KeyService;
 import cz.forgottenempire.servermanager.common.PathsFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.serverinstance.ConfigFileKey;
 import cz.forgottenempire.servermanager.serverinstance.ConfigOverrideService;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
@@ -29,6 +30,7 @@ public class ServerProcessFactory {
     private final int logMaxFiles;
     private final ConfigOverrideService configOverrideService;
     private final ProcessStopper processStopper;
+    private final ServerLifecycleExecutor lifecycleExecutor;
 
     @Autowired
     public ServerProcessFactory(ServerProcessCreator serverProcessCreator,
@@ -39,7 +41,8 @@ public class ServerProcessFactory {
                                 @Value("${additionalMods:#{null}}") String[] additionalMods,
                                 LogRotationProperties logRotationProperties,
                                 ConfigOverrideService configOverrideService,
-                                ProcessStopper processStopper) {
+                                ProcessStopper processStopper,
+                                ServerLifecycleExecutor lifecycleExecutor) {
         this.serverProcessCreator = serverProcessCreator;
         this.pathsFactory = pathsFactory;
         this.arma3InstancePaths = arma3InstancePaths;
@@ -49,6 +52,7 @@ public class ServerProcessFactory {
         this.logMaxFiles = logRotationProperties.getMaxFiles();
         this.configOverrideService = configOverrideService;
         this.processStopper = processStopper;
+        this.lifecycleExecutor = lifecycleExecutor;
     }
 
     public ServerProcess create(Server server) {
@@ -58,7 +62,7 @@ public class ServerProcessFactory {
                 overrides.isEmpty() ? null : overrides);
         if (server instanceof Arma3Server) {
             return new Arma3ServerProcess(server.getId(), serverProcessCreator, ctx, additionalMods, logMaxFiles,
-                    processStopper);
+                    processStopper, lifecycleExecutor);
         }
         return new ServerProcess(server.getId(), serverProcessCreator, ctx, logMaxFiles, processStopper);
     }
