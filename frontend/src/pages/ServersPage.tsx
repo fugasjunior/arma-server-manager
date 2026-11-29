@@ -10,7 +10,7 @@ import TableBody from "@mui/material/TableBody";
 import {toast} from "react-toastify";
 import ConfirmationDialog from "../UI/ConfirmationDialog";
 import ServerLogs from "../components/servers/serverListEntry/ServerLogs.tsx";
-import {ServerDto} from "../api/generated";
+import {ServerDto, ServerStatus} from "../api/generated";
 import {useServers} from "../hooks/queries/useServers";
 import {useQueryClient, useQueries} from "@tanstack/react-query";
 import {queryKeys} from "../api/queryKeys";
@@ -38,7 +38,10 @@ const ServersPage = () => {
     const isServerWithSamePortRunning = (server: ServerDto) => {
         return servers
             .filter(s => s.id !== server.id)
-            .filter(s => statusQueries[servers.indexOf(s)]?.data?.alive)
+            .filter(s => {
+                const status = statusQueries[servers.indexOf(s)]?.data;
+                return status?.alive || status?.status === ServerStatus.Stopping;
+            })
             .some(s => s.port === server.port || s.queryPort === server.queryPort);
     };
 

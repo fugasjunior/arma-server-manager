@@ -11,6 +11,7 @@ const statusConfig: Record<ServerStatus, { color: string; label: string }> = {
     [ServerStatus.Off]: {color: "text.disabled", label: "Off"},
     [ServerStatus.Starting]: {color: "warning.main", label: "Starting"},
     [ServerStatus.Running]: {color: "success.main", label: "Running"},
+    [ServerStatus.Stopping]: {color: "warning.main", label: "Stopping"},
     [ServerStatus.Error]: {color: "error.main", label: "Error"},
 };
 

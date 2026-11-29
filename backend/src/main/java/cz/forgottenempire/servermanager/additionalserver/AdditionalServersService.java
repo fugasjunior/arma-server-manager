@@ -1,7 +1,10 @@
 package cz.forgottenempire.servermanager.additionalserver;
 
 import cz.forgottenempire.servermanager.common.ProcessFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.common.ServerStatus;
+import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.serverinstance.LogFile;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
@@ -12,6 +15,8 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +32,8 @@ public class AdditionalServersService {
     private final AdditionalServerRepository serverRepository;
     private final AdditionalServerInstanceInfoRepository instanceInfoRepository;
     private final ProcessFactory processFactory;
+    private final ProcessStopper processStopper;
+    private final ServerLifecycleExecutor lifecycleExecutor;
     private final String logDirectory;
     private final int logMaxFiles;
 
@@ -35,23 +42,27 @@ public class AdditionalServersService {
             AdditionalServerRepository serverRepository,
             AdditionalServerInstanceInfoRepository instanceInfoRepository,
             ProcessFactory processFactory,
+            ProcessStopper processStopper,
+            ServerLifecycleExecutor lifecycleExecutor,
             @Value("${directory.logs}") String logDirectory,
             LogRotationProperties logRotationProperties
     ) {
         this.serverRepository = serverRepository;
         this.instanceInfoRepository = instanceInfoRepository;
         this.processFactory = processFactory;
+        this.processStopper = processStopper;
+        this.lifecycleExecutor = lifecycleExecutor;
         this.logDirectory = logDirectory;
         this.logMaxFiles = logRotationProperties.getMaxFiles();
     }
 
     @PreDestroy
     void stopAllServers() {
-        instanceInfoRepository.getAll().forEach(server -> {
-            if (server.process() != null) {
-                destroyWithTimeout(server.process());
-            }
-        });
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            instanceInfoRepository.getAll().stream()
+                    .filter(instance -> instance.process() != null && instance.status() != ServerStatus.STOPPING)
+                    .forEach(instance -> executor.execute(() -> completeStop(instance)));
+        }
     }
 
     public Optional<AdditionalServer> getServer(Long id) {
@@ -88,6 +99,10 @@ public class AdditionalServersService {
     }
 
     public void startServer(Long serverId) {
+        if (instanceInfoRepository.getServerInstanceInfo(serverId).status() == ServerStatus.STOPPING) {
+            throw new CustomUserErrorException("Server is still stopping. Try again once it is off.",
+                    HttpStatus.CONFLICT);
+        }
         if (isAlive(serverId)) {
             log.info("Server id {} already running", serverId);
             return;
@@ -120,15 +135,35 @@ public class AdditionalServersService {
     public void stopServer(Long serverId) {
         AdditionalServerInstanceInfo instanceInfo = instanceInfoRepository.getServerInstanceInfo(serverId);
         Process process = instanceInfo.process();
-        if (process == null) {
-            log.warn("Server ID {} could not be stopped because it's not running", serverId);
+        if (process == null || instanceInfo.status() == ServerStatus.STOPPING) {
+            log.warn("Server ID {} could not be stopped because it's not running or already stopping", serverId);
             return;
         }
 
-        destroyWithTimeout(process);
-        instanceInfoRepository.storeServerInstanceInfo(serverId,
-                new AdditionalServerInstanceInfo(serverId, false, ServerStatus.OFF, null, null));
-        log.info("Server id {} stopped", serverId);
+        AdditionalServerInstanceInfo stopping = new AdditionalServerInstanceInfo(
+                serverId, false, ServerStatus.STOPPING, instanceInfo.startedAt(), process);
+        if (!instanceInfoRepository.replaceServerInstanceInfo(serverId, instanceInfo, stopping)) {
+            log.warn("Server ID {} changed state concurrently, not stopping it", serverId);
+            return;
+        }
+        lifecycleExecutor.execute(() -> completeStop(stopping));
+    }
+
+    private void completeStop(AdditionalServerInstanceInfo stopping) {
+        long serverId = stopping.id();
+        try {
+            processStopper.stop(stopping.process());
+        } finally {
+            if (stopping.process().isAlive()) {
+                // Keep tracking the process so the stop can be retried
+                instanceInfoRepository.replaceServerInstanceInfo(serverId, stopping, new AdditionalServerInstanceInfo(
+                        serverId, true, ServerStatus.ERROR, stopping.startedAt(), stopping.process()));
+            } else {
+                instanceInfoRepository.replaceServerInstanceInfo(serverId, stopping,
+                        new AdditionalServerInstanceInfo(serverId, false, ServerStatus.OFF, null, null));
+                log.info("Server id {} stopped", serverId);
+            }
+        }
     }
 
     private boolean isAlive(Long serverId) {
@@ -148,24 +183,5 @@ public class AdditionalServersService {
 
     private String sanitizeServerName(String serverName) {
         return serverName.replaceAll("[^a-zA-Z0-9.\\-]", "_");
-    }
-
-    private void destroyWithTimeout(Process process) {
-        process.descendants().forEach(ProcessHandle::destroy);
-        process.destroy();
-
-        if (process.isAlive()) {
-            try {
-                Thread.sleep(30 * 1000L);
-            } catch (InterruptedException e) {
-                log.error("Thread interrupted");
-                Thread.currentThread().interrupt();
-            } finally {
-                if (process.isAlive()) {
-                    process.descendants().forEach(ProcessHandle::destroyForcibly);
-                    process.destroyForcibly();
-                }
-            }
-        }
     }
 }

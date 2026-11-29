@@ -4,5 +4,6 @@ enum class ServerStatus {
     OFF,
     STARTING,
     RUNNING,
+    STOPPING,
     ERROR
 }

@@ -2,8 +2,11 @@ package cz.forgottenempire.servermanager.additionalserver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -11,15 +14,19 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cz.forgottenempire.servermanager.common.ProcessFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerStatus;
+import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
+import cz.forgottenempire.servermanager.support.fakes.SynchronousServerLifecycleExecutor;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 class AdditionalServersServiceUnitTest {
@@ -27,16 +34,19 @@ class AdditionalServersServiceUnitTest {
     private final AdditionalServerRepository serverRepository;
     private final AdditionalServerInstanceInfoRepository instanceInfoRepository;
     private final ProcessFactory processFactory;
+    private final ProcessStopper processStopper;
     private final AdditionalServersService serversService;
 
     public AdditionalServersServiceUnitTest() {
         serverRepository = mock(AdditionalServerRepository.class);
         instanceInfoRepository = mock(AdditionalServerInstanceInfoRepository.class);
         processFactory = mock(ProcessFactory.class);
+        processStopper = mock(ProcessStopper.class);
 
         LogRotationProperties props = new LogRotationProperties();
         props.setMaxFiles(5);
-        serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory, "", props);
+        serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory,
+                processStopper, new SynchronousServerLifecycleExecutor(), "", props);
     }
 
     private static AdditionalServer createServer(Long id, String name) {
@@ -152,23 +162,74 @@ class AdditionalServersServiceUnitTest {
     }
 
     @Test
-    void whenStopServerAndServerIsRunning_thenProcessIsDestroyed() {
+    void whenStopServerAndServerIsRunning_thenProcessIsStoppedAndServerIsOff() {
         Process process = mock(Process.class);
-        when(process.isAlive()).thenReturn(true);
-        when(process.descendants()).thenReturn(Stream.empty());
-        doAnswer(invocation -> {
-            when(process.isAlive()).thenReturn(false);
-            return null;
-        }).when(process).destroy();
-        AdditionalServerInstanceInfo instanceInfo =
+        AdditionalServerInstanceInfo running =
                 new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), process);
-        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(instanceInfo);
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(running);
+        when(instanceInfoRepository.replaceServerInstanceInfo(any(), any(), any())).thenReturn(true);
 
         serversService.stopServer(1L);
 
-        verify(instanceInfoRepository).storeServerInstanceInfo(1L,
-                new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
-        verify(process).destroy();
+        InOrder inOrder = inOrder(instanceInfoRepository, processStopper);
+        inOrder.verify(instanceInfoRepository).replaceServerInstanceInfo(eq(1L), eq(running),
+                argThat(info -> info.status() == ServerStatus.STOPPING && info.process() == process));
+        inOrder.verify(processStopper).stop(process);
+        inOrder.verify(instanceInfoRepository).replaceServerInstanceInfo(eq(1L),
+                argThat(info -> info.status() == ServerStatus.STOPPING),
+                eq(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null)));
+    }
+
+    @Test
+    void whenStoppingFailsAndProcessStillAlive_thenServerIsErroredAndStillTracked() {
+        Process process = mock(Process.class);
+        when(process.isAlive()).thenReturn(true);
+        LocalDateTime startedAt = LocalDateTime.now();
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(
+                new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, startedAt, process));
+        when(instanceInfoRepository.replaceServerInstanceInfo(any(), any(), any())).thenReturn(true);
+        doThrow(new IllegalStateException("stop failed")).when(processStopper).stop(process);
+
+        assertThatThrownBy(() -> serversService.stopServer(1L)).isInstanceOf(IllegalStateException.class);
+
+        verify(instanceInfoRepository).replaceServerInstanceInfo(eq(1L),
+                argThat(info -> info.status() == ServerStatus.STOPPING),
+                eq(new AdditionalServerInstanceInfo(1L, true, ServerStatus.ERROR, startedAt, process)));
+    }
+
+    @Test
+    void whenStopServerAndStateChangedConcurrently_thenProcessIsNotStopped() {
+        Process process = mock(Process.class);
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(
+                new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), process));
+        when(instanceInfoRepository.replaceServerInstanceInfo(any(), any(), any())).thenReturn(false);
+
+        serversService.stopServer(1L);
+
+        verifyNoInteractions(processStopper);
+    }
+
+    @Test
+    void whenStopServerAndServerIsAlreadyStopping_thenNothingHappens() {
+        Process process = mock(Process.class);
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(
+                new AdditionalServerInstanceInfo(1L, false, ServerStatus.STOPPING, LocalDateTime.now(), process));
+
+        serversService.stopServer(1L);
+
+        verifyNoInteractions(processStopper);
+        verify(instanceInfoRepository, times(0)).storeServerInstanceInfo(any(), any());
+    }
+
+    @Test
+    void whenStartServerAndServerIsStopping_thenConflictIsThrown() {
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(
+                new AdditionalServerInstanceInfo(1L, false, ServerStatus.STOPPING, LocalDateTime.now(), mock(Process.class)));
+
+        assertThatThrownBy(() -> serversService.startServer(1L))
+                .isInstanceOf(CustomUserErrorException.class)
+                .extracting("httpStatus").isEqualTo(HttpStatus.CONFLICT);
+        verifyNoInteractions(processFactory);
     }
 
     @Test

@@ -1,7 +1,7 @@
 import ModsErrorAlertMessage from "./ModsErrorAlertMessage";
 import ModsTable from "./ModsTable";
 import CreatePresetDialog from "./CreatePresetDialog";
-import {ChangeEvent, useMemo, useState} from "react";
+import {ChangeEvent, useState} from "react";
 import {toast} from "react-toastify";
 import {ModDto, ModFlagsDto, ServerType} from "../../api/generated";
 import {modsApi, modPresetsApi} from "../../api/client";
@@ -86,10 +86,7 @@ export default function ModsManagement() {
         setFilter(newValue);
     };
 
-    const filteredMods = useMemo(() => {
-        if (!filter) return mods;
-        return mods.filter(mod => mod.serverType === filter);
-    }, [mods, filter]);
+    const filteredMods = filter ? mods.filter(mod => mod.serverType === filter) : mods;
 
     const getSelectedMods = (): Array<ModDto> => {
         return mods.filter(mod => selectedModsIds.indexOf(mod.id!) !== -1);

@@ -26,7 +26,7 @@ const AdditionalServersPage = () => {
 
     const handleStop = async (id: number) => {
         queryClient.setQueryData(queryKeys.additionalServers, (old: AdditionalServerDto[] = []) =>
-            old.map(s => s.id === id ? {...s, alive: false, startedAt: undefined, status: ServerStatus.Off} : s)
+            old.map(s => s.id === id ? {...s, alive: false, status: ServerStatus.Stopping} : s)
         );
         await additionalServersApi.stopAdditionalServer({serverId: id});
         await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
@@ -84,7 +84,7 @@ const AdditionalServersPage = () => {
                                                     Stop
                                                 </Button>
                                                 : <Button variant="contained" color="primary"
-                                                          disabled={server.status === ServerStatus.Starting}
+                                                          disabled={server.status === ServerStatus.Starting || server.status === ServerStatus.Stopping}
                                                           onClick={() => handleStart(server.id!)}>
                                                     Start
                                                 </Button>

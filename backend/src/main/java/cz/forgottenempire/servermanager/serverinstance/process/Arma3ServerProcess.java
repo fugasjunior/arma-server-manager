@@ -1,61 +1,77 @@
 package cz.forgottenempire.servermanager.serverinstance.process;
 
+import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.serverinstance.ServerLaunchContext;
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
 import cz.forgottenempire.servermanager.serverinstance.headlessclient.HeadlessClient;
 
+import jakarta.annotation.Nullable;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.LinkedList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Arma3ServerProcess extends ServerProcess {
 
     private final String[] additionalMods;
     private final int logMaxFiles;
     private final Deque<HeadlessClient> headlessClients;
+    private final ServerLifecycleExecutor lifecycleExecutor;
 
     public Arma3ServerProcess(long serverId, ServerProcessCreator serverProcessCreator,
-                              ServerLaunchContext launchContext, String[] additionalMods, int logMaxFiles) {
-        super(serverId, serverProcessCreator, launchContext, logMaxFiles);
+                              ServerLaunchContext launchContext, String[] additionalMods, int logMaxFiles,
+                              ProcessStopper processStopper, ServerLifecycleExecutor lifecycleExecutor) {
+        super(serverId, serverProcessCreator, launchContext, logMaxFiles, processStopper);
+        this.lifecycleExecutor = lifecycleExecutor;
         this.additionalMods = additionalMods;
         this.logMaxFiles = logMaxFiles;
         headlessClients = new LinkedList<>();
     }
 
     @Override
-    public void stop() {
-        super.stop();
-        while (!headlessClients.isEmpty()) {
-            removeHeadlessClient();
-        }
-    }
-
-    @Override
-    public void restart(Server server) {
-        super.restart(server);
+    public void completeRestart(@Nullable Process stoppingProcess, Server server) {
+        super.completeRestart(stoppingProcess, server);
         reconcileHeadlessClients((Arma3Server) server);
     }
 
-    public void addHeadlessClient(Arma3Server server) {
+    @Override
+    protected void stopProcesses(@Nullable Process stoppingProcess) {
+        List<HeadlessClient> clients = drainHeadlessClients();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            executor.execute(() -> super.stopProcesses(stoppingProcess));
+            clients.forEach(client -> executor.execute(client::stop));
+        }
+    }
+
+    public synchronized void addHeadlessClient(Arma3Server server) {
         int hcId = headlessClients.size() + 1;
         Path profilesPath = launchContext.arma3InstancePaths()
                 .getHeadlessClientProfilesPath(server.getId(), hcId);
         headlessClients.push(
                 new HeadlessClient(hcId, server, launchContext.pathsFactory(),
-                        serverProcessCreator, profilesPath, additionalMods, logMaxFiles).start());
+                        serverProcessCreator, profilesPath, additionalMods, logMaxFiles, processStopper).start());
         instanceInfo.setHeadlessClientsCount(headlessClients.size());
     }
 
-    public void removeHeadlessClient() {
+    public synchronized void removeHeadlessClient() {
         if (headlessClients.isEmpty()) {
             return;
         }
-        headlessClients.pop().stop();
+        HeadlessClient client = headlessClients.pop();
+        // Don't block callers (status cron, HTTP requests) while the client shuts down
+        lifecycleExecutor.execute(client::stop);
         instanceInfo.setHeadlessClientsCount(headlessClients.size());
     }
 
-    public void reconcileHeadlessClients(Arma3Server server) {
+    public synchronized void reconcileHeadlessClients(Arma3Server server) {
+        if (isStopping()) {
+            return;
+        }
         headlessClients.removeIf(hc -> !hc.isAlive());
         // If server process is dead, caller (crash handler) is responsible for stopping remaining HCs via stop()
         if (!isAlive()) {
@@ -70,5 +86,11 @@ public class Arma3ServerProcess extends ServerProcess {
             removeHeadlessClient();
         }
         instanceInfo.setHeadlessClientsCount(headlessClients.size());
+    }
+
+    private synchronized List<HeadlessClient> drainHeadlessClients() {
+        List<HeadlessClient> clients = new ArrayList<>(headlessClients);
+        headlessClients.clear();
+        return clients;
     }
 }
