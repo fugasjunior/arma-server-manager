@@ -1,7 +1,7 @@
 import {ToastContainer} from "react-toastify";
 import './App.css';
 import Navbar from "./components/Navbar";
-import {Route, Routes} from "react-router-dom";
+import {Route, Routes} from "react-router";
 import Login from "./components/auth/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PermissionRoute from "./components/auth/PermissionRoute";

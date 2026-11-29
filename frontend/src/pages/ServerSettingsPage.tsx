@@ -1,4 +1,4 @@
-import {useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router";
 import {serversApi} from "../api/client";
 import {toast} from "react-toastify";
 import {Typography} from "@mui/material";
