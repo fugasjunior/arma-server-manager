@@ -16,7 +16,9 @@ const languageFor = (configKey: string): 'json' | 'cpp' =>
     configKey === 'REFORGER_JSON' ? 'json' : 'cpp';
 
 export default function AdvancedConfigSection({configKey, label, override, onOverrideChange}: Props) {
-    const hasAdvancedPermission = usePermission('ADVANCED_CONFIG_EDIT') && usePermission('SERVER_SECRETS_VIEW');
+    const canEditAdvancedConfig = usePermission('ADVANCED_CONFIG_EDIT');
+    const canViewServerSecrets = usePermission('SERVER_SECRETS_VIEW');
+    const hasAdvancedPermission = canEditAdvancedConfig && canViewServerSecrets;
     const [editorContent, setEditorContent] = useState(override?.content ?? '');
     const language = languageFor(configKey);
 

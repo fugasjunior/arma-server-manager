@@ -22,7 +22,9 @@ export default function AdvancedConfigToggle({
     override,
     onOverrideChange,
 }: Props) {
-    const hasAdvancedPermission = usePermission('ADVANCED_CONFIG_EDIT') && usePermission('SERVER_SECRETS_VIEW');
+    const canEditAdvancedConfig = usePermission('ADVANCED_CONFIG_EDIT');
+    const canViewServerSecrets = usePermission('SERVER_SECRETS_VIEW');
+    const hasAdvancedPermission = canEditAdvancedConfig && canViewServerSecrets;
     const [dialogType, setDialogType] = useState<'enable' | 'revert' | null>(null);
     const [isSeeding, setIsSeeding] = useState(false);
 

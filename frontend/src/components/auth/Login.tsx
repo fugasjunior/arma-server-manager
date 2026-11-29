@@ -27,7 +27,7 @@ const Login = () => {
         try {
             await authCtx.login(username, password);
             navigate("/");
-        } catch (error: any) {
+        } catch {
             toast.error("Invalid username or password.");
         }
     };
