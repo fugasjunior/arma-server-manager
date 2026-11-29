@@ -72,3 +72,6 @@ updates:
       # A MySQL major upgrade changes the data directory format of every deployment; do it deliberately
       - dependency-name: mysql
         update-types: [version-update:semver-major]
+      # Same for the Postgres behind the Authentik dev stack (docker-compose.authentik-dev.yml)
+      - dependency-name: "*postgres"
+        update-types: [version-update:semver-major]
