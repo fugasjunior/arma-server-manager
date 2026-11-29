@@ -7,10 +7,9 @@ import cz.forgottenempire.servermanager.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -30,12 +29,12 @@ class WorkshopApiMetadataProvider {
     private static final String PUBLISHED_FILE_ID_PARAM = "&publishedfileids[%d]=%d";
 
     private final String steamApiKey;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     @Autowired
-    WorkshopApiMetadataProvider(@Value("${steam.api.key}") String steamApiKey, RestTemplate restTemplate) {
+    WorkshopApiMetadataProvider(@Value("${steam.api.key}") String steamApiKey, RestClient restClient) {
         this.steamApiKey = steamApiKey;
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
     }
 
     Map<Long, ModMetadata> fetchModMetadata(Collection<Long> modIds) {
@@ -98,8 +97,8 @@ class WorkshopApiMetadataProvider {
 
     private JsonNode getPublishedFileDetails(String url) {
         try {
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
-            JsonNode parsedResponse = new ObjectMapper().readTree(response.getBody()).findValue("response");
+            String body = restClient.get().uri(url).retrieve().body(String.class);
+            JsonNode parsedResponse = new ObjectMapper().readTree(body).findValue("response");
             return parsedResponse.findValue("publishedfiledetails");
         } catch (RestClientException e) {
             log.error("Request to Steam Workshop API failed", e);

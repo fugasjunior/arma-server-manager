@@ -54,8 +54,7 @@ jobs:
         run: npm run lint
 
   e2e:
-    # Pinned: Playwright 1.60 has no browser builds for ubuntu-latest (26.04)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
