@@ -1,15 +1,14 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 import RenamePresetDialog from '../../../src/components/mods/RenamePresetDialog';
 
 describe('RenamePresetDialog', () => {
-    const mockOnConfirm = jest.fn();
-    const mockOnClose = jest.fn();
+    const mockOnConfirm = vi.fn();
+    const mockOnClose = vi.fn();
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     function renderDialog(overrides: Partial<React.ComponentProps<typeof RenamePresetDialog>> = {}) {

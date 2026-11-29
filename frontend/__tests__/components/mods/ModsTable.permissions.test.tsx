@@ -1,12 +1,11 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen, within} from '@testing-library/react';
 import ModsTable from '../../../src/components/mods/ModsTable';
 import {ModDto, InstallationStatus} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -41,18 +40,18 @@ const defaultProps = {
     mixedModsSelected: false,
     loading: false,
     steamCmdItemInfo: {},
-    onModInstallClicked: jest.fn(),
-    onModUpdateClicked: jest.fn(),
-    onCreatePresetClicked: jest.fn(),
-    onModUninstallClicked: jest.fn(),
-    onFilterChange: jest.fn(),
-    onRowClick: jest.fn(),
-    onSelectAllRowsClick: jest.fn(),
-    onFlagsChange: jest.fn(),
+    onModInstallClicked: vi.fn(),
+    onModUpdateClicked: vi.fn(),
+    onCreatePresetClicked: vi.fn(),
+    onModUninstallClicked: vi.fn(),
+    onFilterChange: vi.fn(),
+    onRowClick: vi.fn(),
+    onSelectAllRowsClick: vi.fn(),
+    onFlagsChange: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ModsTable permissions', () => {

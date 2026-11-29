@@ -1,5 +1,4 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen, fireEvent} from '@testing-library/react';
 import PresetsManagement from '../../../src/components/mods/PresetsManagement';
 import {usePresets} from '../../../src/hooks/queries/usePresets';
@@ -7,23 +6,23 @@ import {useMods} from '../../../src/hooks/queries/useMods';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {PresetResponseDto, ServerType} from '../../../src/api/generated';
 
-jest.mock('../../../src/hooks/queries/usePresets');
-jest.mock('../../../src/hooks/queries/useMods');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/usePresets');
+vi.mock('../../../src/hooks/queries/useMods');
+vi.mock('../../../src/api/client', () => ({
     modPresetsApi: {
-        deletePreset: jest.fn(),
-        updatePreset: jest.fn(),
-        renamePreset: jest.fn(),
-        getPresets: jest.fn(),
+        deletePreset: vi.fn(),
+        updatePreset: vi.fn(),
+        renamePreset: vi.fn(),
+        getPresets: vi.fn(),
     },
     armaLauncherPresetApi: {
-        importLauncherPreset: jest.fn(),
+        importLauncherPreset: vi.fn(),
     },
 }));
-jest.mock('../../../src/api/downloads', () => ({
-    downloadExportedPreset: jest.fn(),
+vi.mock('../../../src/api/downloads', () => ({
+    downloadExportedPreset: vi.fn(),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -32,8 +31,8 @@ jest.mock('../../../src/config', () => ({
     },
 }));
 
-const mockUsePresets = jest.mocked(usePresets);
-const mockUseMods = jest.mocked(useMods);
+const mockUsePresets = vi.mocked(usePresets);
+const mockUseMods = vi.mocked(useMods);
 
 const samplePreset: PresetResponseDto = {
     id: 1,
@@ -44,7 +43,7 @@ const samplePreset: PresetResponseDto = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUsePresets.mockReturnValue({data: [samplePreset], isLoading: false} as any);
     mockUseMods.mockReturnValue({data: [], isLoading: false, isSuccess: false} as any);
 });

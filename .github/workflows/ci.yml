@@ -22,13 +22,6 @@ jobs:
           distribution: temurin
           cache: gradle
 
-      # Maven Central rate-limits the generator jar download when many runs start at once
-      - name: Cache OpenAPI generator jar
-        uses: actions/cache@v6
-        with:
-          path: ~/.openapi-generator
-          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
-
       - name: Run tests
         run: ./gradlew install
 
@@ -78,15 +71,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Maven Central rate-limits the generator jar download when many runs start at once
-      - name: Cache OpenAPI generator jar
-        uses: actions/cache@v6
-        with:
-          path: ~/.openapi-generator
-          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
-
       - name: Generate API client
-        run: npm run generate
+        working-directory: .
+        run: ./gradlew :frontend:openApiGenerate
 
       - name: Install Playwright browser
         run: npm run e2e:install-with-deps
@@ -94,7 +81,7 @@ jobs:
       # Compile up front so Playwright's 180s backend startup timeout covers only the app boot
       - name: Compile backend
         working-directory: .
-        run: ./gradlew :backend:testClasses -DskipFrontendBuild=true
+        run: ./gradlew :backend:testClasses -PskipFrontendBuild=true
 
       - name: Run E2E tests
         run: npm run e2e

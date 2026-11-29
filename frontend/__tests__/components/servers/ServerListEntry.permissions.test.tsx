@@ -1,21 +1,20 @@
 import React from 'react';
 import {fireEvent, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import ServerListEntry from '../../../src/components/servers/serverListEntry/ServerListEntry';
 import {useServerStatus} from '../../../src/hooks/queries/useServerStatus';
 import {ServerDto, ServerType} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServerStatus');
-jest.mock('../../../src/api/client', () => ({
-    headlessClientApi: {setHeadlessClientsTarget: jest.fn()},
+vi.mock('../../../src/hooks/queries/useServerStatus');
+vi.mock('../../../src/api/client', () => ({
+    headlessClientApi: {setHeadlessClientsTarget: vi.fn()},
     serversApi: {},
     scenariosApi: {},
 }));
-jest.mock('../../../src/hooks/queries/useServerScenarios', () => ({
+vi.mock('../../../src/hooks/queries/useServerScenarios', () => ({
     useServerScenarios: () => ({data: [], isLoading: false}),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -23,11 +22,11 @@ jest.mock('../../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('react-router', () => ({
+vi.mock('react-router', () => ({
     Link: ({children}: {children: React.ReactNode}) => <a>{children}</a>,
 }));
 
-const mockUseServerStatus = jest.mocked(useServerStatus);
+const mockUseServerStatus = vi.mocked(useServerStatus);
 
 const server: ServerDto = {
     id: 1,
@@ -40,12 +39,12 @@ const server: ServerDto = {
 const defaultProps = {
     server,
     serverWithSamePortRunning: false,
-    onStartServer: jest.fn(),
-    onStopServer: jest.fn(),
-    onRestartServer: jest.fn(),
-    onDeleteServer: jest.fn(),
-    onOpenLogs: jest.fn(),
-    onDuplicateServer: jest.fn(),
+    onStartServer: vi.fn(),
+    onStopServer: vi.fn(),
+    onRestartServer: vi.fn(),
+    onDeleteServer: vi.fn(),
+    onOpenLogs: vi.fn(),
+    onDuplicateServer: vi.fn(),
 };
 
 const openActionsMenu = () => {
@@ -53,7 +52,7 @@ const openActionsMenu = () => {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServerStatus.mockReturnValue({data: null} as any);
 });
 

@@ -1,30 +1,29 @@
 import React from 'react';
 import {fireEvent, render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import TokenStep from '../../../src/components/steamauthwizard/TokenStep.tsx';
 import { AuthType } from '../../../src/api/generated';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
   steamAuthApi: {
-    steamLogin: jest.fn().mockResolvedValue({ data: { result: 'SUCCESS' } }),
+    steamLogin: vi.fn().mockResolvedValue({ data: { result: 'SUCCESS' } }),
   }
 }));
 
 describe('TokenStep', () => {
   const mockProps = {
     credentials: { username: 'testuser', password: 'testpass', steamGuardCode: '' },
-    setCredentials: jest.fn(),
+    setCredentials: vi.fn(),
     authType: AuthType.Email,
-    onNext: jest.fn(),
-    onBack: jest.fn(),
+    onNext: vi.fn(),
+    onBack: vi.fn(),
     loading: false,
-    setLoading: jest.fn(),
+    setLoading: vi.fn(),
     error: null,
-    setError: jest.fn()
+    setError: vi.fn()
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders the token input form when authType is EMAIL', () => {

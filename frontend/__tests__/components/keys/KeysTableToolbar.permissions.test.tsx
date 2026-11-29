@@ -1,11 +1,10 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 import {KeysTableToolbar} from '../../../src/components/keys/KeysTableToolbar';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -17,12 +16,12 @@ jest.mock('../../../src/config', () => ({
 const defaultProps = {
     selectedKeysCount: 1,
     uploadInProgress: false,
-    onFileChange: jest.fn(),
-    onDeleteClicked: jest.fn(),
+    onFileChange: vi.fn(),
+    onDeleteClicked: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('KeysTableToolbar permissions', () => {

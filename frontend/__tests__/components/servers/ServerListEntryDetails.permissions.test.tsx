@@ -1,19 +1,18 @@
 import React from 'react';
 import {screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import {ServerListEntryDetails} from '../../../src/components/servers/serverListEntry/ServerListEntryDetails';
 import {ServerDto, ServerType} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
     serversApi: {},
     headlessClientApi: {},
     scenariosApi: {},
 }));
-jest.mock('../../../src/hooks/queries/useServerScenarios', () => ({
+vi.mock('../../../src/hooks/queries/useServerScenarios', () => ({
     useServerScenarios: () => ({data: [], isLoading: false}),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -21,19 +20,19 @@ jest.mock('../../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('../../../src/hooks/queries/useServer', () => ({
+vi.mock('../../../src/hooks/queries/useServer', () => ({
     useServer: () => ({data: undefined, isLoading: false}),
 }));
-jest.mock('../../../src/hooks/queries/useMods', () => ({
+vi.mock('../../../src/hooks/queries/useMods', () => ({
     useMods: () => ({data: [], isLoading: false}),
 }));
-jest.mock('../../../src/hooks/queries/usePresets', () => ({
+vi.mock('../../../src/hooks/queries/usePresets', () => ({
     usePresets: () => ({data: [], isLoading: false}),
 }));
-jest.mock('../../../src/hooks/queries/useCreatorDlcs', () => ({
+vi.mock('../../../src/hooks/queries/useCreatorDlcs', () => ({
     useCreatorDlcs: () => ({data: [], isLoading: false}),
 }));
-jest.mock('react-router', () => ({
+vi.mock('react-router', () => ({
     Link: ({children}: {children: React.ReactNode}) => <a>{children}</a>,
 }));
 
@@ -48,12 +47,12 @@ const arma3Server: ServerDto = {
 const defaultProps = {
     server: arma3Server,
     serverStatus: null,
-    onClick: jest.fn(),
-    onDuplicateServer: jest.fn(),
+    onClick: vi.fn(),
+    onDuplicateServer: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ServerListEntryDetails permissions', () => {

@@ -1,26 +1,26 @@
+import type {Mock} from 'vitest';
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
     serversApi: {
-        seedConfigOverride: jest.fn(),
+        seedConfigOverride: vi.fn(),
     },
 }));
-jest.mock('../../../src/hooks/queries/useReforgerScenarios', () => ({
-    useReforgerScenarios: jest.fn(() => ({data: []})),
+vi.mock('../../../src/hooks/queries/useReforgerScenarios', () => ({
+    useReforgerScenarios: vi.fn(() => ({data: []})),
 }));
-jest.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
-    CustomLaunchParametersInput: jest.fn(() => null),
+vi.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
+    CustomLaunchParametersInput: vi.fn(() => null),
 }));
-jest.mock('react-toastify', () => ({
+vi.mock('react-toastify', () => ({
     toast: {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     },
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -34,8 +34,8 @@ import {ReforgerServerDto} from '../../../src/api/serverModels';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {ServerType} from '../../../src/api/generated';
 
-const {serversApi} = require('../../../src/api/client');
-const mockSeedConfigOverride = serversApi.seedConfigOverride;
+import {serversApi} from '../../../src/api/client';
+const mockSeedConfigOverride = serversApi.seedConfigOverride as Mock;
 
 const baseServer: ReforgerServerDto = {
     name: 'Test Reforger',
@@ -50,13 +50,13 @@ const baseServer: ReforgerServerDto = {
 
 const defaultProps = {
     server: baseServer,
-    onSubmit: jest.fn(),
-    onCancel: jest.fn(),
+    onSubmit: vi.fn(),
+    onCancel: vi.fn(),
 };
 
 const bothPermissions = ['SERVER_VIEW', 'SERVER_MODIFY', 'ADVANCED_CONFIG_EDIT', 'SERVER_SECRETS_VIEW'];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('EditReforgerServerSettingsForm advanced config', () => {
     it('hides Advanced edit switch without ADVANCED_CONFIG_EDIT or SERVER_SECRETS_VIEW', () => {
@@ -149,12 +149,12 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
 
     it('includes override in submit payload', async () => {
         const user = userEvent.setup();
-        const onSubmit = jest.fn();
+        const onSubmit = vi.fn();
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'REFORGER_JSON', advanced: true, content: '{"raw": "config"}'},
         });
         renderWithPermissions(
-            <EditReforgerServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={jest.fn()}/>,
+            <EditReforgerServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()}/>,
             bothPermissions,
         );
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));

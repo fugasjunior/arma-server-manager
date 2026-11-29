@@ -1,21 +1,20 @@
 import React from 'react';
 import {screen, fireEvent, waitFor} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import Arma3BikeysControl from '../../../src/components/servers/Arma3BikeysControl.tsx';
 import {ServerDto, ServerInstanceInfoDto, ServerType} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {useServerKeys} from '../../../src/hooks/queries/useServerKeys';
 import {toast} from 'react-toastify';
 
-jest.mock('../../../src/hooks/queries/useServerKeys');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/useServerKeys');
+vi.mock('../../../src/api/client', () => ({
     keysApi: {
-        uploadServerKeys: jest.fn().mockResolvedValue({}),
-        deleteServerKey: jest.fn().mockResolvedValue({}),
+        uploadServerKeys: vi.fn().mockResolvedValue({}),
+        deleteServerKey: vi.fn().mockResolvedValue({}),
     },
 }));
-jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn()}}));
-jest.mock('../../../src/config', () => ({
+vi.mock('react-toastify', () => ({toast: {success: vi.fn(), error: vi.fn()}}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -24,14 +23,14 @@ jest.mock('../../../src/config', () => ({
     },
 }));
 
-const mockUseServerKeys = jest.mocked(useServerKeys);
+const mockUseServerKeys = vi.mocked(useServerKeys);
 
 const server: ServerDto = {id: 1, name: 'TestServer', type: ServerType.Arma3, port: 2302, queryPort: 2303};
 const stoppedStatus: ServerInstanceInfoDto = {alive: false};
 const runningStatus: ServerInstanceInfoDto = {alive: true};
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServerKeys.mockReturnValue({data: []} as any);
 });
 
@@ -83,7 +82,7 @@ describe('Arma3BikeysControl', () => {
     });
 
     it('calls uploadServerKeys and shows toast on file upload', async () => {
-        const {keysApi} = jest.requireMock('../../../src/api/client');
+        const {keysApi} = await import('../../../src/api/client');
 
         renderWithPermissions(
             <Arma3BikeysControl server={server} status={stoppedStatus}/>,
@@ -105,7 +104,7 @@ describe('Arma3BikeysControl', () => {
     });
 
     it('calls deleteServerKey and shows toast on delete', async () => {
-        const {keysApi} = jest.requireMock('../../../src/api/client');
+        const {keysApi} = await import('../../../src/api/client');
         mockUseServerKeys.mockReturnValue({data: [{name: 'community.bikey', fileSize: 512}]} as any);
 
         renderWithPermissions(

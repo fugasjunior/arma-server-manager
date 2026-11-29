@@ -1,29 +1,28 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import CredentialsStep from '../../../src/components/steamauthwizard/CredentialsStep.tsx';
 
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/api/client', () => ({
   steamAuthApi: {
-    steamLogin: jest.fn().mockResolvedValue({ data: { result: 'SUCCESS' } }),
+    steamLogin: vi.fn().mockResolvedValue({ data: { result: 'SUCCESS' } }),
   }
 }));
 
 describe('CredentialsStep', () => {
   const mockProps = {
     credentials: { username: '', password: '' },
-    setCredentials: jest.fn(),
-    onSuccess: jest.fn(),
-    onCodeRequired: jest.fn(),
-    onBack: jest.fn(),
+    setCredentials: vi.fn(),
+    onSuccess: vi.fn(),
+    onCodeRequired: vi.fn(),
+    onBack: vi.fn(),
     loading: false,
-    setLoading: jest.fn(),
+    setLoading: vi.fn(),
     error: null,
-    setError: jest.fn()
+    setError: vi.fn()
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders the credentials form', () => {

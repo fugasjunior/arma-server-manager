@@ -1,15 +1,14 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 import {useReforgerScenarios} from '../../../src/hooks/queries/useReforgerScenarios';
 import {CustomLaunchParametersInput} from '../../../src/components/servers/CustomLaunchParametersInput';
 
-jest.mock('../../../src/hooks/queries/useReforgerScenarios');
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
-    CustomLaunchParametersInput: jest.fn(() => null),
+vi.mock('../../../src/hooks/queries/useReforgerScenarios');
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
+    CustomLaunchParametersInput: vi.fn(() => null),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -23,8 +22,8 @@ import {ReforgerServerDto} from '../../../src/api/serverModels';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {ServerType} from "../../../src/api/generated";
 
-const mockUseReforgerScenarios = jest.mocked(useReforgerScenarios);
-const mockCustomLaunchParametersInput = jest.mocked(CustomLaunchParametersInput);
+const mockUseReforgerScenarios = vi.mocked(useReforgerScenarios);
+const mockCustomLaunchParametersInput = vi.mocked(CustomLaunchParametersInput);
 
 const server: ReforgerServerDto = {
     name: 'Test',
@@ -36,12 +35,12 @@ const server: ReforgerServerDto = {
 
 const defaultProps = {
     server,
-    onSubmit: jest.fn(),
-    onCancel: jest.fn(),
+    onSubmit: vi.fn(),
+    onCancel: vi.fn(),
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseReforgerScenarios.mockReturnValue({data: []} as any);
 });
 

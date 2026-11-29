@@ -23,7 +23,7 @@ export default defineConfig({
     ],
     webServer: [
         {
-            command: './gradlew :backend:e2eApp --no-daemon -DskipFrontendBuild=true',
+            command: './gradlew :backend:e2eApp --no-daemon -PskipFrontendBuild=true',
             cwd: '../../',
             url: `${BACKEND_URL}/api/health`,
             reuseExistingServer: !process.env.CI,

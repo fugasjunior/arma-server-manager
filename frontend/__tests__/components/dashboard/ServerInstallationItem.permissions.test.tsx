@@ -1,8 +1,8 @@
 import React from 'react';
 import {screen} from '@testing-library/react';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -10,7 +10,6 @@ jest.mock('../../../src/config', () => ({
         version: 'test',
     },
 }));
-import '@testing-library/jest-dom';
 import ServerInstallationItem from '../../../src/components/dashboard/ServerInstallationItem';
 import {
     InstallationBranch,
@@ -41,14 +40,14 @@ const installing: ServerInstallationDto = {
 };
 
 const defaultProps = {
-    onUpdateClicked: jest.fn(),
-    onBranchChanged: jest.fn(),
-    onUninstallConfirmed: jest.fn(),
+    onUpdateClicked: vi.fn(),
+    onBranchChanged: vi.fn(),
+    onUninstallConfirmed: vi.fn(),
     steamCmdItemInfo: undefined,
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('ServerInstallationItem permissions', () => {

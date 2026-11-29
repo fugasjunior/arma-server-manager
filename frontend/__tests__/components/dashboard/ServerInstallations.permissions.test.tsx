@@ -1,20 +1,19 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import ServerInstallations from '../../../src/components/dashboard/ServerInstallations';
 import {useServerInstallations} from '../../../src/hooks/queries/useServerInstallations';
 import {useSteamCmdItemInfos} from '../../../src/hooks/queries/useSteamCmdItemInfos';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServerInstallations');
-jest.mock('../../../src/hooks/queries/useSteamCmdItemInfos');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/useServerInstallations');
+vi.mock('../../../src/hooks/queries/useSteamCmdItemInfos');
+vi.mock('../../../src/api/client', () => ({
     serverInstallationApi: {
-        installServer: jest.fn(),
-        uninstallServer: jest.fn(),
-        setActiveBranch: jest.fn(),
+        installServer: vi.fn(),
+        uninstallServer: vi.fn(),
+        setActiveBranch: vi.fn(),
     },
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -23,11 +22,11 @@ jest.mock('../../../src/config', () => ({
     },
 }));
 
-const mockUseServerInstallations = jest.mocked(useServerInstallations);
-const mockUseSteamCmdItemInfos = jest.mocked(useSteamCmdItemInfos);
+const mockUseServerInstallations = vi.mocked(useServerInstallations);
+const mockUseSteamCmdItemInfos = vi.mocked(useSteamCmdItemInfos);
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServerInstallations.mockReturnValue({data: []} as any);
     mockUseSteamCmdItemInfos.mockReturnValue({data: {}} as any);
 });

@@ -1,14 +1,13 @@
 import React from 'react';
 import {screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import SystemResourcesMonitor from '../../../src/components/dashboard/SystemResourcesMonitor';
 import {useSystemDetails} from '../../../src/hooks/queries/useSystemDetails';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/hooks/queries/useSystemDetails');
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/hooks/queries/useSystemDetails');
 
-const mockUseSystemDetails = jest.mocked(useSystemDetails);
+const mockUseSystemDetails = vi.mocked(useSystemDetails);
 
 const mockSystemDetails = {
     cpuUsage: 0.5,
@@ -21,7 +20,7 @@ const mockSystemDetails = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseSystemDetails.mockReturnValue({data: undefined, isSuccess: false} as any);
 });
 

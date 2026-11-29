@@ -1,7 +1,6 @@
-const get = jest.fn();
-const post = jest.fn();
+const {get, post} = vi.hoisted(() => ({get: vi.fn(), post: vi.fn()}));
 
-jest.mock('../../src/api/client', () => ({
+vi.mock('../../src/api/client', () => ({
     apiAxiosInstance: {get, post},
 }));
 
