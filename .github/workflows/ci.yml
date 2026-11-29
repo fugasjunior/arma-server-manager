@@ -22,6 +22,13 @@ jobs:
           distribution: temurin
           cache: gradle
 
+      # Maven Central rate-limits the generator jar download when many runs start at once
+      - name: Cache OpenAPI generator jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.openapi-generator
+          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
+
       - name: Run tests
         run: ./gradlew install
 
@@ -71,6 +78,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Maven Central rate-limits the generator jar download when many runs start at once
+      - name: Cache OpenAPI generator jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.openapi-generator
+          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
 
       - name: Generate API client
         run: npm run generate
