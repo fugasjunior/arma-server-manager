@@ -25,6 +25,7 @@ yarn-error.log*
 pnpm*
 
 .eslintcache
+/.vite
 
 /src/api/generated
 
