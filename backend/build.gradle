@@ -106,7 +106,7 @@ dependencies {
     testCompileOnly "org.projectlombok:lombok:1.18.46"
     testAnnotationProcessor "org.projectlombok:lombok:1.18.46"
 
-    compileOnly 'io.swagger.core.v3:swagger-annotations:2.2.28'
+    compileOnly 'io.swagger.core.v3:swagger-annotations:3.0.0'
     compileOnly 'com.fasterxml.jackson.core:jackson-databind'
 }
 
