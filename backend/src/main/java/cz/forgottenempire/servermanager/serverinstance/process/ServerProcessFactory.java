@@ -64,6 +64,7 @@ public class ServerProcessFactory {
             return new Arma3ServerProcess(server.getId(), serverProcessCreator, ctx, additionalMods, logMaxFiles,
                     processStopper, lifecycleExecutor);
         }
-        return new ServerProcess(server.getId(), serverProcessCreator, ctx, logMaxFiles, processStopper);
+        return new ServerProcess(server.getId(), serverProcessCreator, ctx, logMaxFiles, processStopper,
+                lifecycleExecutor);
     }
 }

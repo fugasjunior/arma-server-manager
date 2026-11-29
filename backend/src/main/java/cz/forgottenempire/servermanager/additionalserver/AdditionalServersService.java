@@ -61,7 +61,7 @@ public class AdditionalServersService {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             instanceInfoRepository.getAll().stream()
                     .filter(instance -> instance.process() != null && instance.status() != ServerStatus.STOPPING)
-                    .forEach(instance -> executor.execute(() -> completeStop(instance)));
+                    .forEach(instance -> executor.execute(() -> stopAndRecordResult(instance)));
         }
     }
 
@@ -146,10 +146,10 @@ public class AdditionalServersService {
             log.warn("Server ID {} changed state concurrently, not stopping it", serverId);
             return;
         }
-        lifecycleExecutor.execute(() -> completeStop(stopping));
+        lifecycleExecutor.execute(() -> stopAndRecordResult(stopping));
     }
 
-    private void completeStop(AdditionalServerInstanceInfo stopping) {
+    private void stopAndRecordResult(AdditionalServerInstanceInfo stopping) {
         long serverId = stopping.id();
         try {
             processStopper.stop(stopping.process());

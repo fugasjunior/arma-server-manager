@@ -78,8 +78,7 @@ public class ServerProcessService {
     public void shutDownServer(Long id) {
         processRepository.get(id).ifPresent(serverProcess -> {
             rejectIfStopping(serverProcess);
-            Process stoppingProcess = serverProcess.beginStop();
-            lifecycleExecutor.execute(() -> serverProcess.completeStop(stoppingProcess));
+            serverProcess.stopInBackground();
         });
         restartScheduler.cancel(id);
     }
@@ -93,8 +92,7 @@ public class ServerProcessService {
         Server server = getServer(id);
         ServerProcess serverProcess = getOrCreateServerProcess(server);
         rejectIfStopping(serverProcess);
-        Process stoppingProcess = serverProcess.beginStop();
-        lifecycleExecutor.execute(() -> serverProcess.completeRestart(stoppingProcess, server));
+        serverProcess.restartInBackground(server);
 
         if (server.isRestartAutomatically()) {
             restartScheduler.schedule(id, server.getAutomaticRestartTime(), () -> runScheduledRestart(id));
