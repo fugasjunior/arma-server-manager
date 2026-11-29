@@ -5,6 +5,7 @@ import com.ibasco.agql.protocols.valve.source.query.info.SourceQueryInfoResponse
 import com.ibasco.agql.protocols.valve.source.query.info.SourceServer;
 import cz.forgottenempire.servermanager.common.PathsFactory;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.util.SystemUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -29,12 +30,14 @@ public class TestRunService {
 
     private final ProcessFactory processFactory;
     private final PathsFactory pathsFactory;
+    private final ProcessStopper processStopper;
 
     @Autowired
     public TestRunService(
-            ProcessFactory processFactory, PathsFactory pathsFactory) {
+            ProcessFactory processFactory, PathsFactory pathsFactory, ProcessStopper processStopper) {
         this.processFactory = processFactory;
         this.pathsFactory = pathsFactory;
+        this.processStopper = processStopper;
     }
 
     public synchronized void performServerDryRun(ServerInstallation serverInstallation) {
@@ -72,12 +75,12 @@ public class TestRunService {
                 // automatically after 5 seconds. That's why this ugly loop for retrying is needed.
                 attempts++;
                 if (attempts == 10) {
-                    serverProcess.destroy();
+                    processStopper.stop(serverProcess);
                     throw new RuntimeException(e);
                 }
             }
         }
-        serverProcess.destroy();
+        processStopper.stop(serverProcess);
         configFile.delete();
     }
 

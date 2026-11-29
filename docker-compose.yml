@@ -27,6 +27,10 @@ services:
   armaservermanager:
     build: .
     restart: always
+    # Reaps orphaned child processes (otherwise the app runs as PID 1 and nothing does)
+    init: true
+    # Lets game servers shut down cleanly on container stop. Keep above server.stop.grace-period-seconds (default 60).
+    stop_grace_period: 90s
     # 'host' network mode is not available on Windows. If you need to run this image on Windows, you need to set up port mappings manually.
     network_mode: host
     security_opt:

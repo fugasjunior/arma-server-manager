@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.serverinstance.process;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
 import cz.forgottenempire.servermanager.common.Arma3KeyService;
 import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerStatus;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.serverinstance.ServerConfig;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -35,6 +37,7 @@ class ServerProcessTest {
     private File executable;
     private ServerProcessCreator processCreator;
     private Process process;
+    private ProcessStopper processStopper;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -61,7 +64,8 @@ class ServerProcessTest {
                 mock(Arma3KeyService.class, withSettings().stubOnly()),
                 mock(FreeMarkerConfigurer.class, withSettings().stubOnly()));
 
-        serverProcess = new ServerProcess(SERVER_ID, processCreator, launchContext, 5);
+        processStopper = mock(ProcessStopper.class);
+        serverProcess = new ServerProcess(SERVER_ID, processCreator, launchContext, 5, processStopper);
     }
 
     @Test
@@ -123,20 +127,85 @@ class ServerProcessTest {
     }
 
     @Test
-    void stop_whenServerIsRunning_thenProcessIsDestroyed() {
+    void stop_whenServerIsRunning_thenProcessIsStoppedAndServerIsOff() {
         serverProcess.start(server);
         when(process.isAlive()).thenReturn(true);
+        stopperEndsProcess();
 
         serverProcess.stop();
 
-        verify(process).destroy();
+        verify(processStopper).stop(process);
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.OFF);
+        assertThat(serverProcess.isAlive()).isFalse();
+    }
+
+    @Test
+    void beginStop_whenServerIsRunning_thenMarksStoppingWithoutStoppingProcess() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+
+        Process stoppingProcess = serverProcess.beginStop();
+
+        assertThat(stoppingProcess).isEqualTo(process);
+        assertThat(serverProcess.isStopping()).isTrue();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.STOPPING);
+        verifyNoInteractions(processStopper);
+    }
+
+    @Test
+    void beginStop_whenAlreadyStopping_thenReturnsNull() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        serverProcess.beginStop();
+
+        assertThat(serverProcess.beginStop()).isNull();
+    }
+
+    @Test
+    void completeStop_whenStopping_thenStopsProcessAndMarksOff() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        stopperEndsProcess();
+        Process stoppingProcess = serverProcess.beginStop();
+
+        serverProcess.completeStop(stoppingProcess);
+
+        verify(processStopper).stop(process);
+        assertThat(serverProcess.isStopping()).isFalse();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.OFF);
+    }
+
+    @Test
+    void completeStop_whenStoppingFailsAndProcessStillAlive_thenServerIsErroredAndStopCanBeRetried() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        doThrow(new IllegalStateException("stop failed")).when(processStopper).stop(process);
+        Process stoppingProcess = serverProcess.beginStop();
+
+        assertThatThrownBy(() -> serverProcess.completeStop(stoppingProcess))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(serverProcess.isStopping()).isFalse();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.ERROR);
+        assertThat(serverProcess.beginStop()).isEqualTo(process);
+    }
+
+    @Test
+    void markCrashed_whenStopping_thenIgnored() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        serverProcess.beginStop();
+
+        serverProcess.markCrashed();
+
+        assertThat(serverProcess.isStopping()).isTrue();
     }
 
     @Test
     void stop_whenProcessDoesNotExist_thenNoActionIsTaken() {
         serverProcess.stop();
 
-        verifyNoInteractions(process);
+        verifyNoInteractions(process, processStopper);
     }
 
     @Test
@@ -192,5 +261,12 @@ class ServerProcessTest {
         assertThat(instanceInfo).isNotNull();
         assertThat(instanceInfo.getStartedAt()).isNull();
         assertThat(instanceInfo.getMaxPlayers()).isZero();
+    }
+
+    private void stopperEndsProcess() {
+        doAnswer(invocation -> {
+            when(process.isAlive()).thenReturn(false);
+            return null;
+        }).when(processStopper).stop(process);
     }
 }

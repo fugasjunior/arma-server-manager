@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.serverinstance.process;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
 import cz.forgottenempire.servermanager.common.Arma3KeyService;
 import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.serverinstance.LogFile;
 import cz.forgottenempire.servermanager.serverinstance.ServerLaunchContext;
@@ -24,6 +25,7 @@ import static org.mockito.Mockito.*;
 
 class Arma3ServerProcessTest {
 
+    private ProcessStopper processStopper;
     @TempDir
     private File tempDir;
 
@@ -73,7 +75,9 @@ class Arma3ServerProcessTest {
                 mock(Arma3KeyService.class, withSettings().stubOnly()),
                 mock(FreeMarkerConfigurer.class, withSettings().stubOnly()));
 
-        arma3ServerProcess = new Arma3ServerProcess(SERVER_ID, processCreator, launchContext, new String[0], 5);
+        processStopper = mock(ProcessStopper.class);
+        arma3ServerProcess = new Arma3ServerProcess(SERVER_ID, processCreator, launchContext, new String[0], 5,
+                processStopper);
     }
 
     @Test
@@ -140,7 +144,13 @@ class Arma3ServerProcessTest {
 
     @Test
     void restart_restartsServerAndRespawnsHCsToTarget() throws IOException {
-        when(process.isAlive()).thenReturn(true);
+        when(processCreator.startProcessWithRedirectedOutput(any(), any(), any()))
+                .thenAnswer(invocation -> aliveProcess());
+        doAnswer(invocation -> {
+            Process stopped = invocation.getArgument(0);
+            when(stopped.isAlive()).thenReturn(false);
+            return null;
+        }).when(processStopper).stop(any());
         when(arma3Server.getTargetHeadlessClientsCount()).thenReturn(2);
         arma3ServerProcess.start(arma3Server);
 
@@ -149,5 +159,11 @@ class Arma3ServerProcessTest {
         // 1 initial start + 1 restart start + 2 HCs spawned on restart
         verify(processCreator, times(4)).startProcessWithRedirectedOutput(any(), any(), any());
         assertThat(arma3ServerProcess.getInstanceInfo().getHeadlessClientsCount()).isEqualTo(2);
+    }
+
+    private static Process aliveProcess() {
+        Process aliveProcess = mock(Process.class, withSettings().stubOnly());
+        when(aliveProcess.isAlive()).thenReturn(true);
+        return aliveProcess;
     }
 }

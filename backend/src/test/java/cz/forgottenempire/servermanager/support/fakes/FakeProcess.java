@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 public class FakeProcess extends Process {
 
@@ -96,6 +97,11 @@ public class FakeProcess extends Process {
     public Process destroyForcibly() {
         terminate();
         return this;
+    }
+
+    @Override
+    public Stream<ProcessHandle> descendants() {
+        return Stream.empty();
     }
 
     @Override

@@ -67,7 +67,7 @@ const ServerListEntry = (props: ServerListEntryProps) => {
                                     onStartServer={() => onStartServer(server.id as number)}
                                     onStopServer={() => onStopServer(server.id as number)}
                                     onRestartServer={() => onRestartServer(server.id as number)}
-                                    disabled={serverWithSamePortRunning}
+                                    disabled={serverWithSamePortRunning || status?.status === ServerStatus.Stopping}
                                 />
                             </PermissionGuard>
                             <ServerActionsMenu

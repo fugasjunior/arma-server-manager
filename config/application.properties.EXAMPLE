@@ -51,6 +51,11 @@ log.rotation.max-files=5
 log.rotation.max-size-mb=10
 
 ### Server config
+# Seconds a server gets to shut down gracefully after SIGTERM before it is killed.
+# Servers that exit sooner are not delayed.
+# Default: 60
+server.stop.grace-period-seconds=60
+
 # Additional mods to be activated when running the server that are not managed through the UI.
 # Comma separated list, such as: mod1,mod2,mod3. Can be left blank in most cases.
 additionalMods=

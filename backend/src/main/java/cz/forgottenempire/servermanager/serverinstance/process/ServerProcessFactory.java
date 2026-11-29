@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.serverinstance.process;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
 import cz.forgottenempire.servermanager.common.Arma3KeyService;
 import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.serverinstance.ConfigFileKey;
 import cz.forgottenempire.servermanager.serverinstance.ConfigOverrideService;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
@@ -27,6 +28,7 @@ public class ServerProcessFactory {
     private final String[] additionalMods;
     private final int logMaxFiles;
     private final ConfigOverrideService configOverrideService;
+    private final ProcessStopper processStopper;
 
     @Autowired
     public ServerProcessFactory(ServerProcessCreator serverProcessCreator,
@@ -36,7 +38,8 @@ public class ServerProcessFactory {
                                 FreeMarkerConfigurer freeMarkerConfigurer,
                                 @Value("${additionalMods:#{null}}") String[] additionalMods,
                                 LogRotationProperties logRotationProperties,
-                                ConfigOverrideService configOverrideService) {
+                                ConfigOverrideService configOverrideService,
+                                ProcessStopper processStopper) {
         this.serverProcessCreator = serverProcessCreator;
         this.pathsFactory = pathsFactory;
         this.arma3InstancePaths = arma3InstancePaths;
@@ -45,6 +48,7 @@ public class ServerProcessFactory {
         this.additionalMods = additionalMods;
         this.logMaxFiles = logRotationProperties.getMaxFiles();
         this.configOverrideService = configOverrideService;
+        this.processStopper = processStopper;
     }
 
     public ServerProcess create(Server server) {
@@ -53,8 +57,9 @@ public class ServerProcessFactory {
                 pathsFactory, arma3InstancePaths, arma3KeyService, freeMarkerConfigurer, additionalMods,
                 overrides.isEmpty() ? null : overrides);
         if (server instanceof Arma3Server) {
-            return new Arma3ServerProcess(server.getId(), serverProcessCreator, ctx, additionalMods, logMaxFiles);
+            return new Arma3ServerProcess(server.getId(), serverProcessCreator, ctx, additionalMods, logMaxFiles,
+                    processStopper);
         }
-        return new ServerProcess(server.getId(), serverProcessCreator, ctx, logMaxFiles);
+        return new ServerProcess(server.getId(), serverProcessCreator, ctx, logMaxFiles, processStopper);
     }
 }
