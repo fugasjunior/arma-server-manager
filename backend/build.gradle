@@ -35,12 +35,8 @@ repositories {
     mavenCentral()
 }
 
-tasks.register('copyWebApp', Copy) {
+tasks.register('copyWebApp', Sync) {
     dependsOn(':frontend:appNpmBuild')
-
-    doFirst {
-        delete "$rootDir/backend/build/resources/main/static"
-    }
 
     from "$rootDir/frontend/build"
     into "$rootDir/backend/build/resources/main/static/."
@@ -142,6 +138,11 @@ openApiGenerate {
         'ErrorStatus'      : 'cz.forgottenempire.servermanager.steamcmd.ErrorStatus',
         'AuthSource'       : 'cz.forgottenempire.servermanager.security.user.AuthSource',
     ]
+}
+
+tasks.named('openApiGenerate') {
+    // The plugin only tracks inputSpec, not the files it $ref's
+    inputs.dir("$rootDir/openapi").withPropertyName('openapiSpecDir').withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 sourceSets {

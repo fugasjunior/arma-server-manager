@@ -54,7 +54,7 @@ tasks.register('appNpmTest', NpmTask) {
 tasks.register('appNpmGenerate', NpmTask) {
     description = "Generates TypeScript API client from OpenAPI spec"
 
-    inputs.file('../openapi/openapi.yaml')
+    inputs.dir('../openapi')
     inputs.file('openapitools.json')
     outputs.dir('src/api/generated')
 
@@ -63,9 +63,10 @@ tasks.register('appNpmGenerate', NpmTask) {
 }
 
 tasks.register('syncPackageJsonVersion') {
+    def pkgFile = file('package.json')
+    def version = rootProject.version.toString()
     doLast {
-        def pkgFile = file('package.json')
-        pkgFile.text = pkgFile.text.replaceAll(/"version"\s*:\s*"[^"]+"/, "\"version\": \"${rootProject.version}\"")
+        pkgFile.text = pkgFile.text.replaceAll(/"version"\s*:\s*"[^"]+"/, "\"version\": \"${version}\"")
     }
 }
 
