@@ -94,7 +94,7 @@ jobs:
       # Compile up front so Playwright's 180s backend startup timeout covers only the app boot
       - name: Compile backend
         working-directory: .
-        run: ./gradlew :backend:testClasses -DskipFrontendBuild=true
+        run: ./gradlew :backend:testClasses -PskipFrontendBuild=true
 
       - name: Run E2E tests
         run: npm run e2e

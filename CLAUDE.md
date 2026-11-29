@@ -11,7 +11,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 docker-compose up -d db adminer
 
 # Backend (skips frontend rebuild; IntelliJ also skips automatically)
-./gradlew bootRun -DskipFrontendBuild=true
+./gradlew bootRun -PskipFrontendBuild=true
 
 # Frontend dev server (http://localhost:5173, proxies API to backend)
 cd frontend && npm run dev

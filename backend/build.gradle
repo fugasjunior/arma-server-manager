@@ -34,30 +34,25 @@ repositories {
     mavenCentral()
 }
 
-tasks.register('copyWebApp', Sync) {
-    dependsOn(':frontend:appNpmBuild')
-
-    from "$rootDir/frontend/build"
-    into "$rootDir/backend/build/resources/main/static/."
-}
-
 /**
- * Skip frontend build in two cases:
- * 1. When running from IntelliJ IDEA (automatically sets idea.active=true)
- * 2. When explicitly requested by setting -DskipFrontendBuild=true JVM parameter
+ * The frontend build is bundled into static/ by processResources, unless skipped:
+ * 1. When running from IntelliJ IDEA (it sets idea.active=true)
+ * 2. When requested with -PskipFrontendBuild=true (-DskipFrontendBuild=true is still accepted)
  *
- * Example usage:
- * - Running from command line: ./gradlew bootRun -DskipFrontendBuild=true
- * - Running from another IDE: Configure the run configuration to include -DskipFrontendBuild=true
+ * Example: ./gradlew bootRun -PskipFrontendBuild=true
  */
-def isRunningFromIdea = System.getProperty("idea.active") == "true"
-def skipFrontendBuild = System.getProperty("skipFrontendBuild") == "true"
+def isRunningFromIdea = providers.systemProperty("idea.active").getOrElse("false") == "true"
+def skipFrontendBuild = providers.gradleProperty("skipFrontendBuild")
+        .orElse(providers.systemProperty("skipFrontendBuild"))
+        .getOrElse("false") == "true"
 
 if (!isRunningFromIdea && !skipFrontendBuild) {
-    compileJava.dependsOn copyWebApp
-    bootJar.dependsOn copyWebApp
-    resolveMainClassName.dependsOn copyWebApp
-    jar.dependsOn copyWebApp
+    tasks.named('processResources') {
+        dependsOn ':frontend:appNpmBuild'
+        from("$rootDir/frontend/build") {
+            into 'static'
+        }
+    }
 } else {
     def reason = isRunningFromIdea ? "IntelliJ IDEA" : "skipFrontendBuild property"
     println "Skipping frontend build step (reason: $reason)"

@@ -73,13 +73,13 @@ You can run the backend using Gradle:
 
 ```bash
 # On Windows
-.\gradlew.bat bootRun -DskipFrontendBuild=true
+.\gradlew.bat bootRun -PskipFrontendBuild=true
 
 # On Linux/macOS
-./gradlew bootRun -DskipFrontendBuild=true
+./gradlew bootRun -PskipFrontendBuild=true
 ```
 
-The `-DskipFrontendBuild=true` flag prevents the backend build from also building the frontend, which is useful during development.
+The `-PskipFrontendBuild=true` flag prevents the backend build from also building the frontend, which is useful during development.
 
 ### 4. Frontend Setup
 

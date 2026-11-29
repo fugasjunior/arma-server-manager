@@ -21,7 +21,7 @@ case "$file" in
     [[ "$file" != "$root/backend/"* ]] && exit 0
     touch "$root/.claude/.needs-verify"
     cd "$root" || exit 0
-    if ! errors=$(./gradlew :backend:compileJava :backend:compileKotlin :backend:compileTestJava :backend:compileTestKotlin -q -DskipFrontendBuild=true 2>&1); then
+    if ! errors=$(./gradlew :backend:compileJava :backend:compileKotlin :backend:compileTestJava :backend:compileTestKotlin -q -PskipFrontendBuild=true 2>&1); then
       { echo "backend compile errors after edit:"; echo "$errors" | head -40; } >&2
       exit 2
     fi
