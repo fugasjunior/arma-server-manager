@@ -37,6 +37,12 @@ public class Arma3ServerProcess extends ServerProcess {
     }
 
     @Override
+    protected void afterCrash() {
+        // The status cron stops checking a crashed server, so nothing else would ever stop its headless clients
+        drainHeadlessClients().forEach(client -> lifecycleExecutor.execute(client::stop));
+    }
+
+    @Override
     protected void stopProcesses(@Nullable Process stoppingProcess) {
         List<HeadlessClient> clients = drainHeadlessClients();
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -70,7 +76,7 @@ public class Arma3ServerProcess extends ServerProcess {
             return;
         }
         headlessClients.removeIf(hc -> !hc.isAlive());
-        // If server process is dead, caller (crash handler) is responsible for stopping remaining HCs via stop()
+        // If the server process is dead, markCrashed() stops the remaining HCs
         if (!isAlive()) {
             instanceInfo.setHeadlessClientsCount(headlessClients.size());
             return;
