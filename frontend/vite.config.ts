@@ -16,6 +16,13 @@ export default defineConfig({
         globals: true,
         include: ['__tests__/**/*.test.{ts,tsx}'],
         setupFiles: ['./vitest.setup.ts'],
+        // Report only (coverage/): no thresholds
+        coverage: {
+            provider: 'v8',
+            reporter: ['text-summary', 'html'],
+            include: ['src/**/*.{ts,tsx}'],
+            exclude: ['src/api/generated/**'],
+        },
         // CodeMirror needs browser layout APIs that jsdom lacks; tests get lightweight stand-ins
         alias: {
             '@uiw/react-codemirror': mock('reactCodemirrorMock.tsx'),
