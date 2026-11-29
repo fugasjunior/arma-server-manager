@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile
 class BiKeyController @Autowired constructor(
     private val biKeyService: BiKeyService,
     private val arma3KeyService: Arma3KeyService,
-    private val serverInstanceService: ServerInstanceService
+    private val serverInstanceService: ServerInstanceService,
 ) : KeysApi {
 
     @PreAuthorize("hasAuthority('${PermissionCode.BIKEY_VIEW}')")
@@ -63,11 +63,10 @@ class BiKeyController @Autowired constructor(
         return ResponseEntity.noContent().build()
     }
 
-    private fun getArma3Server(id: Long): Arma3Server =
-        serverInstanceService.getServer(id)
-            .filter { it is Arma3Server }
-            .map { it as Arma3Server }
-            .orElseThrow { NotFoundException("Arma 3 server with ID $id doesn't exist") }
+    private fun getArma3Server(id: Long): Arma3Server = serverInstanceService.getServer(id)
+        .filter { it is Arma3Server }
+        .map { it as Arma3Server }
+        .orElseThrow { NotFoundException("Arma 3 server with ID $id doesn't exist") }
 
     private fun requireArma3Server(id: Long) {
         getArma3Server(id)

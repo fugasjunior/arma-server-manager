@@ -37,7 +37,7 @@ class Arma3InstanceDataMigrationTaskTest {
             tempDir.resolve("mods").toString(),
             tempDir.resolve("logs").toString(),
             "/steamcmd/steamcmd",
-            "/steamcmd/cache.json"
+            "/steamcmd/cache.json",
         )
         arma3InstancePaths = Arma3InstancePaths(pathsFactory)
         migrationTask = Arma3InstanceDataMigrationTask(serverRepository, pathsFactory, arma3InstancePaths)
@@ -80,7 +80,7 @@ class Arma3InstanceDataMigrationTaskTest {
     fun `copies shared scenarios into per-instance mpmissions for each server`() {
         seedSharedScenarios("mission1.pbo", "mission2.pbo")
         `when`(serverRepository.findAll()).thenReturn(
-            listOf(arma3ServerWithId(1L), arma3ServerWithId(2L))
+            listOf(arma3ServerWithId(1L), arma3ServerWithId(2L)),
         )
 
         migrationTask.migrateToPerInstanceDirectories()

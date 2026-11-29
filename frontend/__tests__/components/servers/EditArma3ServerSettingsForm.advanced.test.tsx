@@ -26,10 +26,16 @@ vi.mock('../../../src/components/servers/difficulty/Arma3DifficultySettingsForm'
                     override={override}
                     onOverrideChange={onOverrideChange}
                 />
-                {!override
-                    ? <div data-testid="difficulty-form">Difficulty Form</div>
-                    : <AdvancedConfigSection configKey="ARMA3_PROFILE" label="server.armaprofile" override={override} onOverrideChange={onOverrideChange}/>
-                }
+                {!override ? (
+                    <div data-testid="difficulty-form">Difficulty Form</div>
+                ) : (
+                    <AdvancedConfigSection
+                        configKey="ARMA3_PROFILE"
+                        label="server.armaprofile"
+                        override={override}
+                        onOverrideChange={onOverrideChange}
+                    />
+                )}
             </>
         ),
     };
@@ -49,10 +55,16 @@ vi.mock('../../../src/components/servers/Arma3NetworkSettingsForm', async () => 
                     override={override}
                     onOverrideChange={onOverrideChange}
                 />
-                {!override
-                    ? <div data-testid="network-form">Network Form</div>
-                    : <AdvancedConfigSection configKey="ARMA3_NETWORK_CFG" label="basic.cfg" override={override} onOverrideChange={onOverrideChange}/>
-                }
+                {!override ? (
+                    <div data-testid="network-form">Network Form</div>
+                ) : (
+                    <AdvancedConfigSection
+                        configKey="ARMA3_NETWORK_CFG"
+                        label="basic.cfg"
+                        override={override}
+                        onOverrideChange={onOverrideChange}
+                    />
+                )}
             </>
         ),
     };
@@ -100,27 +112,18 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
     it('hides server.cfg toggle without ADVANCED_CONFIG_EDIT or SERVER_SECRETS_VIEW', () => {
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.queryByText('Advanced edit (server.cfg)')).not.toBeInTheDocument();
     });
 
     it('shows server.cfg toggle with both permissions', () => {
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         expect(screen.getByText('Advanced edit (server.cfg)')).toBeInTheDocument();
     });
 
     it('shows enable confirm modal when server.cfg switch clicked', async () => {
         const user = userEvent.setup();
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         expect(screen.getByText(/Enable advanced config editing/i)).toBeInTheDocument();
     });
@@ -130,10 +133,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'seeded cfg'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => {
@@ -152,7 +152,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
             configOverrides: [{configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'}],
         };
         renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.queryByLabelText('Max players')).not.toBeInTheDocument();
@@ -167,10 +167,10 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
             ...baseServer,
             configOverrides: [{configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'}],
         };
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride} />, [
+            'SERVER_VIEW',
+            'SERVER_MODIFY',
+        ]);
         expect(screen.getByText(/advanced mode/i)).toBeInTheDocument();
         expect(screen.getByText(/managed by an authorized user/i)).toBeInTheDocument();
         expect(screen.queryByText('Advanced edit (server.cfg)')).not.toBeInTheDocument();
@@ -183,7 +183,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'},
         });
         renderWithPermissions(
-            <EditArma3ServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()}/>,
+            <EditArma3ServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()} />,
             bothPermissions,
         );
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
@@ -206,10 +206,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw cfg'));
@@ -225,10 +222,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw cfg'));
@@ -245,10 +239,7 @@ describe('EditArma3ServerSettingsForm advanced config — server.cfg', () => {
 
 describe('EditArma3ServerSettingsForm advanced config — difficulty profile', () => {
     it('shows difficulty toggle with both permissions', () => {
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         expect(screen.getByText('Edit raw difficulty profile')).toBeInTheDocument();
     });
 
@@ -258,7 +249,7 @@ describe('EditArma3ServerSettingsForm advanced config — difficulty profile', (
             configOverrides: [{configKey: 'ARMA3_PROFILE', advanced: true, content: 'raw profile'}],
         };
         renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.queryByTestId('difficulty-form')).not.toBeInTheDocument();
@@ -270,10 +261,7 @@ describe('EditArma3ServerSettingsForm advanced config — difficulty profile', (
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_PROFILE', advanced: true, content: 'seeded profile'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Edit raw difficulty profile'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => {
@@ -289,10 +277,7 @@ describe('EditArma3ServerSettingsForm advanced config — difficulty profile', (
 
 describe('EditArma3ServerSettingsForm advanced config — network config', () => {
     it('shows network toggle with both permissions', () => {
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         expect(screen.getByText('Edit raw network config')).toBeInTheDocument();
     });
 
@@ -302,7 +287,7 @@ describe('EditArma3ServerSettingsForm advanced config — network config', () =>
             configOverrides: [{configKey: 'ARMA3_NETWORK_CFG', advanced: true, content: 'raw network'}],
         };
         renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditArma3ServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.queryByTestId('network-form')).not.toBeInTheDocument();
@@ -314,10 +299,7 @@ describe('EditArma3ServerSettingsForm advanced config — network config', () =>
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_NETWORK_CFG', advanced: true, content: 'seeded network'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Edit raw network config'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => {
@@ -337,10 +319,7 @@ describe('EditArma3ServerSettingsForm — toggles are independent', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'ARMA3_SERVER_CFG', advanced: true, content: 'raw cfg'},
         });
-        renderWithPermissions(
-            <EditArma3ServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditArma3ServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw cfg'));

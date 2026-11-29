@@ -13,8 +13,7 @@ export class LocalModsPage {
 
     async waitForSyncComplete() {
         // "Syncing..." button detaches when sync finishes; detached is immediate if already done
-        await this.page.getByRole('button', {name: 'Syncing...'})
-            .waitFor({state: 'detached', timeout: 30_000});
+        await this.page.getByRole('button', {name: 'Syncing...'}).waitFor({state: 'detached', timeout: 30_000});
     }
 
     async waitForModVisible(name: string) {

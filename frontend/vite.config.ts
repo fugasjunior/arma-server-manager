@@ -1,9 +1,9 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import { fileURLToPath } from 'node:url'
+import {defineConfig} from 'vite';
+import react from '@vitejs/plugin-react';
+import {fileURLToPath} from 'node:url';
 
-const mock = (file: string) => fileURLToPath(new URL(`./__mocks__/${file}`, import.meta.url))
+const mock = (file: string) => fileURLToPath(new URL(`./__mocks__/${file}`, import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -38,7 +38,7 @@ export default defineConfig({
             '/api': {
                 target: 'http://localhost:8080',
                 changeOrigin: true,
-                secure: false
+                secure: false,
             },
             // Optional single sign-on (OIDC): login start and callback are handled by the backend.
             // changeOrigin stays false so the backend sees Host localhost:5173 and builds the default
@@ -46,13 +46,13 @@ export default defineConfig({
             '/oauth2': {
                 target: 'http://localhost:8080',
                 changeOrigin: false,
-                secure: false
+                secure: false,
             },
             '/login/oauth2': {
                 target: 'http://localhost:8080',
                 changeOrigin: false,
-                secure: false
-            }
-        }
-    }
-})
+                secure: false,
+            },
+        },
+    },
+});

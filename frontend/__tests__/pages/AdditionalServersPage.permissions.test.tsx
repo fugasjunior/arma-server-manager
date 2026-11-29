@@ -37,10 +37,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            [],
-        );
+        renderWithPermissions(<AdditionalServersPage />, []);
 
         expect(mockUseAdditionalServers).toHaveBeenCalledWith({enabled: false});
     });
@@ -52,10 +49,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(mockUseAdditionalServers).toHaveBeenCalledWith({enabled: true});
     });
@@ -67,10 +61,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            [],
-        );
+        renderWithPermissions(<AdditionalServersPage />, []);
 
         expect(screen.queryByText('Minecraft Server')).not.toBeInTheDocument();
     });
@@ -82,10 +73,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.getByText('Minecraft Server')).toBeInTheDocument();
     });
@@ -97,10 +85,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.queryByRole('button', {name: 'Stop'})).not.toBeInTheDocument();
     });
@@ -112,10 +97,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
 
         expect(screen.getByRole('button', {name: 'Stop'})).toBeInTheDocument();
     });
@@ -133,10 +115,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.queryByRole('button', {name: 'Start'})).not.toBeInTheDocument();
     });
@@ -154,10 +133,7 @@ describe('AdditionalServersPage permissions', () => {
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
 
         expect(screen.getByRole('button', {name: 'Start'})).toBeInTheDocument();
     });

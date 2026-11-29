@@ -14,18 +14,14 @@ const installation: ServerInstallationDto = {
 
 describe('ServerBranchSelect permissions', () => {
     it('disables select without INSTALL_MANAGE', () => {
-        renderWithPermissions(
-            <ServerBranchSelect installation={installation} onChange={vi.fn()}/>,
-            [],
-        );
+        renderWithPermissions(<ServerBranchSelect installation={installation} onChange={vi.fn()} />, []);
         expect(screen.getByRole('combobox')).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('enables select with INSTALL_MANAGE', () => {
-        renderWithPermissions(
-            <ServerBranchSelect installation={installation} onChange={vi.fn()}/>,
-            ['INSTALL_MANAGE'],
-        );
+        renderWithPermissions(<ServerBranchSelect installation={installation} onChange={vi.fn()} />, [
+            'INSTALL_MANAGE',
+        ]);
         expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-disabled', 'true');
     });
 });

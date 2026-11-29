@@ -11,12 +11,7 @@ vi.mock('../../../src/config', () => ({
     },
 }));
 import ServerInstallationItem from '../../../src/components/dashboard/ServerInstallationItem';
-import {
-    InstallationBranch,
-    InstallationStatus,
-    ServerInstallationDto,
-    ServerType,
-} from '../../../src/api/generated';
+import {InstallationBranch, InstallationStatus, ServerInstallationDto, ServerType} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
 const idleNotInstalled: ServerInstallationDto = {
@@ -52,42 +47,35 @@ beforeEach(() => {
 
 describe('ServerInstallationItem permissions', () => {
     it('hides install button without INSTALL_MANAGE when idle', () => {
-        renderWithPermissions(
-            <ServerInstallationItem installation={idleNotInstalled} {...defaultProps}/>,
-            ['INSTALL_VIEW'],
-        );
+        renderWithPermissions(<ServerInstallationItem installation={idleNotInstalled} {...defaultProps} />, [
+            'INSTALL_VIEW',
+        ]);
         expect(screen.queryByTestId('install-update-btn-ARMA3')).not.toBeInTheDocument();
     });
 
     it('shows install button with INSTALL_MANAGE when idle', () => {
-        renderWithPermissions(
-            <ServerInstallationItem installation={idleNotInstalled} {...defaultProps}/>,
-            ['INSTALL_VIEW', 'INSTALL_MANAGE'],
-        );
+        renderWithPermissions(<ServerInstallationItem installation={idleNotInstalled} {...defaultProps} />, [
+            'INSTALL_VIEW',
+            'INSTALL_MANAGE',
+        ]);
         expect(screen.getByTestId('install-update-btn-ARMA3')).toBeInTheDocument();
     });
 
     it('shows disabled progress button during install without INSTALL_MANAGE', () => {
-        renderWithPermissions(
-            <ServerInstallationItem installation={installing} {...defaultProps}/>,
-            ['INSTALL_VIEW'],
-        );
+        renderWithPermissions(<ServerInstallationItem installation={installing} {...defaultProps} />, ['INSTALL_VIEW']);
         expect(screen.getByRole('button', {name: /installing\.\.\.|updating\.\.\./i})).toBeDisabled();
     });
 
     it('hides more-options button without INSTALL_MANAGE', () => {
-        renderWithPermissions(
-            <ServerInstallationItem installation={installed} {...defaultProps}/>,
-            ['INSTALL_VIEW'],
-        );
+        renderWithPermissions(<ServerInstallationItem installation={installed} {...defaultProps} />, ['INSTALL_VIEW']);
         expect(screen.queryByTestId('install-menu-btn-ARMA3')).not.toBeInTheDocument();
     });
 
     it('shows more-options button with INSTALL_MANAGE', () => {
-        renderWithPermissions(
-            <ServerInstallationItem installation={installed} {...defaultProps}/>,
-            ['INSTALL_VIEW', 'INSTALL_MANAGE'],
-        );
+        renderWithPermissions(<ServerInstallationItem installation={installed} {...defaultProps} />, [
+            'INSTALL_VIEW',
+            'INSTALL_MANAGE',
+        ]);
         expect(screen.getByTestId('install-menu-btn-ARMA3')).toBeInTheDocument();
     });
 });

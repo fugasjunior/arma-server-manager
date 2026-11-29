@@ -36,12 +36,12 @@ beforeEach(() => {
 
 describe('Arma3BikeysControl', () => {
     it('shows Bikeys button', () => {
-        renderWithPermissions(<Arma3BikeysControl server={server} status={null}/>, ['BIKEY_VIEW']);
+        renderWithPermissions(<Arma3BikeysControl server={server} status={null} />, ['BIKEY_VIEW']);
         expect(screen.getByText('Bikeys')).toBeInTheDocument();
     });
 
     it('queries keys lazily — only after button click', () => {
-        renderWithPermissions(<Arma3BikeysControl server={server} status={stoppedStatus}/>, ['BIKEY_VIEW']);
+        renderWithPermissions(<Arma3BikeysControl server={server} status={stoppedStatus} />, ['BIKEY_VIEW']);
         expect(mockUseServerKeys).toHaveBeenCalledWith(1, expect.objectContaining({enabled: false}));
 
         fireEvent.click(screen.getByText('Bikeys'));
@@ -51,10 +51,11 @@ describe('Arma3BikeysControl', () => {
     it('disables Upload and Delete when server is running', async () => {
         mockUseServerKeys.mockReturnValue({data: [{name: 'test.bikey', fileSize: 100}]} as any);
 
-        renderWithPermissions(
-            <Arma3BikeysControl server={server} status={runningStatus}/>,
-            ['BIKEY_VIEW', 'BIKEY_MODIFY', 'BIKEY_DELETE'],
-        );
+        renderWithPermissions(<Arma3BikeysControl server={server} status={runningStatus} />, [
+            'BIKEY_VIEW',
+            'BIKEY_MODIFY',
+            'BIKEY_DELETE',
+        ]);
 
         fireEvent.click(screen.getByText('Bikeys'));
 
@@ -69,10 +70,11 @@ describe('Arma3BikeysControl', () => {
     it('enables Upload when server is stopped', async () => {
         mockUseServerKeys.mockReturnValue({data: [{name: 'test.bikey', fileSize: 100}]} as any);
 
-        renderWithPermissions(
-            <Arma3BikeysControl server={server} status={stoppedStatus}/>,
-            ['BIKEY_VIEW', 'BIKEY_MODIFY', 'BIKEY_DELETE'],
-        );
+        renderWithPermissions(<Arma3BikeysControl server={server} status={stoppedStatus} />, [
+            'BIKEY_VIEW',
+            'BIKEY_MODIFY',
+            'BIKEY_DELETE',
+        ]);
 
         fireEvent.click(screen.getByText('Bikeys'));
 
@@ -84,10 +86,10 @@ describe('Arma3BikeysControl', () => {
     it('calls uploadServerKeys and shows toast on file upload', async () => {
         const {keysApi} = await import('../../../src/api/client');
 
-        renderWithPermissions(
-            <Arma3BikeysControl server={server} status={stoppedStatus}/>,
-            ['BIKEY_VIEW', 'BIKEY_MODIFY'],
-        );
+        renderWithPermissions(<Arma3BikeysControl server={server} status={stoppedStatus} />, [
+            'BIKEY_VIEW',
+            'BIKEY_MODIFY',
+        ]);
 
         fireEvent.click(screen.getByText('Bikeys'));
 
@@ -96,9 +98,7 @@ describe('Arma3BikeysControl', () => {
         fireEvent.change(input, {target: {files: [file]}});
 
         await waitFor(() => {
-            expect(keysApi.uploadServerKeys).toHaveBeenCalledWith(
-                expect.objectContaining({id: 1, file: [file]})
-            );
+            expect(keysApi.uploadServerKeys).toHaveBeenCalledWith(expect.objectContaining({id: 1, file: [file]}));
             expect(toast.success).toHaveBeenCalledWith('Bikey(s) successfully uploaded');
         });
     });
@@ -107,16 +107,16 @@ describe('Arma3BikeysControl', () => {
         const {keysApi} = await import('../../../src/api/client');
         mockUseServerKeys.mockReturnValue({data: [{name: 'community.bikey', fileSize: 512}]} as any);
 
-        renderWithPermissions(
-            <Arma3BikeysControl server={server} status={stoppedStatus}/>,
-            ['BIKEY_VIEW', 'BIKEY_DELETE'],
-        );
+        renderWithPermissions(<Arma3BikeysControl server={server} status={stoppedStatus} />, [
+            'BIKEY_VIEW',
+            'BIKEY_DELETE',
+        ]);
 
         fireEvent.click(screen.getByText('Bikeys'));
 
         // Select the row checkbox
         const checkbox = await waitFor(() =>
-            screen.getByTestId('row-community.bikey').querySelector('input[type="checkbox"]')!
+            screen.getByTestId('row-community.bikey').querySelector('input[type="checkbox"]')!,
         );
         fireEvent.click(checkbox);
 

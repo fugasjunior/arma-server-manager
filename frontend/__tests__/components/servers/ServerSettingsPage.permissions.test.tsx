@@ -45,22 +45,22 @@ beforeEach(() => {
 
 describe('ServerSettingsPage permissions', () => {
     it('passes enabled:false to useServer without SERVER_VIEW', () => {
-        renderWithPermissions(<ServerSettingsPage/>, []);
+        renderWithPermissions(<ServerSettingsPage />, []);
         expect(mockUseServer).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to useServer with SERVER_VIEW', () => {
-        renderWithPermissions(<ServerSettingsPage/>, ['SERVER_VIEW']);
+        renderWithPermissions(<ServerSettingsPage />, ['SERVER_VIEW']);
         expect(mockUseServer).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({enabled: true}));
     });
 
     it('passes enabled:false to useServerStatus without SERVER_VIEW', () => {
-        renderWithPermissions(<ServerSettingsPage/>, []);
+        renderWithPermissions(<ServerSettingsPage />, []);
         expect(mockUseServerStatus).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to useServerStatus with SERVER_VIEW', () => {
-        renderWithPermissions(<ServerSettingsPage/>, ['SERVER_VIEW']);
+        renderWithPermissions(<ServerSettingsPage />, ['SERVER_VIEW']);
         expect(mockUseServerStatus).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({enabled: true}));
     });
 });

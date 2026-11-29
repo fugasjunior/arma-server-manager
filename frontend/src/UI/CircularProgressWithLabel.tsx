@@ -1,11 +1,11 @@
-import CircularProgress from "@mui/material/CircularProgress";
-import {Box, Typography} from "@mui/material";
-import {CircularProgressProps} from "@mui/material/CircularProgress";
+import CircularProgress from '@mui/material/CircularProgress';
+import {Box, Typography} from '@mui/material';
+import {CircularProgressProps} from '@mui/material/CircularProgress';
 
 type CircularProgressWithLabelProps = {
-    value: number
+    value: number;
     color: CircularProgressProps['color'];
-}
+};
 
 function CircularProgressWithLabel(props: CircularProgressWithLabelProps) {
     return (

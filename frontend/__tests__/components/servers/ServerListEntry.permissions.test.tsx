@@ -60,7 +60,11 @@ describe('ServerListEntry permissions', () => {
     it('hides server controls without SERVER_OPERATE', () => {
         mockUseServerStatus.mockReturnValue({data: {alive: false}} as any);
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW'],
         );
         expect(screen.queryByText('Start')).not.toBeInTheDocument();
@@ -69,7 +73,11 @@ describe('ServerListEntry permissions', () => {
     it('shows server controls with SERVER_OPERATE', () => {
         mockUseServerStatus.mockReturnValue({data: {alive: false}} as any);
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW', 'SERVER_OPERATE'],
         );
         expect(screen.getByText('Start')).toBeInTheDocument();
@@ -78,7 +86,11 @@ describe('ServerListEntry permissions', () => {
     it('hides delete button without SERVER_DELETE', () => {
         mockUseServerStatus.mockReturnValue({data: {alive: false}} as any);
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW'],
         );
         openActionsMenu();
@@ -88,7 +100,11 @@ describe('ServerListEntry permissions', () => {
     it('shows delete button with SERVER_DELETE', () => {
         mockUseServerStatus.mockReturnValue({data: {alive: false}} as any);
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW', 'SERVER_DELETE'],
         );
         openActionsMenu();
@@ -97,7 +113,11 @@ describe('ServerListEntry permissions', () => {
 
     it('hides duplicate button without SERVER_MODIFY', () => {
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW'],
         );
         openActionsMenu();
@@ -106,7 +126,11 @@ describe('ServerListEntry permissions', () => {
 
     it('shows duplicate button with SERVER_MODIFY', () => {
         renderWithPermissions(
-            <table><tbody><ServerListEntry {...defaultProps}/></tbody></table>,
+            <table>
+                <tbody>
+                    <ServerListEntry {...defaultProps} />
+                </tbody>
+            </table>,
             ['SERVER_VIEW', 'SERVER_MODIFY'],
         );
         openActionsMenu();

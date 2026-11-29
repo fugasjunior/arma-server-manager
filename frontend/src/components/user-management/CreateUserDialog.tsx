@@ -1,9 +1,9 @@
-import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
-import {useEffect, useState} from "react";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {usersApi} from "../../api/client";
-import {queryKeys} from "../../api/queryKeys";
-import {toast} from "react-toastify";
+import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from '@mui/material';
+import {useEffect, useState} from 'react';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {usersApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
+import {toast} from 'react-toastify';
 
 type CreateUserDialogProps = {
     open: boolean;
@@ -12,16 +12,16 @@ type CreateUserDialogProps = {
 
 export default function CreateUserDialog({open, onClose}: CreateUserDialogProps) {
     const queryClient = useQueryClient();
-    const [newUsername, setNewUsername] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+    const [newUsername, setNewUsername] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [passwordMismatch, setPasswordMismatch] = useState(false);
 
     useEffect(() => {
         if (!open) {
-            setNewUsername("");
-            setNewPassword("");
-            setConfirmPassword("");
+            setNewUsername('');
+            setNewPassword('');
+            setConfirmPassword('');
             setPasswordMismatch(false);
         }
     }, [open]);
@@ -30,11 +30,11 @@ export default function CreateUserDialog({open, onClose}: CreateUserDialogProps)
         mutationFn: () => usersApi.createUser({createUserRequest: {username: newUsername, password: newPassword}}),
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: queryKeys.users});
-            toast.success("User created.");
+            toast.success('User created.');
             onClose();
-            setNewUsername("");
-            setNewPassword("");
-            setConfirmPassword("");
+            setNewUsername('');
+            setNewPassword('');
+            setConfirmPassword('');
         },
     });
 
@@ -53,7 +53,7 @@ export default function CreateUserDialog({open, onClose}: CreateUserDialogProps)
                 <TextField
                     label="Username"
                     value={newUsername}
-                    onChange={e => setNewUsername(e.target.value)}
+                    onChange={(e) => setNewUsername(e.target.value)}
                     fullWidth
                     size="small"
                     sx={{mt: 1, mb: 2}}
@@ -63,7 +63,7 @@ export default function CreateUserDialog({open, onClose}: CreateUserDialogProps)
                     label="Password"
                     type="password"
                     value={newPassword}
-                    onChange={e => setNewPassword(e.target.value)}
+                    onChange={(e) => setNewPassword(e.target.value)}
                     fullWidth
                     size="small"
                     sx={{mb: 2}}
@@ -73,19 +73,21 @@ export default function CreateUserDialog({open, onClose}: CreateUserDialogProps)
                     label="Confirm password"
                     type="password"
                     value={confirmPassword}
-                    onChange={e => {
+                    onChange={(e) => {
                         setConfirmPassword(e.target.value);
                         setPasswordMismatch(false);
                     }}
                     fullWidth
                     size="small"
                     error={passwordMismatch}
-                    helperText={passwordMismatch ? "Passwords do not match" : ""}
+                    helperText={passwordMismatch ? 'Passwords do not match' : ''}
                     disabled={createMutation.isPending}
                 />
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} disabled={createMutation.isPending}>Cancel</Button>
+                <Button onClick={onClose} disabled={createMutation.isPending}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
                     onClick={handleCreate}

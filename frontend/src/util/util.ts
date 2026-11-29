@@ -1,10 +1,10 @@
 export function humanFileSize(bytes: number): string {
     if (bytes === 0) {
-        return "0 B"
+        return '0 B';
     }
 
     if (!bytes) {
-        return "N/A";
+        return 'N/A';
     }
 
     const thresh = 1024;

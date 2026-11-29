@@ -60,27 +60,18 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('EditReforgerServerSettingsForm advanced config', () => {
     it('hides Advanced edit switch without ADVANCED_CONFIG_EDIT or SERVER_SECRETS_VIEW', () => {
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.queryByText('Advanced edit (server.json)')).not.toBeInTheDocument();
     });
 
     it('shows Advanced edit switch with both permissions', () => {
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, bothPermissions);
         expect(screen.getByText('Advanced edit (server.json)')).toBeInTheDocument();
     });
 
     it('shows enable confirm modal when switch clicked', async () => {
         const user = userEvent.setup();
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));
         expect(screen.getByText(/Enable advanced config editing/i)).toBeInTheDocument();
     });
@@ -90,10 +81,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'REFORGER_JSON', advanced: true, content: '{"seeded": "content"}'},
         });
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => {
@@ -108,7 +96,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
             configOverrides: [{configKey: 'REFORGER_JSON', advanced: true, content: '{"test": true}'}],
         };
         renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.queryByLabelText('Max players')).not.toBeInTheDocument();
@@ -127,7 +115,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
             configOverrides: [{configKey: 'REFORGER_JSON', advanced: true, content: '{"test": true}'}],
         };
         renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.getByText(/Mods are managed through the raw JSON config/)).toBeInTheDocument();
@@ -138,10 +126,10 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
             ...baseServer,
             configOverrides: [{configKey: 'REFORGER_JSON', advanced: true, content: '{"test": true}'}],
         };
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} server={serverWithOverride} />, [
+            'SERVER_VIEW',
+            'SERVER_MODIFY',
+        ]);
         expect(screen.getByText(/advanced mode/i)).toBeInTheDocument();
         expect(screen.getByText(/managed by an authorized user/i)).toBeInTheDocument();
         expect(screen.queryByText('Advanced edit (server.json)')).not.toBeInTheDocument();
@@ -154,7 +142,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
             data: {configKey: 'REFORGER_JSON', advanced: true, content: '{"raw": "config"}'},
         });
         renderWithPermissions(
-            <EditReforgerServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()}/>,
+            <EditReforgerServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()} />,
             bothPermissions,
         );
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));
@@ -177,10 +165,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'REFORGER_JSON', advanced: true, content: 'raw content to copy'},
         });
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw content to copy'));
@@ -196,10 +181,7 @@ describe('EditReforgerServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'REFORGER_JSON', advanced: true, content: '{"raw": "config"}'},
         });
-        renderWithPermissions(
-            <EditReforgerServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditReforgerServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.json)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('{"raw": "config"}'));

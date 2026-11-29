@@ -10,17 +10,19 @@ vi.mock('../../src/api/client', () => ({}));
 function renderProfile(authSource: AuthSource) {
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <AuthContext.Provider value={{
-                isLoggedIn: true,
-                isLoadingUser: false,
-                currentUser: {id: 1, username: 'alice', permissions: [], roles: [], authSource},
-                hasPermission: () => false,
-                login: async () => undefined,
-                logout: async () => undefined,
-            }}>
-                <ProfilePage/>
+            <AuthContext.Provider
+                value={{
+                    isLoggedIn: true,
+                    isLoadingUser: false,
+                    currentUser: {id: 1, username: 'alice', permissions: [], roles: [], authSource},
+                    hasPermission: () => false,
+                    login: async () => undefined,
+                    logout: async () => undefined,
+                }}
+            >
+                <ProfilePage />
             </AuthContext.Provider>
-        </QueryClientProvider>
+        </QueryClientProvider>,
     );
 }
 

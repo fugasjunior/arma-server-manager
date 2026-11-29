@@ -26,8 +26,8 @@ const existingRole: RoleDto = {id: 5, name: 'Operators', permissions: [], idpGro
 function renderDialog(role: RoleDto | null) {
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <RoleFormDialog open={true} role={role} permissions={[]} onClose={vi.fn()}/>
-        </QueryClientProvider>
+            <RoleFormDialog open={true} role={role} permissions={[]} onClose={vi.fn()} />
+        </QueryClientProvider>,
     );
 }
 
@@ -58,11 +58,13 @@ describe('RoleFormDialog IdP groups', () => {
         mockUseAuthConfig.mockReturnValue(authConfigQuery(LOCAL_AND_SSO));
         renderDialog(existingRole);
 
-        expect(groupsInputProps()).toEqual(expect.objectContaining({
-            label: 'Identity provider groups',
-            value: ['asm-ops'],
-            addOnBlur: true,
-        }));
+        expect(groupsInputProps()).toEqual(
+            expect.objectContaining({
+                label: 'Identity provider groups',
+                value: ['asm-ops'],
+                addOnBlur: true,
+            }),
+        );
     });
 
     test('group typed but not yet committed as a chip is sent on save', async () => {

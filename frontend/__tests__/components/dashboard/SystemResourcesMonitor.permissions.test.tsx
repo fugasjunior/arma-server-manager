@@ -26,23 +26,23 @@ beforeEach(() => {
 
 describe('SystemResourcesMonitor permissions', () => {
     it('renders nothing without SYSTEM_VIEW', () => {
-        const {container} = renderWithPermissions(<SystemResourcesMonitor/>, []);
+        const {container} = renderWithPermissions(<SystemResourcesMonitor />, []);
         expect(container).toBeEmptyDOMElement();
     });
 
     it('passes enabled:false to hook without SYSTEM_VIEW', () => {
-        renderWithPermissions(<SystemResourcesMonitor/>, []);
+        renderWithPermissions(<SystemResourcesMonitor />, []);
         expect(mockUseSystemDetails).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('renders component with SYSTEM_VIEW', () => {
         mockUseSystemDetails.mockReturnValue({data: mockSystemDetails, isSuccess: true} as any);
-        renderWithPermissions(<SystemResourcesMonitor/>, ['SYSTEM_VIEW']);
+        renderWithPermissions(<SystemResourcesMonitor />, ['SYSTEM_VIEW']);
         expect(screen.getByText('CPU usage')).toBeInTheDocument();
     });
 
     it('passes enabled:true to hook with SYSTEM_VIEW', () => {
-        renderWithPermissions(<SystemResourcesMonitor/>, ['SYSTEM_VIEW']);
+        renderWithPermissions(<SystemResourcesMonitor />, ['SYSTEM_VIEW']);
         expect(mockUseSystemDetails).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 });

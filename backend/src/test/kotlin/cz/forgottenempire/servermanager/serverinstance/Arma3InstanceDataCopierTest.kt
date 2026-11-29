@@ -24,7 +24,7 @@ class Arma3InstanceDataCopierTest {
             tempDir.resolve("mods").toString(),
             tempDir.resolve("logs").toString(),
             "/steamcmd/steamcmd",
-            "/steamcmd/cache.json"
+            "/steamcmd/cache.json",
         )
         arma3InstancePaths = Arma3InstancePaths(pathsFactory)
         copier = Arma3InstanceDataCopier(arma3InstancePaths)

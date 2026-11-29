@@ -37,12 +37,12 @@ beforeEach(() => {
 
 describe('Arma3ScenariosControl', () => {
     it('shows Scenarios button', () => {
-        renderWithPermissions(<Arma3ScenariosControl server={server} status={null}/>, ['SCENARIO_VIEW']);
+        renderWithPermissions(<Arma3ScenariosControl server={server} status={null} />, ['SCENARIO_VIEW']);
         expect(screen.getByText('Scenarios')).toBeInTheDocument();
     });
 
     it('queries scenarios lazily — only after button click', () => {
-        renderWithPermissions(<Arma3ScenariosControl server={server} status={stoppedStatus}/>, ['SCENARIO_VIEW']);
+        renderWithPermissions(<Arma3ScenariosControl server={server} status={stoppedStatus} />, ['SCENARIO_VIEW']);
         expect(mockUseServerScenarios).toHaveBeenCalledWith(1, expect.objectContaining({enabled: false}));
 
         fireEvent.click(screen.getByText('Scenarios'));
@@ -52,10 +52,11 @@ describe('Arma3ScenariosControl', () => {
     it('disables Upload and Delete when server is running', async () => {
         mockUseServerScenarios.mockReturnValue({data: [{name: 'test.pbo', fileSize: 100}]} as any);
 
-        renderWithPermissions(
-            <Arma3ScenariosControl server={server} status={runningStatus}/>,
-            ['SCENARIO_VIEW', 'SCENARIO_MODIFY', 'SCENARIO_DELETE'],
-        );
+        renderWithPermissions(<Arma3ScenariosControl server={server} status={runningStatus} />, [
+            'SCENARIO_VIEW',
+            'SCENARIO_MODIFY',
+            'SCENARIO_DELETE',
+        ]);
 
         fireEvent.click(screen.getByText('Scenarios'));
 
@@ -70,10 +71,11 @@ describe('Arma3ScenariosControl', () => {
     it('enables Upload when server is stopped', async () => {
         mockUseServerScenarios.mockReturnValue({data: [{name: 'test.pbo', fileSize: 100}]} as any);
 
-        renderWithPermissions(
-            <Arma3ScenariosControl server={server} status={stoppedStatus}/>,
-            ['SCENARIO_VIEW', 'SCENARIO_MODIFY', 'SCENARIO_DELETE'],
-        );
+        renderWithPermissions(<Arma3ScenariosControl server={server} status={stoppedStatus} />, [
+            'SCENARIO_VIEW',
+            'SCENARIO_MODIFY',
+            'SCENARIO_DELETE',
+        ]);
 
         fireEvent.click(screen.getByText('Scenarios'));
 

@@ -1,8 +1,8 @@
-import { test, expect } from '@playwright/test';
-import { getAuthenticatedPage } from '../fixtures/auth';
-import { ServersPage } from '../pages/ServersPage';
-import { NewServerPage } from '../pages/NewServerPage';
-import { createBackendHelper } from '../fixtures/backend';
+import {test, expect} from '@playwright/test';
+import {getAuthenticatedPage} from '../fixtures/auth';
+import {ServersPage} from '../pages/ServersPage';
+import {NewServerPage} from '../pages/NewServerPage';
+import {createBackendHelper} from '../fixtures/backend';
 
 test.beforeEach(async () => {
     const backend = await createBackendHelper();
@@ -10,7 +10,7 @@ test.beforeEach(async () => {
     await backend.dispose();
 });
 
-test('create Arma3 server and verify it appears in list', async ({ browser }) => {
+test('create Arma3 server and verify it appears in list', async ({browser}) => {
     const page = await getAuthenticatedPage(browser);
     const newServerPage = new NewServerPage(page);
 
@@ -25,12 +25,12 @@ test('create Arma3 server and verify it appears in list', async ({ browser }) =>
     await page.close();
 });
 
-test('start and stop server', async ({ browser }) => {
+test('start and stop server', async ({browser}) => {
     const page = await getAuthenticatedPage(browser);
     const backend = await createBackendHelper();
 
     // Create server via API
-    const { id } = await backend.postJson<{ id: number }>('/api/server', {
+    const {id} = await backend.postJson<{id: number}>('/api/server', {
         name: 'Arma3 E2E',
         type: 'ARMA3',
         port: 2302,
@@ -55,11 +55,11 @@ test('start and stop server', async ({ browser }) => {
     await page.close();
 });
 
-test('delete server removes it from the list', async ({ browser }) => {
+test('delete server removes it from the list', async ({browser}) => {
     const page = await getAuthenticatedPage(browser);
     const backend = await createBackendHelper();
 
-    const { id } = await backend.postJson<{ id: number }>('/api/server', {
+    const {id} = await backend.postJson<{id: number}>('/api/server', {
         name: 'Delete Me',
         type: 'ARMA3',
         port: 2302,
@@ -78,11 +78,11 @@ test('delete server removes it from the list', async ({ browser }) => {
     await page.close();
 });
 
-test('edit server persists changes', async ({ browser }) => {
+test('edit server persists changes', async ({browser}) => {
     const page = await getAuthenticatedPage(browser);
     const backend = await createBackendHelper();
 
-    const { id } = await backend.postJson<{ id: number }>('/api/server', {
+    const {id} = await backend.postJson<{id: number}>('/api/server', {
         name: 'Original Name',
         type: 'ARMA3',
         port: 2302,

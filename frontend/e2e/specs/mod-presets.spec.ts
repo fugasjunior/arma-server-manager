@@ -1,12 +1,12 @@
-import { test, expect } from '@playwright/test';
-import { getAuthenticatedPage } from '@/fixtures/auth';
-import { ModsPage } from '@/pages/ModsPage';
-import { PresetsPage } from '@/pages/PresetsPage';
-import { createBackendHelper } from '@/fixtures/backend';
+import {test, expect} from '@playwright/test';
+import {getAuthenticatedPage} from '@/fixtures/auth';
+import {ModsPage} from '@/pages/ModsPage';
+import {PresetsPage} from '@/pages/PresetsPage';
+import {createBackendHelper} from '@/fixtures/backend';
 import path from 'path';
 
 async function seedPreset(backend: Awaited<ReturnType<typeof createBackendHelper>>, name: string, modId: number) {
-    return backend.postJson<{ id: number }>('/api/mod/preset', { name, mods: [modId], type: 'ARMA3' });
+    return backend.postJson<{id: number}>('/api/mod/preset', {name, mods: [modId], type: 'ARMA3'});
 }
 
 const CBA_A3_ID = 450814997;
@@ -22,7 +22,7 @@ async function seedMod(backend: Awaited<ReturnType<typeof createBackendHelper>>)
     await backend.seedWorkshopMod(CBA_A3_ID, 'CBA_A3');
 }
 
-test('create preset from selected mods', async ({ browser }) => {
+test('create preset from selected mods', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await seedMod(backend);
@@ -38,7 +38,7 @@ test('create preset from selected mods', async ({ browser }) => {
 
     // Dialog: enter preset name
     await page.locator('[placeholder*="name"], input[type="text"]').last().fill('My Preset');
-    await page.getByRole('button', { name: /confirm|create|ok/i }).click();
+    await page.getByRole('button', {name: /confirm|create|ok/i}).click();
 
     const presetsPage = new PresetsPage(page);
     await presetsPage.goto();
@@ -47,12 +47,16 @@ test('create preset from selected mods', async ({ browser }) => {
     await page.close();
 });
 
-test('delete preset removes it', async ({ browser }) => {
+test('delete preset removes it', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await seedMod(backend);
 
-    const { id } = await backend.postJson<{ id: number }>('/api/mod/preset', { name: 'Deletable', mods: [CBA_A3_ID], type: 'ARMA3' });
+    const {id} = await backend.postJson<{id: number}>('/api/mod/preset', {
+        name: 'Deletable',
+        mods: [CBA_A3_ID],
+        type: 'ARMA3',
+    });
     await backend.dispose();
 
     const page = await getAuthenticatedPage(browser);
@@ -66,7 +70,7 @@ test('delete preset removes it', async ({ browser }) => {
     await page.close();
 });
 
-test('import Arma Launcher preset creates a new preset', async ({ browser }) => {
+test('import Arma Launcher preset creates a new preset', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await backend.dispose();
@@ -82,12 +86,16 @@ test('import Arma Launcher preset creates a new preset', async ({ browser }) => 
     await page.close();
 });
 
-test('export preset triggers file download', async ({ browser }) => {
+test('export preset triggers file download', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await seedMod(backend);
 
-    const { id } = await backend.postJson<{ id: number }>('/api/mod/preset', { name: 'Export Me', mods: [CBA_A3_ID], type: 'ARMA3' });
+    const {id} = await backend.postJson<{id: number}>('/api/mod/preset', {
+        name: 'Export Me',
+        mods: [CBA_A3_ID],
+        type: 'ARMA3',
+    });
     await backend.dispose();
 
     const page = await getAuthenticatedPage(browser);
@@ -103,7 +111,7 @@ test('export preset triggers file download', async ({ browser }) => {
     await page.close();
 });
 
-test('import preset shows name dialog with meta tag name pre-filled', async ({ browser }) => {
+test('import preset shows name dialog with meta tag name pre-filled', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await backend.dispose();
@@ -125,7 +133,7 @@ test('import preset shows name dialog with meta tag name pre-filled', async ({ b
     await page.close();
 });
 
-test('rename preset updates its name in the list', async ({ browser }) => {
+test('rename preset updates its name in the list', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await seedMod(backend);
@@ -153,7 +161,7 @@ test('rename preset updates its name in the list', async ({ browser }) => {
     await page.close();
 });
 
-test('rename to taken name shows error and disables Rename button', async ({ browser }) => {
+test('rename to taken name shows error and disables Rename button', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.markInstalled('ARMA3');
     await seedMod(backend);

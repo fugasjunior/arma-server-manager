@@ -1,39 +1,39 @@
-import ListBuilderList from "./ListBuilderList";
-import ListBuilderHeader from "./ListBuilderHeader";
-import {Box, Grid, SelectChangeEvent} from "@mui/material";
-import styles from "./ListBuilder.module.css";
-import {PresetResponseDto} from "../../api/generated";
+import ListBuilderList from './ListBuilderList';
+import ListBuilderHeader from './ListBuilderHeader';
+import {Box, Grid, SelectChangeEvent} from '@mui/material';
+import styles from './ListBuilder.module.css';
+import {PresetResponseDto} from '../../api/generated';
 
-export type ListBuilderElement = { id?: number | string; name?: string; subtitle?: string };
+export type ListBuilderElement = {id?: number | string; name?: string; subtitle?: string};
 
 type ListBuilderProps<T> = {
-    availableOptions: Array<T>,
-    selectedOptions: Array<T>,
-    itemsLabel: string,
-    embedded?: boolean,
-    withControls?: boolean,
-    confirmDisabled?: boolean,
-    showFilter?: boolean,
-    presets?: Array<PresetResponseDto>
-    selectedPreset?: string,
-    onPresetChange?: (event: SelectChangeEvent) => void,
-    onSelect: (element: T) => void,
-    onDeselect: (element: T) => void,
-    onReorder?: (items: T[]) => void,
-    onSelectAll?: () => void,
-    onClearAll?: () => void,
-    onConfirm?: () => void,
-    onCancel?: () => void
-}
+    availableOptions: Array<T>;
+    selectedOptions: Array<T>;
+    itemsLabel: string;
+    embedded?: boolean;
+    withControls?: boolean;
+    confirmDisabled?: boolean;
+    showFilter?: boolean;
+    presets?: Array<PresetResponseDto>;
+    selectedPreset?: string;
+    onPresetChange?: (event: SelectChangeEvent) => void;
+    onSelect: (element: T) => void;
+    onDeselect: (element: T) => void;
+    onReorder?: (items: T[]) => void;
+    onSelectAll?: () => void;
+    onClearAll?: () => void;
+    onConfirm?: () => void;
+    onCancel?: () => void;
+};
 
 export default function ListBuilder<T extends ListBuilderElement>(props: ListBuilderProps<T>) {
-    const itemsLabel = props.itemsLabel ?? "options";
+    const itemsLabel = props.itemsLabel ?? 'options';
     const embedded = props.embedded ?? false;
 
     return (
         <Box
             className={embedded ? undefined : styles.box}
-            sx={embedded ? {overflow: "auto"} : {overflow: "auto", bgcolor: "background.paper", boxShadow: 24, p: 4}}
+            sx={embedded ? {overflow: 'auto'} : {overflow: 'auto', bgcolor: 'background.paper', boxShadow: 24, p: 4}}
         >
             <Grid container spacing={4} sx={embedded ? {} : {p: 4}}>
                 {!embedded && (

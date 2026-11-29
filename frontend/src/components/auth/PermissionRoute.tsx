@@ -1,9 +1,9 @@
-import {useContext, useEffect} from "react";
-import {useNavigate} from "react-router";
-import {AuthContext} from "../../store/auth-context";
-import ProtectedRoute from "../ProtectedRoute";
+import {useContext, useEffect} from 'react';
+import {useNavigate} from 'react-router';
+import {AuthContext} from '../../store/auth-context';
+import ProtectedRoute from '../ProtectedRoute';
 
-import {ReactNode} from "react";
+import {ReactNode} from 'react';
 
 interface PermissionRouteProps {
     permission: string;
@@ -18,7 +18,7 @@ const PermissionRoute = ({permission, children}: PermissionRouteProps) => {
 
     useEffect(() => {
         if (authCtx.isLoggedIn && !authCtx.isLoadingUser && !hasPermission) {
-            navigate("/");
+            navigate('/');
         }
     }, [authCtx.isLoggedIn, authCtx.isLoadingUser, hasPermission, navigate]);
 

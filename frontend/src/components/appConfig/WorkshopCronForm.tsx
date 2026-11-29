@@ -1,10 +1,10 @@
-import {Button, FormControlLabel, Grid, Switch, Typography} from "@mui/material";
-import {TimeField} from "@mui/x-date-pickers";
-import {useEffect, useState} from "react";
-import {useForm, FormProvider} from "react-hook-form";
-import {appSettingsApi} from "../../api/client";
-import dayjs from "dayjs";
-import {toast} from "react-toastify";
+import {Button, FormControlLabel, Grid, Switch, Typography} from '@mui/material';
+import {TimeField} from '@mui/x-date-pickers';
+import {useEffect, useState} from 'react';
+import {useForm, FormProvider} from 'react-hook-form';
+import {appSettingsApi} from '../../api/client';
+import dayjs from 'dayjs';
+import {toast} from 'react-toastify';
 
 interface FormValues {
     enabled: boolean;
@@ -13,18 +13,21 @@ interface FormValues {
 
 const parseTimeToDayjs = (time: string | null): dayjs.Dayjs | null => {
     if (!time) return null;
-    const parts = time.split(":");
-    return dayjs().hour(parseInt(parts[0])).minute(parseInt(parts[1] ?? "0")).second(0);
+    const parts = time.split(':');
+    return dayjs()
+        .hour(parseInt(parts[0]))
+        .minute(parseInt(parts[1] ?? '0'))
+        .second(0);
 };
 
 const WorkshopCronForm = () => {
     const [loaded, setLoaded] = useState(false);
     const methods = useForm<FormValues>({
-        defaultValues: {enabled: true, time: parseTimeToDayjs("03:00")},
+        defaultValues: {enabled: true, time: parseTimeToDayjs('03:00')},
     });
 
     const {reset, watch} = methods;
-    const enabled = watch("enabled");
+    const enabled = watch('enabled');
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -35,7 +38,7 @@ const WorkshopCronForm = () => {
                     time: parseTimeToDayjs(data.automaticModUpdateTime ?? null),
                 });
             } catch {
-                toast.error("Could not fetch workshop update settings.");
+                toast.error('Could not fetch workshop update settings.');
             }
             setLoaded(true);
         };
@@ -44,20 +47,20 @@ const WorkshopCronForm = () => {
 
     const handleSave = async (values: FormValues) => {
         if (values.enabled && !values.time) {
-            toast.error("Update time is required when automatic update is enabled.");
+            toast.error('Update time is required when automatic update is enabled.');
             return;
         }
         try {
-            const timeStr = values.enabled ? values.time?.format("HH:mm") ?? "03:00" : "03:00";
+            const timeStr = values.enabled ? (values.time?.format('HH:mm') ?? '03:00') : '03:00';
             await appSettingsApi.updateAppSettings({
                 appSettingsDto: {
                     automaticModUpdateEnabled: values.enabled,
                     automaticModUpdateTime: timeStr,
                 },
             });
-            toast.success("Workshop update settings saved.");
+            toast.success('Workshop update settings saved.');
         } catch {
-            toast.error("Failed to save workshop update settings.");
+            toast.error('Failed to save workshop update settings.');
         }
     };
 
@@ -65,8 +68,10 @@ const WorkshopCronForm = () => {
 
     return (
         <>
-            <Typography variant="h5" component="h3" sx={{mb: 1}}>Workshop Mod Auto-Update</Typography>
-            <Typography variant='body1' sx={{mb: 2}}>
+            <Typography variant="h5" component="h3" sx={{mb: 1}}>
+                Workshop Mod Auto-Update
+            </Typography>
+            <Typography variant="body1" sx={{mb: 2}}>
                 Schedule automatic daily updates for all workshop mods.
             </Typography>
 
@@ -77,9 +82,9 @@ const WorkshopCronForm = () => {
                             <FormControlLabel
                                 control={
                                     <Switch
-                                        {...methods.register("enabled")}
-                                        checked={methods.watch("enabled")}
-                                        onChange={(_, checked) => methods.setValue("enabled", checked)}
+                                        {...methods.register('enabled')}
+                                        checked={methods.watch('enabled')}
+                                        onChange={(_, checked) => methods.setValue('enabled', checked)}
                                     />
                                 }
                                 label="Enable automatic update"
@@ -90,10 +95,10 @@ const WorkshopCronForm = () => {
                                 label="Update time"
                                 format="HH:mm"
                                 size="small"
-                                value={methods.watch("time")}
+                                value={methods.watch('time')}
                                 disabled={!enabled}
                                 required={enabled}
-                                onChange={(newValue) => methods.setValue("time", newValue, {shouldValidate: true})}
+                                onChange={(newValue) => methods.setValue('time', newValue, {shouldValidate: true})}
                             />
                         </Grid>
                         <Grid size={12}>

@@ -37,22 +37,22 @@ beforeEach(() => {
 
 describe('ModsManagement permissions', () => {
     it('passes enabled:false to mods hook without MOD_VIEW', () => {
-        renderWithPermissions(<ModsManagement/>, []);
+        renderWithPermissions(<ModsManagement />, []);
         expect(mockUseMods).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to mods hook with MOD_VIEW', () => {
-        renderWithPermissions(<ModsManagement/>, ['MOD_VIEW']);
+        renderWithPermissions(<ModsManagement />, ['MOD_VIEW']);
         expect(mockUseMods).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: true}));
     });
 
     it('passes enabled:false to SteamCmd hook without STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ModsManagement/>, ['MOD_VIEW']);
+        renderWithPermissions(<ModsManagement />, ['MOD_VIEW']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to SteamCmd hook with STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ModsManagement/>, ['MOD_VIEW', 'STEAM_AUTH_ADMIN']);
+        renderWithPermissions(<ModsManagement />, ['MOD_VIEW', 'STEAM_AUTH_ADMIN']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 });

@@ -9,8 +9,7 @@ import org.springframework.stereotype.Service
 class SteamAuthService(private val authRepository: SteamAuthRepository) {
 
     @Cacheable("steamAuthAccount")
-    fun getAuthAccount(): SteamAuth =
-        authRepository.findAll().firstOrNull() ?: SteamAuth()
+    fun getAuthAccount(): SteamAuth = authRepository.findAll().firstOrNull() ?: SteamAuth()
 
     @CacheEvict(value = ["steamAuthAccount"], allEntries = true)
     fun saveCredentials(username: String, password: String) {

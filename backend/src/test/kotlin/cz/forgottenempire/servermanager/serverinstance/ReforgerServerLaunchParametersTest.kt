@@ -28,7 +28,7 @@ class ReforgerServerLaunchParametersTest {
             pathsFactory,
             mock(Arma3InstancePaths::class.java),
             mock(Arma3KeyService::class.java),
-            mock(FreeMarkerConfigurer::class.java)
+            mock(FreeMarkerConfigurer::class.java),
         )
     }
 

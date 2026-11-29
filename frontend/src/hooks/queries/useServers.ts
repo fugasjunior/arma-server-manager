@@ -1,8 +1,8 @@
-import {useQuery} from "@tanstack/react-query";
-import {serversApi} from "../../api/client";
-import {queryKeys} from "../../api/queryKeys";
+import {useQuery} from '@tanstack/react-query';
+import {serversApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
 
-export function useServers(opts?: { enabled?: boolean }) {
+export function useServers(opts?: {enabled?: boolean}) {
     return useQuery({
         queryKey: queryKeys.servers,
         queryFn: async () => (await serversApi.getServers()).data.servers ?? [],

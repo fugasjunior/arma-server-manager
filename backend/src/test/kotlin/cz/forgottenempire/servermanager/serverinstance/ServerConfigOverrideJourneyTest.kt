@@ -6,14 +6,15 @@ import cz.forgottenempire.servermanager.api.model.ConfigOverrideDto
 import cz.forgottenempire.servermanager.api.model.DayZServerDto
 import cz.forgottenempire.servermanager.api.model.ReforgerServerDto
 import cz.forgottenempire.servermanager.api.model.SeedConfigOverrideRequest
+import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import org.assertj.core.api.Assertions.assertThat
-import org.hamcrest.Matchers.*
+import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.security.core.authority.SimpleGrantedAuthority
-import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
@@ -24,19 +25,17 @@ import java.nio.file.Files
 
 class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
-    private fun dayZServer(name: String, port: Int): DayZServerDto {
-        return DayZServerDto()
-            .type("DAYZ")
-            .name(name)
-            .port(port)
-            .queryPort(port + 1)
-            .maxPlayers(20)
-            .timeAcceleration(1.0)
-            .nightTimeAcceleration(1.0)
-            .activeMods(listOf())
-            .activeLocalMods(listOf())
-            .customLaunchParameters(listOf())
-    }
+    private fun dayZServer(name: String, port: Int): DayZServerDto = DayZServerDto()
+        .type("DAYZ")
+        .name(name)
+        .port(port)
+        .queryPort(port + 1)
+        .maxPlayers(20)
+        .timeAcceleration(1.0)
+        .nightTimeAcceleration(1.0)
+        .activeMods(listOf())
+        .activeLocalMods(listOf())
+        .customLaunchParameters(listOf())
 
     private fun getConfigFile(serverId: Long): File {
         val base = System.getProperty("java.io.tmpdir") + "/arma-server-manager-test/servers"
@@ -49,11 +48,13 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `create server with override persists row and writes raw text`() {
         val dto = dayZServer("DayzOverrideTest", 6302)
-            .configOverrides(listOf(
-                ConfigOverrideDto()
-                    .configKey("DAYZ_SERVER_CFG")
-                    .content("hostname = Override Test; password = secret123;")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto()
+                        .configKey("DAYZ_SERVER_CFG")
+                        .content("hostname = Override Test; password = secret123;"),
+                ),
+            )
 
         val result = api().post("/api/server", dto)
             .andExpect(status().isCreated)
@@ -73,18 +74,22 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `update override content changes file content`() {
         val createDto = dayZServer("DayzUpdateTest", 7302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("original content")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("original content"),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
         val serverId: Int = JsonPath.read(createResult.response.contentAsString, "$.id")
 
         val updateDto = dayZServer("DayzUpdateTest", 7302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("updated content")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("updated content"),
+                ),
+            )
         val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isOk)
@@ -97,9 +102,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `remove override reverts to template generated config`() {
         val createDto = dayZServer("DayzRevertTest", 8302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("raw override text")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("raw override text"),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -127,9 +134,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `configOverrides appears in response body`() {
         val dto = dayZServer("DayzResponseTest", 10302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("verify response")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("verify response"),
+                ),
+            )
         api().post("/api/server", dto)
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.configOverrides").isArray)
@@ -153,9 +162,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `seed returns on-disk content for existing server`() {
         val createDto = dayZServer("SeedOnDiskTest", 6402)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("on-disk content")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("on-disk content"),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -178,9 +189,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     fun `user without secrets permission can update server that has overrides without losing them`() {
         // Created by a fully authorized admin with a real override
         val createDto = dayZServer("ModifierOverrideTest", 9302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("secret override")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("secret override"),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -189,18 +202,23 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
         // A user lacking SERVER_SECRETS_VIEW edits a non-override field; the override
         // round-trips back masked (content null), as it would from the UI.
         val updateDto = dayZServer("ModifierOverrideTestRenamed", 9302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").advanced(true)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").advanced(true),
+                ),
+            )
         val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         mockMvc.perform(
             MockMvcRequestBuilders.put("/api/server/$serverId")
                 .with(csrf())
-                .with(user("modifier").authorities(
-                    SimpleGrantedAuthority(PermissionCode.SERVER_MODIFY),
-                    SimpleGrantedAuthority(PermissionCode.SERVER_VIEW)))
+                .with(
+                    user("modifier").authorities(
+                        SimpleGrantedAuthority(PermissionCode.SERVER_MODIFY),
+                        SimpleGrantedAuthority(PermissionCode.SERVER_VIEW),
+                    ),
+                )
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
+                .content(json),
         ).andExpect(status().isOk)
 
         // Override content is preserved in DB and on disk
@@ -222,7 +240,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
             MockMvcRequestBuilders.post("/api/server/config-overrides/seed")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
+                .content(json),
         ).andExpect { result ->
             assertThat(result.response.status).isIn(302, 401, 403)
         }
@@ -230,17 +248,15 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
     // --- Reforger-specific tests ---
 
-    private fun reforgerServer(name: String, port: Int): ReforgerServerDto {
-        return ReforgerServerDto()
-            .type("REFORGER")
-            .name(name)
-            .port(port)
-            .queryPort(port + 1)
-            .maxPlayers(16)
-            .scenarioId("{ECC61978EDCC2B5A}Missions/23_Campaign.conf")
-            .activeMods(listOf())
-            .customLaunchParameters(listOf())
-    }
+    private fun reforgerServer(name: String, port: Int): ReforgerServerDto = ReforgerServerDto()
+        .type("REFORGER")
+        .name(name)
+        .port(port)
+        .queryPort(port + 1)
+        .maxPlayers(16)
+        .scenarioId("{ECC61978EDCC2B5A}Missions/23_Campaign.conf")
+        .activeMods(listOf())
+        .customLaunchParameters(listOf())
 
     private fun getReforgerConfigFile(serverId: Long): File {
         val base = System.getProperty("java.io.tmpdir") + "/arma-server-manager-test/servers"
@@ -266,11 +282,13 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
         }
         """.trimIndent()
         val dto = reforgerServer("ReforgerJsonTest", 2001)
-            .configOverrides(listOf(
-                ConfigOverrideDto()
-                    .configKey("REFORGER_JSON")
-                    .content(validJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto()
+                        .configKey("REFORGER_JSON")
+                        .content(validJson),
+                ),
+            )
 
         val result = api().post("/api/server", dto)
             .andExpect(status().isCreated)
@@ -288,11 +306,13 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     fun `create Reforger server with invalid JSON override returns 400`() {
         val invalidJson = "{ missing quote: value }"
         val dto = reforgerServer("ReforgerBadJsonTest", 3001)
-            .configOverrides(listOf(
-                ConfigOverrideDto()
-                    .configKey("REFORGER_JSON")
-                    .content(invalidJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto()
+                        .configKey("REFORGER_JSON")
+                        .content(invalidJson),
+                ),
+            )
 
         api().post("/api/server", dto)
             .andExpect(status().isBadRequest)
@@ -305,9 +325,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     fun `update Reforger override with invalid JSON returns 400`() {
         val validJson = "{\"bindAddress\": \"\", \"bindPort\": 2001}"
         val createDto = reforgerServer("ReforgerUpdateTest", 4001)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("REFORGER_JSON").content(validJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("REFORGER_JSON").content(validJson),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -315,9 +337,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
         val invalidJson = "{ bad key: 123 }"
         val updateDto = reforgerServer("ReforgerUpdateTest", 4001)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("REFORGER_JSON").content(invalidJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("REFORGER_JSON").content(invalidJson),
+                ),
+            )
         val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isBadRequest)
@@ -328,9 +352,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     fun `remove Reforger JSON override reverts to template`() {
         val validJson = "{\"override\": true}"
         val createDto = reforgerServer("ReforgerRevertTest", 5001)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("REFORGER_JSON").content(validJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("REFORGER_JSON").content(validJson),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -368,18 +394,16 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
     // --- Arma3-specific tests ---
 
-    private fun arma3Server(name: String, port: Int): Arma3ServerDto {
-        return Arma3ServerDto()
-            .type("ARMA3")
-            .name(name)
-            .port(port)
-            .queryPort(port + 1)
-            .maxPlayers(16)
-            .activeMods(listOf())
-            .activeLocalMods(listOf())
-            .activeDLCs(listOf())
-            .customLaunchParameters(listOf())
-    }
+    private fun arma3Server(name: String, port: Int): Arma3ServerDto = Arma3ServerDto()
+        .type("ARMA3")
+        .name(name)
+        .port(port)
+        .queryPort(port + 1)
+        .maxPlayers(16)
+        .activeMods(listOf())
+        .activeLocalMods(listOf())
+        .activeDLCs(listOf())
+        .customLaunchParameters(listOf())
 
     private fun getArma3ConfigFile(serverId: Long): File {
         val base = System.getProperty("java.io.tmpdir") + "/arma-server-manager-test/servers"
@@ -400,9 +424,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `create Arma3 server with server cfg override writes raw text`() {
         val dto = arma3Server("Arma3CfgTest", 2302)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("ARMA3_SERVER_CFG").content("hostname = ArmaOverrideTest;")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("ARMA3_SERVER_CFG").content("hostname = ArmaOverrideTest;"),
+                ),
+            )
 
         val result = api().post("/api/server", dto)
             .andExpect(status().isCreated)
@@ -422,9 +448,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `remove Arma3 server cfg override reverts to template`() {
         val createDto = arma3Server("Arma3RevertTest", 2402)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("ARMA3_SERVER_CFG").content("raw override")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("ARMA3_SERVER_CFG").content("raw override"),
+                ),
+            )
         val createResult = api().post("/api/server", createDto)
             .andExpect(status().isCreated)
             .andReturn()
@@ -448,9 +476,11 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
     @Test
     fun `create Arma3 server with ARMA3_NETWORK_CFG override writes network file without networkSettings`() {
         val dto = arma3Server("Arma3NetworkTest", 2502)
-            .configOverrides(listOf(
-                ConfigOverrideDto().configKey("ARMA3_NETWORK_CFG").content("MaxMessagesSend = 128;")
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto().configKey("ARMA3_NETWORK_CFG").content("MaxMessagesSend = 128;"),
+                ),
+            )
 
         val result = api().post("/api/server", dto)
             .andExpect(status().isCreated)
@@ -511,11 +541,13 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
         }
         """.trimIndent()
         val dto = reforgerServer("ReforgerDetailTest", 8001)
-            .configOverrides(listOf(
-                ConfigOverrideDto()
-                    .configKey("REFORGER_JSON")
-                    .content(invalidJson)
-            ))
+            .configOverrides(
+                listOf(
+                    ConfigOverrideDto()
+                        .configKey("REFORGER_JSON")
+                        .content(invalidJson),
+                ),
+            )
 
         val response = api().post("/api/server", dto)
             .andExpect(status().isBadRequest)

@@ -1,13 +1,21 @@
 package cz.forgottenempire.servermanager.serverinstance.entities
 
 import cz.forgottenempire.servermanager.serverinstance.ConfigFileKey
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.UniqueConstraint
 import java.util.Objects
 
 @Entity
 @Table(
     name = "server_config_override",
-    uniqueConstraints = [UniqueConstraint(columnNames = ["server_id", "config_key"])]
+    uniqueConstraints = [UniqueConstraint(columnNames = ["server_id", "config_key"])],
 )
 class ServerConfigOverride(
     @Id
@@ -22,7 +30,7 @@ class ServerConfigOverride(
     var configKey: ConfigFileKey? = null,
 
     @Column(columnDefinition = "LONGTEXT")
-    var content: String? = null
+    var content: String? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

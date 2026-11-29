@@ -149,7 +149,9 @@ class OidcUserProvisioningServiceTest {
         `when`(authSettings.groupSyncEnabled).thenReturn(true)
 
         assertRejected(OidcLoginError.NO_MATCHING_GROUP) {
-            service().provision(oidcUser("sub-1", mapOf("preferred_username" to "alice", "groups" to listOf("unlinked"))))
+            service().provision(
+                oidcUser("sub-1", mapOf("preferred_username" to "alice", "groups" to listOf("unlinked"))),
+            )
         }
         verify(userRepository, never()).save(any())
     }

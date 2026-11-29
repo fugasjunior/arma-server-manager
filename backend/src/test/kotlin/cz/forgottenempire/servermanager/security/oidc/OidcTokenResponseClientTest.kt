@@ -77,7 +77,12 @@ class OidcTokenResponseClientTest {
             .redirectUri(callback)
             .state("state")
             .build()
-        val authorizationResponse = OAuth2AuthorizationResponse.success("code").redirectUri(callback).state("state").build()
-        return OAuth2AuthorizationCodeGrantRequest(registration, OAuth2AuthorizationExchange(authorizationRequest, authorizationResponse))
+        val authorizationResponse = OAuth2AuthorizationResponse.success(
+            "code",
+        ).redirectUri(callback).state("state").build()
+        return OAuth2AuthorizationCodeGrantRequest(
+            registration,
+            OAuth2AuthorizationExchange(authorizationRequest, authorizationResponse),
+        )
     }
 }

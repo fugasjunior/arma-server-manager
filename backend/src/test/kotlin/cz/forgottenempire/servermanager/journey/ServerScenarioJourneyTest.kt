@@ -5,8 +5,8 @@ import cz.forgottenempire.servermanager.common.Arma3InstancePaths
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import cz.forgottenempire.servermanager.support.dsl.Builders
 import cz.forgottenempire.servermanager.support.fakes.FakeProcess
-import org.hamcrest.Matchers.hasItem
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -172,12 +172,11 @@ class ServerScenarioJourneyTest : AbstractIntegrationTest() {
         api().delete("/api/server/$serverId")
     }
 
-    private fun uploadPbo(serverId: Int, pboName: String) =
-        api().multipartPost(
-            "/api/server/$serverId/scenarios",
-            "file",
-            pboName,
-            "FAKEPBODATA".toByteArray(),
-            MediaType.APPLICATION_OCTET_STREAM_VALUE
-        )
+    private fun uploadPbo(serverId: Int, pboName: String) = api().multipartPost(
+        "/api/server/$serverId/scenarios",
+        "file",
+        pboName,
+        "FAKEPBODATA".toByteArray(),
+        MediaType.APPLICATION_OCTET_STREAM_VALUE,
+    )
 }

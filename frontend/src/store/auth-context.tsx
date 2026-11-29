@@ -1,8 +1,8 @@
-import {createContext, useCallback, useEffect, useState} from "react";
-import {usersApi} from "../api/client";
-import {login as loginService, logout as logoutService} from "../services/authService";
-import {useQueryClient} from "@tanstack/react-query";
-import {AuthSource} from "../api/generated";
+import {createContext, useCallback, useEffect, useState} from 'react';
+import {usersApi} from '../api/client';
+import {login as loginService, logout as logoutService} from '../services/authService';
+import {useQueryClient} from '@tanstack/react-query';
+import {AuthSource} from '../api/generated';
 
 interface CurrentUser {
     id: number;
@@ -62,14 +62,17 @@ export const AuthContextProvider = ({children}: {children: React.ReactNode}) => 
             setCurrentUser(null);
             queryClient.clear();
         };
-        window.addEventListener("auth:unauthorized", handleUnauthorized);
-        return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+        window.addEventListener('auth:unauthorized', handleUnauthorized);
+        return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
     }, [queryClient]);
 
-    const loginHandler = useCallback(async (username: string, password: string) => {
-        await loginService(username, password);
-        await fetchCurrentUser();
-    }, [fetchCurrentUser]);
+    const loginHandler = useCallback(
+        async (username: string, password: string) => {
+            await loginService(username, password);
+            await fetchCurrentUser();
+        },
+        [fetchCurrentUser],
+    );
 
     const logoutHandler = useCallback(async () => {
         await logoutService();
@@ -77,9 +80,12 @@ export const AuthContextProvider = ({children}: {children: React.ReactNode}) => 
         queryClient.clear();
     }, [queryClient]);
 
-    const hasPermission = useCallback((permission: string): boolean => {
-        return currentUser?.permissions.includes(permission) ?? false;
-    }, [currentUser]);
+    const hasPermission = useCallback(
+        (permission: string): boolean => {
+            return currentUser?.permissions.includes(permission) ?? false;
+        },
+        [currentUser],
+    );
 
     const contextValue: AuthContextType = {
         isLoggedIn: currentUser !== null,

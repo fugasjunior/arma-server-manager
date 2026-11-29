@@ -53,7 +53,7 @@ class AuthAdminApiTest : AbstractIntegrationTest() {
     fun `role IdP groups are created, kept when omitted and replaced when sent`() {
         val created = api().postJson(
             "/api/roles",
-            """{"name": "SsoOperators", "permissions": ["SERVER_VIEW"], "idpGroups": ["asm-ops", " /asm/ops "]}"""
+            """{"name": "SsoOperators", "permissions": ["SERVER_VIEW"], "idpGroups": ["asm-ops", " /asm/ops "]}""",
         )
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.idpGroups", contains("/asm/ops", "asm-ops")))
@@ -92,12 +92,14 @@ class AuthAdminApiTest : AbstractIntegrationTest() {
     }
 
     private fun saveOidcUser(username: String): User {
-        val user = userRepository.save(User().apply {
-            this.username = username
-            this.authSource = AuthSource.OIDC
-            this.externalIssuer = "https://idp.example.com"
-            this.externalSubject = "sub-$username"
-        })
+        val user = userRepository.save(
+            User().apply {
+                this.username = username
+                this.authSource = AuthSource.OIDC
+                this.externalIssuer = "https://idp.example.com"
+                this.externalSubject = "sub-$username"
+            },
+        )
         createdUserIds += user.id
         return user
     }

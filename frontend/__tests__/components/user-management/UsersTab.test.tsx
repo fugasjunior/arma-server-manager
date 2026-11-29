@@ -15,24 +15,30 @@ const mockUseAuthConfig = vi.mocked(useAuthConfig);
 
 const localUser: UserDto = {id: 1, username: 'admin', enabled: true, roles: [], authSource: AuthSource.Local};
 const ssoUser: UserDto = {
-    id: 2, username: 'sso-alice', enabled: true, roles: [],
-    authSource: AuthSource.Oidc, rolesManagedExternally: true,
+    id: 2,
+    username: 'sso-alice',
+    enabled: true,
+    roles: [],
+    authSource: AuthSource.Oidc,
+    rolesManagedExternally: true,
 };
 
 function renderUsersTab(users: UserDto[] = [localUser, ssoUser]) {
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <AuthContext.Provider value={{
-                isLoggedIn: true,
-                isLoadingUser: false,
-                currentUser: {id: 1, username: 'admin', permissions: ['USER_ADMIN'], roles: []},
-                hasPermission: () => true,
-                login: async () => undefined,
-                logout: async () => undefined,
-            }}>
-                <UsersTab users={users} roles={[]}/>
+            <AuthContext.Provider
+                value={{
+                    isLoggedIn: true,
+                    isLoadingUser: false,
+                    currentUser: {id: 1, username: 'admin', permissions: ['USER_ADMIN'], roles: []},
+                    hasPermission: () => true,
+                    login: async () => undefined,
+                    logout: async () => undefined,
+                }}
+            >
+                <UsersTab users={users} roles={[]} />
             </AuthContext.Provider>
-        </QueryClientProvider>
+        </QueryClientProvider>,
     );
 }
 

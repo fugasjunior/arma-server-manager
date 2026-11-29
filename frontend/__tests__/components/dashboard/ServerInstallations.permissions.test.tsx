@@ -33,27 +33,27 @@ beforeEach(() => {
 
 describe('ServerInstallations permissions', () => {
     it('renders nothing without INSTALL_VIEW', () => {
-        const {container} = renderWithPermissions(<ServerInstallations/>, []);
+        const {container} = renderWithPermissions(<ServerInstallations />, []);
         expect(container).toBeEmptyDOMElement();
     });
 
     it('passes enabled:false to installations hook without INSTALL_VIEW', () => {
-        renderWithPermissions(<ServerInstallations/>, []);
+        renderWithPermissions(<ServerInstallations />, []);
         expect(mockUseServerInstallations).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to installations hook with INSTALL_VIEW', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW']);
         expect(mockUseServerInstallations).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 
     it('passes enabled:false to SteamCmd hook without STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to SteamCmd hook with STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW', 'STEAM_AUTH_ADMIN']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW', 'STEAM_AUTH_ADMIN']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 });

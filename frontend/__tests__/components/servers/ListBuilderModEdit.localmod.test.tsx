@@ -43,14 +43,20 @@ beforeEach(() => {
 describe('ListBuilderModEdit local mods', () => {
     it('shows local mod with (LOCAL) subtitle in available list', async () => {
         mockUseLocalMods.mockReturnValue({
-            data: [{id: 1, name: '@MyLocalMod', serverType: ServerType.Arma3, loadOnClient: true, loadOnServer: true, loadOnHeadlessClient: true}],
+            data: [
+                {
+                    id: 1,
+                    name: '@MyLocalMod',
+                    serverType: ServerType.Arma3,
+                    loadOnClient: true,
+                    loadOnServer: true,
+                    loadOnHeadlessClient: true,
+                },
+            ],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('@MyLocalMod')).toBeInTheDocument());
@@ -63,14 +69,20 @@ describe('ListBuilderModEdit local mods', () => {
             isLoading: false,
         } as any);
         mockUseLocalMods.mockReturnValue({
-            data: [{id: 1, name: '@LocalMod', serverType: ServerType.Arma3, loadOnClient: true, loadOnServer: true, loadOnHeadlessClient: true}],
+            data: [
+                {
+                    id: 1,
+                    name: '@LocalMod',
+                    serverType: ServerType.Arma3,
+                    loadOnClient: true,
+                    loadOnServer: true,
+                    loadOnHeadlessClient: true,
+                },
+            ],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('WorkshopMod')).toBeInTheDocument());
@@ -86,10 +98,7 @@ describe('ListBuilderModEdit local mods', () => {
         };
         mockUseServer.mockReturnValue({data: serverWithLocalMod, isLoading: false} as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('@ActiveLocal')).toBeInTheDocument());
@@ -107,21 +116,20 @@ describe('ListBuilderModEdit local mods', () => {
         };
         mockUseServer.mockReturnValue({data: serverWithLocalMod, isLoading: false} as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).not.toBeDisabled());
 
         fireEvent.click(screen.getByRole('button', {name: /confirm/i}));
 
-        await waitFor(() => expect(serversApi.updateServer).toHaveBeenCalledWith(
-            expect.objectContaining({
-                serverDto: expect.objectContaining({
-                    activeLocalMods: [expect.objectContaining({id: 5, name: '@SelectedLocal'})],
+        await waitFor(() =>
+            expect(serversApi.updateServer).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    serverDto: expect.objectContaining({
+                        activeLocalMods: [expect.objectContaining({id: 5, name: '@SelectedLocal'})],
+                    }),
                 }),
-            })
-        ));
+            ),
+        );
     });
 });

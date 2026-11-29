@@ -11,26 +11,26 @@ vi.mock('../../../src/api/client', () => ({
         getSteamAuthStatus: vi.fn(),
         steamLogin: vi.fn(),
         clearSteamAuth: vi.fn(),
-    }
+    },
 }));
 
 vi.mock('react-toastify', () => ({toast: {success: vi.fn(), error: vi.fn()}}));
 
 const mockedSteamAuthApi = vi.mocked(steamAuthApi);
 
-const renderForm = () => renderWithPermissions(<SteamAuthForm/>, ['STEAM_AUTH_ADMIN']);
+const renderForm = () => renderWithPermissions(<SteamAuthForm />, ['STEAM_AUTH_ADMIN']);
 
 describe('SteamAuthForm', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         (mockedSteamAuthApi.getSteamAuth as Mock).mockResolvedValue({
-            data: {username: 'olduser', password: ''}
+            data: {username: 'olduser', password: ''},
         });
         (mockedSteamAuthApi.getSteamAuthStatus as Mock).mockResolvedValue({
-            data: {isConfigured: true, sessionStatus: 'ACTIVE'}
+            data: {isConfigured: true, sessionStatus: 'ACTIVE'},
         });
         (mockedSteamAuthApi.steamLogin as Mock).mockResolvedValue({
-            data: {result: 'SUCCESS'}
+            data: {result: 'SUCCESS'},
         });
         (mockedSteamAuthApi.clearSteamAuth as Mock).mockResolvedValue({});
     });
@@ -61,8 +61,8 @@ describe('SteamAuthForm', () => {
         await waitFor(() => {
             expect(mockedSteamAuthApi.steamLogin).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    steamLoginRequestDto: expect.objectContaining({username: 'newuser'})
-                })
+                    steamLoginRequestDto: expect.objectContaining({username: 'newuser'}),
+                }),
             );
         });
 

@@ -1,40 +1,43 @@
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Chip from '@mui/material/Chip';
-import {EnhancedTable, EnhancedTableHeadCell} from "../../UI/EnhancedTable/EnhancedTable.tsx";
-import {Arma3ProvidedKeyDto} from "../../api/generated";
+import {EnhancedTable, EnhancedTableHeadCell} from '../../UI/EnhancedTable/EnhancedTable.tsx';
+import {Arma3ProvidedKeyDto} from '../../api/generated';
 
 const headCells: Array<EnhancedTableHeadCell> = [
     {
-        id: "name",
-        label: "Name",
-        searchable: true
+        id: 'name',
+        label: 'Name',
+        searchable: true,
     },
     {
-        id: "source",
-        label: "Source",
+        id: 'source',
+        label: 'Source',
     },
 ];
 
 type ActiveKeysTableProps = {
-    rows: Array<Arma3ProvidedKeyDto>,
-}
+    rows: Array<Arma3ProvidedKeyDto>;
+};
 
 export const ActiveKeysTable = ({rows}: ActiveKeysTableProps) => {
-    const getRows = () => rows.map((key, idx) => ({
-        id: `${key.source}/${key.name}/${idx}`,
-        cells: [
-            {
-                id: "name",
-                value: key.name ?? "",
-            },
-            {
-                id: "source",
-                value: key.source ?? "",
-                displayValue: <Chip label={key.source ?? ""} size="small" variant="outlined" sx={{opacity: 0.75}}/>,
-            },
-        ]
-    }));
+    const getRows = () =>
+        rows.map((key, idx) => ({
+            id: `${key.source}/${key.name}/${idx}`,
+            cells: [
+                {
+                    id: 'name',
+                    value: key.name ?? '',
+                },
+                {
+                    id: 'source',
+                    value: key.source ?? '',
+                    displayValue: (
+                        <Chip label={key.source ?? ''} size="small" variant="outlined" sx={{opacity: 0.75}} />
+                    ),
+                },
+            ],
+        }));
 
     return (
         <Box sx={{width: '100%'}}>

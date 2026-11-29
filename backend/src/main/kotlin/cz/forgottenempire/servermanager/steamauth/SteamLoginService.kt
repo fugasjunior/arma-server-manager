@@ -17,7 +17,7 @@ import java.util.stream.Collectors
 data class SteamLoginServiceResult(
     val result: SteamLoginResult,
     val authType: AuthType? = null,
-    val message: String? = null
+    val message: String? = null,
 )
 
 @Service
@@ -25,7 +25,7 @@ class SteamLoginService(
     private val processFactory: ProcessFactory,
     private val pathsFactory: PathsFactory,
     private val authService: SteamAuthService,
-    private val sessionStatusHolder: SteamSessionStatusHolder
+    private val sessionStatusHolder: SteamSessionStatusHolder,
 ) {
     private val loginInProgress = AtomicBoolean(false)
 
@@ -82,33 +82,50 @@ class SteamLoginService(
         }
 
         if (lower.contains("two-factor code mismatch")) {
-            return SteamLoginServiceResult(SteamLoginResult.INVALID_CODE, AuthType.MOBILE, "Incorrect authenticator code.")
+            return SteamLoginServiceResult(
+                SteamLoginResult.INVALID_CODE,
+                AuthType.MOBILE,
+                "Incorrect authenticator code.",
+            )
         }
 
         if (lower.contains("invalid password")) {
-            return SteamLoginServiceResult(SteamLoginResult.INVALID_CREDENTIALS, AuthType.NONE, "Invalid username or password.")
+            return SteamLoginServiceResult(
+                SteamLoginResult.INVALID_CREDENTIALS,
+                AuthType.NONE,
+                "Invalid username or password.",
+            )
         }
 
         if (lower.contains("rate limit exceeded")) {
-            return SteamLoginServiceResult(SteamLoginResult.RATE_LIMITED, message = "Too many login attempts. Please try again later.")
+            return SteamLoginServiceResult(
+                SteamLoginResult.RATE_LIMITED,
+                message = "Too many login attempts. Please try again later.",
+            )
         }
 
         if (lower.contains("check your email for the message")) {
-            return SteamLoginServiceResult(SteamLoginResult.CODE_REQUIRED, AuthType.EMAIL, "Steam Guard code required. Please check your email.")
+            return SteamLoginServiceResult(
+                SteamLoginResult.CODE_REQUIRED,
+                AuthType.EMAIL,
+                "Steam Guard code required. Please check your email.",
+            )
         }
 
         // Push confirmation timed out → user needs to enter TOTP code manually
         if (lower.contains("timed out waiting for confirmation") || lower.contains("wait for confirmation timed out")) {
             return SteamLoginServiceResult(
-                SteamLoginResult.CODE_REQUIRED, AuthType.MOBILE,
-                "Mobile login timed out. Please enter your authenticator code."
+                SteamLoginResult.CODE_REQUIRED,
+                AuthType.MOBILE,
+                "Mobile login timed out. Please enter your authenticator code.",
             )
         }
 
         if (lower.contains("mobile authenticator")) {
             return SteamLoginServiceResult(
-                SteamLoginResult.CODE_REQUIRED, AuthType.MOBILE,
-                "Please confirm the login in your Steam mobile app or enter your authenticator code."
+                SteamLoginResult.CODE_REQUIRED,
+                AuthType.MOBILE,
+                "Please confirm the login in your Steam mobile app or enter your authenticator code.",
             )
         }
 

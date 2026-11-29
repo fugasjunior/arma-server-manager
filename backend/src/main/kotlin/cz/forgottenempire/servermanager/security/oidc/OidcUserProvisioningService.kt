@@ -51,7 +51,7 @@ class OidcUserProvisioningService(
         if (roles.isEmpty()) {
             OidcLoginError.reject(
                 OidcLoginError.NO_MATCHING_GROUP,
-                "None of the user's groups ${logSafe(groups)} is linked to an ASM role"
+                "None of the user's groups ${logSafe(groups)} is linked to an ASM role",
             )
         }
         return roles
@@ -68,7 +68,7 @@ class OidcUserProvisioningService(
         if (username.length !in USERNAME_LENGTH || containsControlCharacters(username)) {
             OidcLoginError.reject(
                 OidcLoginError.INVALID_USERNAME,
-                "Username '${logSafe(username)}' must be 3-64 characters without control characters"
+                "Username '${logSafe(username)}' must be 3-64 characters without control characters",
             )
         }
         if (userRepository.existsByUsername(username)) {

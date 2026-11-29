@@ -1,16 +1,16 @@
-import {ServerType} from "../api/generated";
-import {Arma3ServerDto, DayZServerDto, ReforgerServerDto} from "../api/serverModels";
+import {ServerType} from '../api/generated';
+import {Arma3ServerDto, DayZServerDto, ReforgerServerDto} from '../api/serverModels';
 
 export function arma3ServerInitialState(): Arma3ServerDto {
     return {
         type: ServerType.Arma3,
-        name: "",
-        description: "",
+        name: '',
+        description: '',
         port: 2302,
         queryPort: 2303,
         maxPlayers: 32,
-        password: "",
-        adminPassword: "",
+        password: '',
+        adminPassword: '',
         clientFilePatching: false,
         serverFilePatching: false,
         persistent: true,
@@ -49,12 +49,12 @@ onDifferentData = "kick (_this select 0)";`,
             cameraShake: true,
             aiLevelPreset: 3,
             skillAI: 0.5,
-            precisionAI: 0.5
+            precisionAI: 0.5,
         },
         customLaunchParameters: [],
         automaticRestart: {
             enabled: false,
-            time: undefined
+            time: undefined,
         },
         networkSettings: undefined,
         configOverrides: [],
@@ -64,13 +64,13 @@ onDifferentData = "kick (_this select 0)";`,
 export function dayzServerInitialState(): DayZServerDto {
     return {
         type: ServerType.Dayz,
-        name: "",
-        description: "",
+        name: '',
+        description: '',
         port: 2302,
         queryPort: 27016,
         maxPlayers: 32,
-        password: "",
-        adminPassword: "",
+        password: '',
+        adminPassword: '',
         clientFilePatching: false,
         persistent: true,
         verifySignatures: false,
@@ -92,7 +92,7 @@ export function dayzServerInitialState(): DayZServerDto {
         customLaunchParameters: [],
         automaticRestart: {
             enabled: false,
-            time: undefined
+            time: undefined,
         },
         configOverrides: [],
     };
@@ -101,22 +101,22 @@ export function dayzServerInitialState(): DayZServerDto {
 export function reforgerServerInitialState(): ReforgerServerDto {
     return {
         type: ServerType.Reforger,
-        name: "",
-        description: "",
-        scenarioId: "{ECC61978EDCC2B5A}Missions/23_Campaign.conf",
+        name: '',
+        description: '',
+        scenarioId: '{ECC61978EDCC2B5A}Missions/23_Campaign.conf',
         port: 2001,
         queryPort: 17777,
         maxPlayers: 32,
-        password: "",
-        adminPassword: "",
+        password: '',
+        adminPassword: '',
         battlEye: true,
         thirdPersonViewEnabled: true,
         activeMods: [],
-        customLaunchParameters: [{ name: "maxFPS", value: "60" }],
+        customLaunchParameters: [{name: 'maxFPS', value: '60'}],
         configOverrides: [],
         automaticRestart: {
             enabled: false,
-            time: undefined
-        }
+            time: undefined,
+        },
     };
 }
