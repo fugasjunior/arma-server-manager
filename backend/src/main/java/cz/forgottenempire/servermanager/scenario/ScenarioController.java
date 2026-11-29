@@ -1,11 +1,11 @@
 package cz.forgottenempire.servermanager.scenario;
 
 import cz.forgottenempire.servermanager.api.ScenariosApi;
-import cz.forgottenempire.servermanager.api.model.Arma3ScenarioDto;
 import cz.forgottenempire.servermanager.api.model.Arma3ScenariosDto;
 import cz.forgottenempire.servermanager.api.model.ReforgerScenarioDto;
 import cz.forgottenempire.servermanager.api.model.ReforgerScenariosDto;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
+import cz.forgottenempire.servermanager.common.SafePaths;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.common.exceptions.ServerNotInitializedException;
@@ -80,11 +80,6 @@ public class ScenarioController implements ScenariosApi {
                     return;
                 }
 
-                if (!f.getOriginalFilename().endsWith(".pbo")) {
-                    log.warn("File {} is not a PBO file, skipping", f.getOriginalFilename());
-                    return;
-                }
-
                 scenarioService.uploadScenarioToServer(id, f);
             });
         }
@@ -96,7 +91,7 @@ public class ScenarioController implements ScenariosApi {
     @PreAuthorize("hasAuthority('" + PermissionCode.SCENARIO_VIEW + "')")
     public ResponseEntity<Resource> downloadServerScenario(Long id, String name) {
         requireArma3Server(id);
-        File file = arma3InstancePaths.getInstanceMpmissionsPath(id).resolve(name).toFile();
+        File file = SafePaths.resolveChild(arma3InstancePaths.getInstanceMpmissionsPath(id), name).toFile();
         try {
             InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
             return ResponseEntity.ok()

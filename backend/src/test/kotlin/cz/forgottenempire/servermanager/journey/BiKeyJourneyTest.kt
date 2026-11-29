@@ -1,11 +1,14 @@
 package cz.forgottenempire.servermanager.journey
 
 import com.jayway.jsonpath.JsonPath
+import cz.forgottenempire.servermanager.common.Arma3InstancePaths
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import cz.forgottenempire.servermanager.support.dsl.Builders
 import org.hamcrest.Matchers.hasItem
+import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -18,6 +21,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
  * upload creates the custom_bikeys/ dir on demand.
  */
 class BiKeyJourneyTest : AbstractIntegrationTest() {
+
+    @Autowired
+    private lateinit var arma3InstancePaths: Arma3InstancePaths
 
     @Test
     fun `bikey uploadListDelete happyPath`() {
@@ -98,6 +104,22 @@ class BiKeyJourneyTest : AbstractIntegrationTest() {
                 MediaType.APPLICATION_OCTET_STREAM_VALUE
             )
                 .andExpect(status().isBadRequest)
+        } finally {
+            api().delete("/api/server/$serverId")
+        }
+    }
+
+    @Test
+    fun `bikey upload withPathTraversalFilename returns 400 and writes nothing outside bikeys dir`() {
+        val serverId = createServer(2850)
+        val bikeysDir = arma3InstancePaths.getInstanceCustomBikeysPath(serverId.toLong())
+
+        try {
+            listOf("../escaped.bikey", "..%2Fescaped.bikey").forEach { name ->
+                uploadBikey(serverId, name).andExpect(status().isBadRequest)
+            }
+
+            assertThat(bikeysDir.resolveSibling("escaped.bikey")).doesNotExist()
         } finally {
             api().delete("/api/server/$serverId")
         }

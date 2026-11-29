@@ -5,6 +5,7 @@ import static java.time.ZoneId.systemDefault;
 import cz.forgottenempire.servermanager.api.model.Arma3ScenarioDto;
 import cz.forgottenempire.servermanager.api.model.ReforgerScenarioDto;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
+import cz.forgottenempire.servermanager.common.SafePaths;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -93,7 +94,6 @@ class ScenarioService {
             log.error("Could not create scenarios directory {}", dir, e);
             throw new RuntimeException(e);
         }
-        File missionsFolder = dir.toFile();
 
         String scenarioName = file.getOriginalFilename();
         if (scenarioName == null) {
@@ -101,11 +101,14 @@ class ScenarioService {
         }
 
         scenarioName = UriUtils.decode(scenarioName, Charset.defaultCharset());
+        if (!scenarioName.endsWith(".pbo")) {
+            log.warn("File {} is not a PBO file, skipping", scenarioName);
+            return;
+        }
 
         log.info("Handling scenario upload {} (size {})", scenarioName, file.getSize());
         try {
-            File scenarioFile = new File(missionsFolder, scenarioName);
-            file.transferTo(scenarioFile);
+            file.transferTo(SafePaths.resolveChild(dir, scenarioName));
             log.info("Successfully downloaded scenario {}", scenarioName);
         } catch (IOException e) {
             log.error("Could not download scenario {}", scenarioName, e);
@@ -134,7 +137,7 @@ class ScenarioService {
 
     private boolean deleteScenarioFromDir(Path dir, String name) {
         try {
-            Files.delete(dir.resolve(name));
+            Files.delete(SafePaths.resolveChild(dir, name));
             log.info("Successfully deleted scenario {}", name);
         } catch (IOException e) {
             log.error("Could not delete scenario {}", name, e);
