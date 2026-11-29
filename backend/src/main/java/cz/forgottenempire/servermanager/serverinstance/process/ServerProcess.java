@@ -91,6 +91,7 @@ public class ServerProcess {
         }
         process = null;
         instanceInfo = ServerInstanceInfo.builder().status(ServerStatus.ERROR).build();
+        afterCrash();
     }
 
     /**
@@ -146,6 +147,12 @@ public class ServerProcess {
      * Called after a restart has started the server again.
      */
     protected void afterRestart(Server server) {
+    }
+
+    /**
+     * Called (under the lock) after the status check found the process dead and marked it crashed.
+     */
+    protected void afterCrash() {
     }
 
     /**

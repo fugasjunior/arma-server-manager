@@ -82,6 +82,26 @@ class Arma3ServerProcessTest {
     }
 
     @Test
+    void markCrashed_stopsRunningHeadlessClients() throws IOException {
+        Process serverProcess = mock(Process.class);
+        when(serverProcess.isAlive()).thenReturn(true);
+        Process hcProcess = mock(Process.class);
+        when(hcProcess.isAlive()).thenReturn(true);
+        when(processCreator.startProcessWithRedirectedOutput(any(), any(), any()))
+                .thenReturn(serverProcess)
+                .thenReturn(hcProcess);
+        when(arma3Server.getTargetHeadlessClientsCount()).thenReturn(1);
+        arma3ServerProcess.start(arma3Server);
+        arma3ServerProcess.reconcileHeadlessClients(arma3Server);
+        when(serverProcess.isAlive()).thenReturn(false);
+
+        arma3ServerProcess.markCrashed();
+
+        verify(processStopper).stop(hcProcess);
+        assertThat(arma3ServerProcess.getInstanceInfo().getHeadlessClientsCount()).isZero();
+    }
+
+    @Test
     void reconcileHeadlessClients_whenServerProcessNotAlive_doesNotSpawnHeadlessClients() throws IOException {
         when(arma3Server.getTargetHeadlessClientsCount()).thenReturn(2);
         arma3ServerProcess.start(arma3Server);
