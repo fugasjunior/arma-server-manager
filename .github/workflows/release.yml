@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     permissions:
+      actions: read
       contents: write
 
     steps:
@@ -32,6 +33,24 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      # Release only code that passed CI. Commits after it may only be earlier release bot version bumps
+      # ([skip ci]), e.g. when a final release follows an RC of the same code.
+      - name: Require green CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git log -1 --format=%H --fixed-strings --invert-grep --grep='[skip ci]')
+          other_changes=$(git diff --name-only "$sha" HEAD | grep -vxE 'gradle\.properties|frontend/package\.json' || true)
+          if [ -n "$other_changes" ]; then
+            echo "::error::Commits after $sha change more than version files: $other_changes"
+            exit 1
+          fi
+          green=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$sha&status=success" --jq '.total_count')
+          if [ "$green" -eq 0 ]; then
+            echo "::error::No successful CI run for $sha. Wait for CI to pass before releasing."
+            exit 1
+          fi
 
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -73,11 +92,12 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push Docker image
+      # Build before anything is published; the image is pushed only after the release commit and tag exist
+      - name: Build Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: true
+          load: true
           tags: ${{ steps.docker-tags.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -90,6 +110,14 @@ jobs:
           git push origin HEAD
           git push origin "v${{ env.RELEASE_VERSION }}"
 
+      - name: Push Docker image
+        env:
+          TAGS: ${{ steps.docker-tags.outputs.tags }}
+        run: |
+          for tag in ${TAGS//,/ }; do
+            docker push "$tag"
+          done
+
       - name: Bump to next snapshot
         if: inputs.release_type != 'rc'
         run: |
@@ -99,11 +127,20 @@ jobs:
           git commit -m "chore: bump version to ${{ env.NEXT_SNAPSHOT }} [skip ci]"
           git push origin HEAD
 
+      # Notes come from the CHANGELOG.md section of this version; GitHub's generated notes are the fallback (e.g. RCs)
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-          gh release create "v${{ env.RELEASE_VERSION }}" \
-            "arma-server-manager-v${{ env.RELEASE_VERSION }}.jar" \
-            --generate-notes \
+          awk -v heading="## [${RELEASE_VERSION}]" \
+            'index($0, heading) == 1 { found = 1; next } found && /^## \[/ { exit } found' \
+            CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            notes=(--notes-file release-notes.md)
+          else
+            notes=(--generate-notes)
+          fi
+          gh release create "v${RELEASE_VERSION}" \
+            "arma-server-manager-v${RELEASE_VERSION}.jar" \
+            "${notes[@]}" \
             ${{ inputs.release_type == 'rc' && '--prerelease' || '--latest' }}
