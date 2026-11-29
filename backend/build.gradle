@@ -1,13 +1,13 @@
 plugins {
-    id 'org.springframework.boot' version '4.2.0'
-    id 'io.spring.dependency-management' version '1.1.7'
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.spring.dependency.management)
     id 'java'
-    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
-    id 'org.jetbrains.kotlin.plugin.spring' version '2.4.21'
-    id 'org.jetbrains.kotlin.plugin.jpa' version '2.4.21'
-    id 'org.jetbrains.kotlin.plugin.lombok' version '2.4.21'
-    id 'org.flywaydb.flyway' version '13.13.0'
-    id 'org.openapi.generator' version '7.28.0'
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.spring)
+    alias(libs.plugins.kotlin.jpa)
+    alias(libs.plugins.kotlin.lombok)
+    alias(libs.plugins.flyway)
+    alias(libs.plugins.openapi.generator)
 }
 
 group = 'cz.forgottenempire'
@@ -68,11 +68,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'org.springframework.boot:spring-boot-starter-freemarker'
-    implementation "commons-io:commons-io:2.22.0"
-    implementation "com.ibasco.agql:agql-source-query:1.2.2"
-    implementation "com.google.guava:guava:33.8.0-jre"
-    implementation "org.mapstruct:mapstruct:1.6.3"
-    implementation "org.jsoup:jsoup:1.24.1"
+    implementation libs.commons.io
+    implementation libs.agql.source.query
+    implementation libs.guava
+    implementation libs.mapstruct
+    implementation libs.jsoup
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
 
     runtimeOnly 'org.springframework.boot:spring-boot-starter-flyway'
@@ -81,26 +81,26 @@ dependencies {
     runtimeOnly 'com.mysql:mysql-connector-j'
 
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-    annotationProcessor "org.projectlombok:lombok:1.18.48"
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    annotationProcessor libs.lombok
+    annotationProcessor libs.mapstruct.processor
 
-    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testImplementation libs.assertj.core
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client-test'
-    testImplementation 'no.nav.security:mock-oauth2-server:7.0.2'
-    testImplementation 'org.testcontainers:junit-jupiter:1.21.4'
-    testImplementation 'org.testcontainers:mysql:1.21.4'
-    testImplementation 'io.rest-assured:rest-assured:6.3.0'
-    testImplementation 'io.rest-assured:spring-mock-mvc:6.3.0'
-    testImplementation 'org.awaitility:awaitility:4.3.0'
-    testImplementation 'org.wiremock:wiremock-standalone:3.13.2'
+    testImplementation libs.mock.oauth2.server
+    testImplementation libs.testcontainers.junit.jupiter
+    testImplementation libs.testcontainers.mysql
+    testImplementation libs.rest.assured
+    testImplementation libs.rest.assured.spring.mock.mvc
+    testImplementation libs.awaitility
+    testImplementation libs.wiremock.standalone
     testImplementation 'com.fasterxml.jackson.core:jackson-databind'
-    testCompileOnly "org.projectlombok:lombok:1.18.48"
-    testAnnotationProcessor "org.projectlombok:lombok:1.18.48"
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
 
-    compileOnly 'io.swagger.core.v3:swagger-annotations:3.0.0'
+    compileOnly libs.swagger.annotations
     compileOnly 'com.fasterxml.jackson.core:jackson-databind'
 }
 
