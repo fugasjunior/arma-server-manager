@@ -90,7 +90,7 @@ cd frontend
 npm install
 
 # Generate TypeScript API client from openapi/openapi.yaml (required before first run)
-npm run generate
+../gradlew :frontend:openApiGenerate   # Windows: ..\gradlew.bat :frontend:openApiGenerate
 
 # Start the development server
 npm run dev
@@ -98,7 +98,7 @@ npm run dev
 
 The frontend development server will start on http://localhost:5173 and will proxy API requests to the backend.
 
-> **Note:** The generated client in `src/api/generated/` is gitignored. Run `npm run generate` again whenever
+> **Note:** The generated client in `src/api/generated/` is gitignored. Run the generate command again whenever
 > `openapi/openapi.yaml` changes.
 
 ## Development Workflow

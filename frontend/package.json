@@ -29,7 +29,6 @@
         "react-toastify": "^11.2.0"
     },
     "scripts": {
-        "generate": "openapi-generator-cli generate -i ../openapi/openapi.yaml -g typescript-axios -o src/api/generated --additional-properties=supportsES6=true,withSeparateModelsAndApi=true,modelPackage=models,apiPackage=apis,enumNameSuffix=,useSingleRequestParameter=false,legacyDiscriminatorBehavior=false",
         "dev": "vite",
         "build": "tsc && vite build",
         "lint": "eslint src",
@@ -54,7 +53,6 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@openapitools/openapi-generator-cli": "^2.44.0",
         "@playwright/test": "^1.65.1",
         "@tanstack/react-query-devtools": "^5.108.4",
         "@testing-library/jest-dom": "^8.0.0",

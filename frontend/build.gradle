@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.node)
+    alias(libs.plugins.openapi.generator)
     id 'base'
 }
 
@@ -55,17 +56,29 @@ tasks.register('appNpmTest', NpmTask) {
     args = ["run", "test"]
 }
 
-tasks.register('appNpmGenerate', NpmTask) {
-    description = "Generates TypeScript API client from OpenAPI spec"
-
-    inputs.dir('../openapi')
-    inputs.file('openapitools.json')
-    outputs.dir('src/api/generated')
-
-    dependsOn(appNpmInstall)
-    args = ["run", "generate"]
+// Same Gradle plugin (and version) as the backend's Spring generator: ./gradlew :frontend:openApiGenerate
+openApiGenerate {
+    generatorName = 'typescript-axios'
+    inputSpec = "$rootDir/openapi/openapi.yaml"
+    outputDir = "$projectDir/src/api/generated"
+    // Start clean so models removed from the spec don't linger
+    cleanupOutput = true
+    additionalProperties = [
+        supportsES6                : 'true',
+        withSeparateModelsAndApi   : 'true',
+        modelPackage               : 'models',
+        apiPackage                 : 'apis',
+        enumNameSuffix             : '',
+        useSingleRequestParameter  : 'false',
+        legacyDiscriminatorBehavior: 'false',
+    ]
 }
 
-appNpmBuild.dependsOn(appNpmGenerate)
-appNpmTest.dependsOn(appNpmGenerate)
+tasks.named('openApiGenerate') {
+    // The plugin only tracks inputSpec, not the files it $ref's
+    inputs.dir("$rootDir/openapi").withPropertyName('openapiSpecDir').withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+appNpmBuild.dependsOn(appNpmInstall, tasks.named('openApiGenerate'))
+appNpmTest.dependsOn(appNpmInstall, tasks.named('openApiGenerate'))
 assemble.dependsOn(appNpmBuild)

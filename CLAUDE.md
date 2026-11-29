@@ -58,8 +58,8 @@ cd frontend && npm test -- SteamAuthWizard
 ### Code generation
 
 ```bash
-# Regenerate TypeScript API client from openapi/openapi.yaml
-cd frontend && npm run generate
+# Regenerate TypeScript API client from openapi/openapi.yaml (same Gradle plugin/version as the backend)
+./gradlew :frontend:openApiGenerate
 # Output: frontend/src/api/generated/ (gitignored)
 
 # Backend generates during build automatically (output: backend/build/generated/openapi/)
