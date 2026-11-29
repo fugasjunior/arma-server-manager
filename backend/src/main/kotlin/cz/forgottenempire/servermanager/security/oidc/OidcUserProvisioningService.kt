@@ -28,7 +28,7 @@ class OidcUserProvisioningService(
     @Transactional
     fun provision(oidcUser: OidcUser): LocalOidcUser {
         val issuer = oidcUser.issuer.toString()
-        val subject = oidcUser.subject
+        val subject = requireNotNull(oidcUser.subject) { "OIDC ID token has no 'sub' claim" }
         val existing = userRepository.findByExternalIssuerAndExternalSubject(issuer, subject).orElse(null)
         if (existing != null && !existing.isEnabled) {
             OidcLoginError.reject(OidcLoginError.ACCOUNT_DISABLED, "User '${existing.username}' is disabled")
