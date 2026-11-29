@@ -44,13 +44,15 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      # CodeQL traces the compiler, so compile for real: no build cache, no daemons (Kotlin compiles in-process)
+      # CodeQL traces the compiler, so compile for real: no build cache, no daemons. Kotlin then compiles
+      # in-process in Gradle's JVM, which needs more than the default 512 MiB heap
       - name: Build backend
         if: matrix.build-mode == 'manual'
         run: >
           ./gradlew :backend:classes -PskipFrontendBuild=true
           --no-daemon --no-build-cache --no-configuration-cache
           -Pkotlin.compiler.execution.strategy=in-process
+          "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
 
       - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
