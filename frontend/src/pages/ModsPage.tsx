@@ -2,7 +2,7 @@ import {Tab, Tabs} from "@mui/material";
 import ModsManagement from "../components/mods/ModsManagement";
 import PresetsManagement from "../components/mods/PresetsManagement";
 import LocalModsManagement from "../components/mods/LocalModsManagement";
-import {useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router";
 
 const ModsPage = () => {
     const {section} = useParams();

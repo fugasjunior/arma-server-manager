@@ -1,6 +1,6 @@
 import {ChangeEvent, FormEvent, useContext, useState} from 'react';
 import {toast} from "react-toastify";
-import {useNavigate, useSearchParams} from "react-router-dom";
+import {useNavigate, useSearchParams} from "react-router";
 import {Alert, Box, Button, Divider, Stack, TextField, Typography} from "@mui/material";
 import {AuthContext} from "../../store/auth-context";
 import {useAuthConfig} from "../../hooks/queries/useAuthConfig";

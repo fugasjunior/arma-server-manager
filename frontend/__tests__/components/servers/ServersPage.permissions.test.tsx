@@ -27,7 +27,7 @@ jest.mock('../../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('react-router-dom', () => ({
+jest.mock('react-router', () => ({
     Link: ({children}: {children: React.ReactNode}) => <a>{children}</a>,
 }));
 jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn()}}));

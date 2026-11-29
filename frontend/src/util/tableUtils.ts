@@ -1,5 +1,4 @@
 import {EnhancedTableHeadCell, EnhancedTableRow} from "../UI/EnhancedTable/EnhancedTable.tsx";
-import {isNumber} from "lodash";
 
 export function getComparator(order: 'asc' | 'desc', orderBy: string, headCells: Array<EnhancedTableHeadCell>) {
     const sortByCell = headCells.find(cell => cell.id === orderBy);
@@ -24,7 +23,7 @@ export function getComparator(order: 'asc' | 'desc', orderBy: string, headCells:
         if (first instanceof Date && second instanceof Date) {
             return orderSignum * (+first - +second);
         }
-        if (isNumber(first) && isNumber(second)) {
+        if (typeof first === "number" && typeof second === "number") {
             return orderSignum * (first - second);
         }
         if (typeof first === "string" && typeof second === "string") {

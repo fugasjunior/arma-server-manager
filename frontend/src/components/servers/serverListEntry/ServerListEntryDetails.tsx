@@ -1,7 +1,7 @@
 import {ServerDto, ServerInstanceInfoDto, ServerType} from "../../../api/generated";
 import {Arma3ServerDto} from "../../../api/serverModels.ts";
 import {Button, Checkbox, Divider, FormControlLabel, Stack, Typography} from "@mui/material";
-import {Link} from "react-router-dom";
+import {Link} from "react-router";
 import ModEditButton from "../ModEditButton.tsx";
 import ListBuilderDLCsEdit from "../ListBuilderDLCsEdit.tsx";
 import Arma3ScenariosControl from "../Arma3ScenariosControl.tsx";

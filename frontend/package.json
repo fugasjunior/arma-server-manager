@@ -21,12 +21,11 @@
         "axios": "^1.20.0",
         "dayjs": "^1.11.20",
         "fuse.js": "^7.3.0",
-        "lodash": "^4.18.1",
         "mui-chips-input": "^9.0.0",
         "react": "^19.2.6",
         "react-dom": "^19.2.6",
         "react-hook-form": "^7.76.0",
-        "react-router-dom": "^7.18.7",
+        "react-router": "^7.18.7",
         "react-toastify": "^11.1.0"
     },
     "scripts": {
@@ -40,9 +39,6 @@
         "e2e:ui": "playwright test --config e2e/playwright.config.ts --ui",
         "e2e:install": "playwright install chromium",
         "e2e:install-with-deps": "playwright install --with-deps chromium"
-    },
-    "eslintConfig": {
-        "extends": "react-app"
     },
     "browserslist": {
         "production": [
@@ -65,7 +61,6 @@
         "@testing-library/react": "^16.3.2",
         "@testing-library/user-event": "^14.6.1",
         "@types/jest": "^30.0.0",
-        "@types/lodash": "^4.17.24",
         "@types/node": "^25.9.3",
         "@types/react": "^19.2.14",
         "@types/react-dom": "^19.2.3",

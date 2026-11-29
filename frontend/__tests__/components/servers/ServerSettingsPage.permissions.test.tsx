@@ -18,7 +18,7 @@ jest.mock('../../../src/components/servers/EditReforgerServerSettingsForm', () =
     __esModule: true,
     default: () => null,
 }));
-jest.mock('react-router-dom', () => ({
+jest.mock('react-router', () => ({
     useParams: () => ({id: '1'}),
     useNavigate: () => jest.fn(),
 }));

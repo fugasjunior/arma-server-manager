@@ -33,7 +33,7 @@ jest.mock('../../../src/hooks/queries/usePresets', () => ({
 jest.mock('../../../src/hooks/queries/useCreatorDlcs', () => ({
     useCreatorDlcs: () => ({data: [], isLoading: false}),
 }));
-jest.mock('react-router-dom', () => ({
+jest.mock('react-router', () => ({
     Link: ({children}: {children: React.ReactNode}) => <a>{children}</a>,
 }));
 
