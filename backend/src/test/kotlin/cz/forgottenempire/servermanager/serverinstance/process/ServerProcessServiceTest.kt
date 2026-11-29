@@ -1,11 +1,10 @@
 package cz.forgottenempire.servermanager.serverinstance.process
 
-import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException
 import cz.forgottenempire.servermanager.serverinstance.AutomaticRestartScheduler
 import cz.forgottenempire.servermanager.serverinstance.ServerRepository
 import cz.forgottenempire.servermanager.serverinstance.entities.Server
-import org.assertj.core.api.Assertions.assertThat
+import cz.forgottenempire.servermanager.support.fakes.SynchronousServerLifecycleExecutor
 import org.assertj.core.api.Assertions.assertThatCode
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
@@ -43,53 +42,32 @@ class ServerProcessServiceTest {
     @Mock
     private lateinit var server: Server
 
-    @Mock
-    private lateinit var process: Process
-
-    private val deferredTasks = mutableListOf<Runnable>()
-
     private lateinit var service: ServerProcessService
 
     @BeforeEach
     fun setUp() {
-        val deferringExecutor = object : ServerLifecycleExecutor() {
-            override fun execute(task: Runnable) {
-                deferredTasks += task
-            }
-        }
         service = ServerProcessService(
-            serverRepository, processRepository, processFactory, restartScheduler, deferringExecutor
+            serverRepository, processRepository, processFactory, restartScheduler, SynchronousServerLifecycleExecutor()
         )
     }
 
     @Test
-    fun `shutDownServer marks server stopping and completes stop in background`() {
+    fun `shutDownServer stops server in background and cancels automatic restart`() {
         `when`(processRepository.get(SERVER_ID)).thenReturn(Optional.of(serverProcess))
-        `when`(serverProcess.beginStop()).thenReturn(process)
 
         service.shutDownServer(SERVER_ID)
 
-        verify(serverProcess).beginStop()
-        verify(serverProcess, never()).completeStop(process)
+        verify(serverProcess).stopInBackground()
         verify(restartScheduler).cancel(SERVER_ID)
-
-        deferredTasks.single().run()
-
-        verify(serverProcess).completeStop(process)
     }
 
     @Test
-    fun `restartServer marks server stopping and restarts in background`() {
+    fun `restartServer restarts server in background`() {
         givenServerProcess()
-        `when`(serverProcess.beginStop()).thenReturn(process)
 
         service.restartServer(SERVER_ID)
 
-        verify(serverProcess, never()).completeRestart(process, server)
-
-        deferredTasks.single().run()
-
-        verify(serverProcess).completeRestart(process, server)
+        verify(serverProcess).restartInBackground(server)
     }
 
     @Test
@@ -97,7 +75,6 @@ class ServerProcessServiceTest {
         givenServerProcess()
         `when`(server.isRestartAutomatically).thenReturn(true)
         `when`(server.automaticRestartTime).thenReturn(LocalTime.NOON)
-        `when`(serverProcess.beginStop()).thenReturn(process)
         service.restartServer(SERVER_ID)
         val scheduledRestart = ArgumentCaptor.forClass(Runnable::class.java)
         verify(restartScheduler).schedule(eq(SERVER_ID), eq(LocalTime.NOON), scheduledRestart.capture())
@@ -121,8 +98,8 @@ class ServerProcessServiceTest {
                 .extracting("httpStatus").isEqualTo(HttpStatus.CONFLICT)
         }
         verify(serverProcess, never()).start(server)
-        verify(serverProcess, never()).beginStop()
-        assertThat(deferredTasks).isEmpty()
+        verify(serverProcess, never()).stopInBackground()
+        verify(serverProcess, never()).restartInBackground(server)
     }
 
     private fun givenServerProcess() {

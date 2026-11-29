@@ -21,21 +21,18 @@ public class Arma3ServerProcess extends ServerProcess {
     private final String[] additionalMods;
     private final int logMaxFiles;
     private final Deque<HeadlessClient> headlessClients;
-    private final ServerLifecycleExecutor lifecycleExecutor;
 
     public Arma3ServerProcess(long serverId, ServerProcessCreator serverProcessCreator,
                               ServerLaunchContext launchContext, String[] additionalMods, int logMaxFiles,
                               ProcessStopper processStopper, ServerLifecycleExecutor lifecycleExecutor) {
-        super(serverId, serverProcessCreator, launchContext, logMaxFiles, processStopper);
-        this.lifecycleExecutor = lifecycleExecutor;
+        super(serverId, serverProcessCreator, launchContext, logMaxFiles, processStopper, lifecycleExecutor);
         this.additionalMods = additionalMods;
         this.logMaxFiles = logMaxFiles;
         headlessClients = new LinkedList<>();
     }
 
     @Override
-    public void completeRestart(@Nullable Process stoppingProcess, Server server) {
-        super.completeRestart(stoppingProcess, server);
+    protected void afterRestart(Server server) {
         reconcileHeadlessClients((Arma3Server) server);
     }
 

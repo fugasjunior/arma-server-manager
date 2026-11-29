@@ -2,6 +2,7 @@ package cz.forgottenempire.servermanager.serverinstance.process;
 
 import com.google.common.base.Joiner;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.common.ServerStatus;
 import cz.forgottenempire.servermanager.serverinstance.ServerConfig;
 import cz.forgottenempire.servermanager.serverinstance.ServerInstanceInfo;
@@ -22,16 +23,18 @@ public class ServerProcess {
     protected final ServerLaunchContext launchContext;
     private final int logMaxFiles;
     protected final ProcessStopper processStopper;
+    protected final ServerLifecycleExecutor lifecycleExecutor;
     private volatile Process process;
     protected volatile ServerInstanceInfo instanceInfo;
 
     public ServerProcess(long serverId, ServerProcessCreator serverProcessCreator, ServerLaunchContext launchContext,
-            int logMaxFiles, ProcessStopper processStopper) {
+            int logMaxFiles, ProcessStopper processStopper, ServerLifecycleExecutor lifecycleExecutor) {
         this.serverId = serverId;
         this.serverProcessCreator = serverProcessCreator;
         this.launchContext = launchContext;
         this.logMaxFiles = logMaxFiles;
         this.processStopper = processStopper;
+        this.lifecycleExecutor = lifecycleExecutor;
     }
 
     public ServerInstanceInfo getInstanceInfo() {
@@ -94,14 +97,62 @@ public class ServerProcess {
      * Stops the server and blocks until it has exited.
      */
     public void stop() {
-        completeStop(beginStop());
+        stopAndRecordResult(markStopping());
     }
 
     /**
-     * Marks the server as stopping without blocking. Returns the process to pass to {@link #completeStop},
-     * or null if the server isn't running or is already being stopped.
+     * Marks the server as stopping right away and stops it in the background.
      */
-    public synchronized @Nullable Process beginStop() {
+    public void stopInBackground() {
+        Process stoppingProcess = markStopping();
+        lifecycleExecutor.execute(() -> stopAndRecordResult(stoppingProcess));
+    }
+
+    /**
+     * Stops the server, blocks until it has exited, then starts it again.
+     */
+    public void restart(Server server) {
+        restartAfterMarkingStopping(markStopping(), server);
+    }
+
+    /**
+     * Marks the server as stopping right away, then stops and starts it again in the background.
+     */
+    public void restartInBackground(Server server) {
+        Process stoppingProcess = markStopping();
+        lifecycleExecutor.execute(() -> restartAfterMarkingStopping(stoppingProcess, server));
+    }
+
+    public boolean isAlive() {
+        Process current = process;
+        return current != null && current.isAlive();
+    }
+
+    public boolean isStopping() {
+        ServerInstanceInfo info = instanceInfo;
+        return info != null && info.getStatus() == ServerStatus.STOPPING;
+    }
+
+    /**
+     * Stops the given server process. Subclasses extend this to stop related processes too.
+     */
+    protected void stopProcesses(@Nullable Process stoppingProcess) {
+        if (stoppingProcess != null) {
+            processStopper.stop(stoppingProcess);
+        }
+    }
+
+    /**
+     * Called after a restart has started the server again.
+     */
+    protected void afterRestart(Server server) {
+    }
+
+    /**
+     * Sets the STOPPING status and returns the process to stop, or null if the server isn't running
+     * or is already being stopped.
+     */
+    private synchronized @Nullable Process markStopping() {
         if (isStopping()) {
             return null;
         }
@@ -116,18 +167,21 @@ public class ServerProcess {
     }
 
     /**
-     * Blocks until the process returned by {@link #beginStop} has exited, then marks the server as off.
-     * If stopping fails while the process is still alive, the server is marked as errored so the stop can be retried.
+     * Blocks until the process returned by {@link #markStopping} has exited, then records the result.
      */
-    public void completeStop(@Nullable Process stoppingProcess) {
+    private void stopAndRecordResult(@Nullable Process stoppingProcess) {
         try {
             stopProcesses(stoppingProcess);
         } finally {
-            finishStop(stoppingProcess);
+            recordStopResult(stoppingProcess);
         }
     }
 
-    private synchronized void finishStop(@Nullable Process stoppingProcess) {
+    /**
+     * Marks the server as off, or as errored if the process is still alive so the stop can be retried.
+     * Does nothing if a different process has been started in the meantime.
+     */
+    private synchronized void recordStopResult(@Nullable Process stoppingProcess) {
         if (stoppingProcess == null || process != stoppingProcess) {
             return;
         }
@@ -139,35 +193,16 @@ public class ServerProcess {
         instanceInfo = ServerInstanceInfo.builder().build();
     }
 
-    public void restart(Server server) {
-        completeRestart(beginStop(), server);
-    }
-
-    public void completeRestart(@Nullable Process stoppingProcess, Server server) {
+    private void restartAfterMarkingStopping(@Nullable Process stoppingProcess, Server server) {
         log.info("Restarting server ID {}", serverId);
-        completeStop(stoppingProcess);
+        stopAndRecordResult(stoppingProcess);
         try {
             start(server);
         } catch (RuntimeException e) {
-            // Runs in the background, so the caller can't report this; show it as an error state instead
+            // Usually runs in the background, where the caller can't report this; show it as an error state instead
             instanceInfo = ServerInstanceInfo.builder().status(ServerStatus.ERROR).build();
             throw e;
         }
-    }
-
-    public boolean isAlive() {
-        Process current = process;
-        return current != null && current.isAlive();
-    }
-
-    public boolean isStopping() {
-        ServerInstanceInfo info = instanceInfo;
-        return info != null && info.getStatus() == ServerStatus.STOPPING;
-    }
-
-    protected void stopProcesses(@Nullable Process stoppingProcess) {
-        if (stoppingProcess != null) {
-            processStopper.stop(stoppingProcess);
-        }
+        afterRestart(server);
     }
 }
