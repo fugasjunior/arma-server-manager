@@ -1,5 +1,6 @@
 package cz.forgottenempire.servermanager.security.oidc
 
+import org.springframework.http.HttpStatusCode
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.http.converter.FormHttpMessageConverter
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient
@@ -24,13 +25,18 @@ object OidcTokenResponseClient {
             .connectTimeout(CONNECT_TIMEOUT)
             .build()
         val requestFactory = JdkClientHttpRequestFactory(http11).apply { setReadTimeout(READ_TIMEOUT) }
+        val oauth2Errors = OAuth2ErrorResponseErrorHandler()
         val restClient = RestClient.builder()
             .requestFactory(requestFactory)
             .configureMessageConverters { converters ->
                 converters.addCustomConverter(FormHttpMessageConverter())
                 converters.addCustomConverter(OAuth2AccessTokenResponseHttpMessageConverter())
             }
-            .defaultStatusHandler(OAuth2ErrorResponseErrorHandler())
+            // Spring Security still passes the handler directly (deprecated for removal in Spring 7.1); same
+            // behaviour: its default handler treats every 4xx/5xx as an error
+            .defaultStatusHandler(HttpStatusCode::isError) { request, response ->
+                oauth2Errors.handleError(request.uri, request.method, response)
+            }
             .build()
         return RestClientAuthorizationCodeTokenResponseClient().apply { setRestClient(restClient) }
     }
