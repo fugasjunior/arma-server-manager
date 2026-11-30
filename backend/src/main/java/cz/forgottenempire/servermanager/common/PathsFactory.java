@@ -5,7 +5,6 @@ import cz.forgottenempire.servermanager.util.SystemUtils;
 import cz.forgottenempire.servermanager.util.SystemUtils.OSType;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -26,12 +25,17 @@ public class PathsFactory {
     private final String steamCmdCacheFilePath;
 
     @Autowired
+    public PathsFactory(DirectoryProperties directories, SteamCmdProperties steamCmd) {
+        this(directories.getServers(), directories.getMods(), directories.getLogs(),
+                steamCmd.getPath(), steamCmd.getCache().getPath());
+    }
+
     public PathsFactory(
-            @Value("${directory.servers}") String serversPathString,
-            @Value("${directory.mods}") String modsPathString,
-            @Value("${directory.logs}") String logsPathString,
-            @Value("${steamcmd.path}") String steamCmdPathString,
-            @Value("${steamcmd.cache.path}") String steamCmdCacheFilePath
+            String serversPathString,
+            String modsPathString,
+            String logsPathString,
+            String steamCmdPathString,
+            String steamCmdCacheFilePath
     ) {
         serversBasePath = Path.of(serversPathString);
         modsBasePath = Path.of(modsPathString);
