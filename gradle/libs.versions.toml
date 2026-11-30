@@ -2,7 +2,6 @@
 kotlin = "2.4.21"
 lombok = "1.18.48"
 mapstruct = "1.6.3"
-rest-assured = "6.3.0"
 spring-boot = "4.2.0"
 testcontainers = "1.21.4"
 
@@ -20,8 +19,6 @@ swagger-annotations = "io.swagger.core.v3:swagger-annotations:3.0.0"
 assertj-core = "org.assertj:assertj-core:3.27.7"
 awaitility = "org.awaitility:awaitility:4.3.0"
 mock-oauth2-server = "no.nav.security:mock-oauth2-server:7.0.2"
-rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
-rest-assured-spring-mock-mvc = { module = "io.rest-assured:spring-mock-mvc", version.ref = "rest-assured" }
 testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers" }
 testcontainers-mysql = { module = "org.testcontainers:mysql", version.ref = "testcontainers" }
 wiremock-standalone = "org.wiremock:wiremock-standalone:3.13.2"

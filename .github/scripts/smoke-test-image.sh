@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boots a built image against a real MySQL and checks that it serves the UI.
+# Boots a built image against a real MySQL and checks that it is healthy and serves the UI.
 # Catches what tests on the test classpath cannot: missing runtime dependencies,
 # Flyway/config failures and Dockerfile/entrypoint problems.
 # Usage: smoke-test-image.sh <image>
@@ -40,14 +40,20 @@ docker run -d --name "$APP" --init --network host \
   "$IMAGE" >/dev/null
 
 deadline=$((SECONDS + TIMEOUT_SECONDS))
-until curl -fs -o /dev/null "http://127.0.0.1:$PORT/"; do
+until curl -fs -o /dev/null "http://127.0.0.1:$PORT/actuator/health"; do
   [ "$(docker inspect -f '{{.State.Running}}' "$APP")" = true ] || fail "Container exited during startup"
-  [ "$SECONDS" -lt "$deadline" ] || fail "App did not serve / within ${TIMEOUT_SECONDS}s"
+  [ "$SECONDS" -lt "$deadline" ] || fail "App was not healthy within ${TIMEOUT_SECONDS}s"
   sleep 2
 done
+
+curl -fs -o /dev/null "http://127.0.0.1:$PORT/" || fail "App is healthy but does not serve the UI at /"
+
+# Runs the image's own HEALTHCHECK command once, instead of waiting for Docker's first interval
+healthcheck=$(docker inspect -f '{{index .Config.Healthcheck.Test 1}}' "$APP")
+docker exec "$APP" sh -c "$healthcheck" || fail "The image's HEALTHCHECK command fails on a healthy app"
 
 # Startup runners execute after the web server is up; give them a moment to fail
 sleep 5
 [ "$(docker inspect -f '{{.State.Running}}' "$APP")" = true ] || fail "Container exited after startup"
 
-echo "Smoke test passed: $IMAGE serves / after $((SECONDS))s"
+echo "Smoke test passed: $IMAGE healthy and serving / after $((SECONDS))s"
