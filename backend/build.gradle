@@ -98,7 +98,6 @@ dependencies {
     testImplementation libs.rest.assured.spring.mock.mvc
     testImplementation libs.awaitility
     testImplementation libs.wiremock.standalone
-    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
     testCompileOnly libs.lombok
     testAnnotationProcessor libs.lombok
 
