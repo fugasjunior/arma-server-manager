@@ -102,6 +102,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Smoke test Docker image
+        env:
+          TAGS: ${{ steps.docker-tags.outputs.tags }}
+        run: .github/scripts/smoke-test-image.sh "${TAGS%%,*}"
+
       - name: Commit release version and tag
         run: |
           git add gradle.properties frontend/package.json
