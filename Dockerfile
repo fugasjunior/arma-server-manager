@@ -34,7 +34,7 @@ COPY ./openapi /app/openapi
 RUN chmod 555 ./gradlew \
 #    fix CRLF line endings in gradlew
     && sed -i -e 's/\r$//' ./gradlew \
-    && ./gradlew install -x :backend:test
+    && ./gradlew install -x :backend:test -x :backend:spotlessCheck
 
 # --- Custom minimal JRE via jlink ---
 FROM eclipse-temurin:25-jdk AS jre-build
