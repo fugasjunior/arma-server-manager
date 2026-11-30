@@ -1,7 +1,5 @@
 package cz.forgottenempire.servermanager.serverinstance
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
 import cz.forgottenempire.servermanager.api.model.ConfigOverrideDto
 import cz.forgottenempire.servermanager.common.PathsFactory
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException
@@ -15,6 +13,8 @@ import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.web.servlet.view.freemarker.FreeMarkerConfigurer
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 
 @Service
 class ConfigOverrideService(
@@ -123,7 +123,7 @@ class ConfigOverrideService(
         if (key != ConfigFileKey.REFORGER_JSON || content == null) return
         try {
             ObjectMapper().readTree(content)
-        } catch (e: JsonProcessingException) {
+        } catch (e: JacksonException) {
             val loc = e.location
             throw CustomUserErrorException(
                 "Invalid JSON in ${key.name}: ${e.originalMessage} at line ${loc.lineNr}, column ${loc.columnNr}")
