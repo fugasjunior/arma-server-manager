@@ -79,7 +79,6 @@ dependencies {
 
     runtimeOnly 'org.springframework.boot:spring-boot-starter-flyway'
     runtimeOnly 'org.flywaydb:flyway-mysql'
-    runtimeOnly 'org.springframework.boot:spring-boot-properties-migrator'
     runtimeOnly 'com.mysql:mysql-connector-j'
 
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
@@ -94,8 +93,6 @@ dependencies {
     testImplementation libs.mock.oauth2.server
     testImplementation libs.testcontainers.junit.jupiter
     testImplementation libs.testcontainers.mysql
-    testImplementation libs.rest.assured
-    testImplementation libs.rest.assured.spring.mock.mvc
     testImplementation libs.awaitility
     testImplementation libs.wiremock.standalone
     testCompileOnly libs.lombok

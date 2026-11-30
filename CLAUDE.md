@@ -142,7 +142,7 @@ All API calls go through instances exported from `src/api/client.ts`. Generator 
 
 ### Testing
 
-Backend integration tests extend `AbstractIntegrationTest` — spins up MySQL via Testcontainers. Test helpers in `backend/src/test/java/.../support/`: `Api.java` (REST Assured builder), `AuthTestHelper.java`, `Builders.java` (object mothers), fake process implementations.
+Backend integration tests extend `AbstractIntegrationTest` — spins up MySQL via Testcontainers. Test helpers in `backend/src/test/java/.../support/`: `Api.java` (MockMvc request helper), `AuthTestHelper.java`, `Builders.java` (object mothers), fake process implementations.
 
 Frontend tests use Vitest + jsdom (config in `vite.config.ts`, globals enabled; `npm test` typechecks tests via `tsconfig.test.json` first). Tests in `frontend/__tests__/`. Mock `src/api/client` for tests calling API methods — use `vi.mocked()` for type-safe mock access (not `as any`). `vi.mock` factories are hoisted: share mocks with the test body via `vi.hoisted()`.
 
