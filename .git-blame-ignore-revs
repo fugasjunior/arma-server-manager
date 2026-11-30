@@ -1,0 +1,5 @@
+# Bulk formatting commits, skipped by `git blame` (GitHub applies this automatically).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# build: .editorconfig, Spotless + ktlint (Kotlin), Prettier + one-time reformat (item 6) (#223)
+57f263bf0cf6e8ba18a3aeec2ff2472f98a16edb
