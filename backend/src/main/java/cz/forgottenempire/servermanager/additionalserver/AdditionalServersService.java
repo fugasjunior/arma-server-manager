@@ -1,5 +1,6 @@
 package cz.forgottenempire.servermanager.additionalserver;
 
+import cz.forgottenempire.servermanager.common.DirectoryProperties;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
@@ -20,7 +21,6 @@ import java.util.concurrent.Executors;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -44,7 +44,7 @@ public class AdditionalServersService {
             ProcessFactory processFactory,
             ProcessStopper processStopper,
             ServerLifecycleExecutor lifecycleExecutor,
-            @Value("${directory.logs}") String logDirectory,
+            DirectoryProperties directories,
             LogRotationProperties logRotationProperties
     ) {
         this.serverRepository = serverRepository;
@@ -52,7 +52,7 @@ public class AdditionalServersService {
         this.processFactory = processFactory;
         this.processStopper = processStopper;
         this.lifecycleExecutor = lifecycleExecutor;
-        this.logDirectory = logDirectory;
+        this.logDirectory = directories.getLogs();
         this.logMaxFiles = logRotationProperties.getMaxFiles();
     }
 

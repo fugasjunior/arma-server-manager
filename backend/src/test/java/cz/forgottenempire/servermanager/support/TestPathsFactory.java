@@ -1,9 +1,10 @@
 package cz.forgottenempire.servermanager.support;
 
+import cz.forgottenempire.servermanager.common.DirectoryProperties;
 import cz.forgottenempire.servermanager.common.PathsFactory;
 import cz.forgottenempire.servermanager.common.ServerType;
+import cz.forgottenempire.servermanager.common.SteamCmdProperties;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
@@ -19,14 +20,8 @@ public class TestPathsFactory extends PathsFactory {
     private File fakeSteamCmdExecutable;
     private File fakeServerExecutable;
 
-    public TestPathsFactory(
-            @Value("${directory.servers}") String serversPathString,
-            @Value("${directory.mods}") String modsPathString,
-            @Value("${directory.logs}") String logsPathString,
-            @Value("${steamcmd.path}") String steamCmdPathString,
-            @Value("${steamcmd.cache.path}") String steamCmdCacheFilePath
-    ) {
-        super(serversPathString, modsPathString, logsPathString, steamCmdPathString, steamCmdCacheFilePath);
+    public TestPathsFactory(DirectoryProperties directories, SteamCmdProperties steamCmd) {
+        super(directories, steamCmd);
     }
 
     @PostConstruct

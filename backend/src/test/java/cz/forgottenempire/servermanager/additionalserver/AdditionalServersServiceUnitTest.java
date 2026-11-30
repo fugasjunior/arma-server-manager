@@ -13,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import cz.forgottenempire.servermanager.common.DirectoryProperties;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerStatus;
@@ -46,7 +47,7 @@ class AdditionalServersServiceUnitTest {
         LogRotationProperties props = new LogRotationProperties();
         props.setMaxFiles(5);
         serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory,
-                processStopper, new SynchronousServerLifecycleExecutor(), "", props);
+                processStopper, new SynchronousServerLifecycleExecutor(), new DirectoryProperties("", "", ""), props);
     }
 
     private static AdditionalServer createServer(Long id, String name) {
