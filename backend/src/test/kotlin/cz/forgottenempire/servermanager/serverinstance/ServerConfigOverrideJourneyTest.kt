@@ -90,7 +90,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
                     ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").content("updated content"),
                 ),
             )
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.configOverrides[0].content").value("updated content"))
@@ -117,7 +117,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
         val updateDto = dayZServer("DayzRevertTest", 8302)
             .configOverrides(listOf())
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.configOverrides").doesNotExist())
@@ -207,7 +207,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
                     ConfigOverrideDto().configKey("DAYZ_SERVER_CFG").advanced(true),
                 ),
             )
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         mockMvc.perform(
             MockMvcRequestBuilders.put("/api/server/$serverId")
                 .with(csrf())
@@ -234,7 +234,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
         val request = SeedConfigOverrideRequest()
             .configKey("DAYZ_SERVER_CFG")
             .server(draft)
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(request)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(request)
 
         mockMvc.perform(
             MockMvcRequestBuilders.post("/api/server/config-overrides/seed")
@@ -342,7 +342,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
                     ConfigOverrideDto().configKey("REFORGER_JSON").content(invalidJson),
                 ),
             )
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.message").value(containsString("line")))
@@ -367,7 +367,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
 
         val updateDto = reforgerServer("ReforgerRevertTest", 5001)
             .configOverrides(listOf())
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isOk)
 
@@ -462,7 +462,7 @@ class ServerConfigOverrideJourneyTest : AbstractIntegrationTest() {
         assertThat(Files.readString(configFile.toPath())).isEqualTo("raw override")
 
         val updateDto = arma3Server("Arma3RevertTest", 2402).configOverrides(listOf())
-        val json = com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
+        val json = tools.jackson.databind.ObjectMapper().writeValueAsString(updateDto)
         api().put("/api/server/$serverId", json)
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.configOverrides").doesNotExist())
