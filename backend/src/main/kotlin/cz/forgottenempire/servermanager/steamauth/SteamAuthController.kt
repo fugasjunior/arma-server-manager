@@ -17,27 +17,25 @@ private const val STEAM_AUTH_PERMISSION = "hasAuthority('STEAM_AUTH_ADMIN')"
 class SteamAuthController(
     private val authService: SteamAuthService,
     private val loginService: SteamLoginService,
-    private val sessionStatusHolder: SteamSessionStatusHolder
+    private val sessionStatusHolder: SteamSessionStatusHolder,
 ) : SteamAuthApi {
 
-    override fun steamLogin(steamLoginRequestDto: SteamLoginRequestDto): ResponseEntity<SteamLoginResultDto> {
-        return try {
-            val result = loginService.login(
-                steamLoginRequestDto.username,
-                steamLoginRequestDto.password,
-                steamLoginRequestDto.steamGuardCode
-            )
-            val dto = SteamLoginResultDto()
-                .result(result.result)
-                .authType(result.authType)
-                .message(result.message)
-            ResponseEntity.ok(dto)
-        } catch (e: Exception) {
-            val dto = SteamLoginResultDto()
-                .result(cz.forgottenempire.servermanager.api.model.SteamLoginResult.ERROR)
-                .message("Login failed: ${e.message}")
-            ResponseEntity.internalServerError().body(dto)
-        }
+    override fun steamLogin(steamLoginRequestDto: SteamLoginRequestDto): ResponseEntity<SteamLoginResultDto> = try {
+        val result = loginService.login(
+            steamLoginRequestDto.username,
+            steamLoginRequestDto.password,
+            steamLoginRequestDto.steamGuardCode,
+        )
+        val dto = SteamLoginResultDto()
+            .result(result.result)
+            .authType(result.authType)
+            .message(result.message)
+        ResponseEntity.ok(dto)
+    } catch (e: Exception) {
+        val dto = SteamLoginResultDto()
+            .result(cz.forgottenempire.servermanager.api.model.SteamLoginResult.ERROR)
+            .message("Login failed: ${e.message}")
+        ResponseEntity.internalServerError().body(dto)
     }
 
     override fun getSteamAuth(): ResponseEntity<SteamAuthDto> {

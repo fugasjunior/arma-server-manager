@@ -1,34 +1,33 @@
-import {useForm, FormProvider} from "react-hook-form";
-import {Box, FormGroup, Grid} from "@mui/material";
-import Arma3DifficultySettingsForm from "./difficulty/Arma3DifficultySettingsForm.tsx";
-import {Arma3NetworkSettingsDto, ServerDto} from "../../api/generated";
-import {Arma3ServerDto} from "../../api/serverModels";
-import {SwitchField} from "../../UI/Form/SwitchField.tsx";
-import {CustomTextField} from "../../UI/Form/CustomTextField.tsx";
-import {CustomCodeEditorField} from "../../UI/Form/CustomCodeEditorField.tsx";
-import {ServerSettingsFormControls} from "./ServerSettingsFormControls.tsx";
-import Arma3NetworkSettingsForm from "./Arma3NetworkSettingsForm.tsx";
-import {useEffect, useState} from "react";
-import PermissionGuard from "../auth/PermissionGuard";
-import {CustomLaunchParametersInput} from "./CustomLaunchParametersInput.tsx";
-import {usePermission} from "../../hooks/usePermission";
-import AdvancedConfigSection from "./AdvancedConfigSection";
-import AdvancedConfigToggle from "./AdvancedConfigToggle";
-import {useConfigOverrides} from "../../hooks/useConfigOverrides";
+import {useForm, FormProvider} from 'react-hook-form';
+import {Box, FormGroup, Grid} from '@mui/material';
+import Arma3DifficultySettingsForm from './difficulty/Arma3DifficultySettingsForm.tsx';
+import {Arma3NetworkSettingsDto, ServerDto} from '../../api/generated';
+import {Arma3ServerDto} from '../../api/serverModels';
+import {SwitchField} from '../../UI/Form/SwitchField.tsx';
+import {CustomTextField} from '../../UI/Form/CustomTextField.tsx';
+import {CustomCodeEditorField} from '../../UI/Form/CustomCodeEditorField.tsx';
+import {ServerSettingsFormControls} from './ServerSettingsFormControls.tsx';
+import Arma3NetworkSettingsForm from './Arma3NetworkSettingsForm.tsx';
+import {useEffect, useState} from 'react';
+import PermissionGuard from '../auth/PermissionGuard';
+import {CustomLaunchParametersInput} from './CustomLaunchParametersInput.tsx';
+import {usePermission} from '../../hooks/usePermission';
+import AdvancedConfigSection from './AdvancedConfigSection';
+import AdvancedConfigToggle from './AdvancedConfigToggle';
+import {useConfigOverrides} from '../../hooks/useConfigOverrides';
 
 type EditArma3ServerSettingsFormProps = {
-    server: Arma3ServerDto,
-    isServerRunning?: boolean
-    onSubmit: (values: Arma3ServerDto) => void,
-    onCancel: () => void
-}
+    server: Arma3ServerDto;
+    isServerRunning?: boolean;
+    onSubmit: (values: Arma3ServerDto) => void;
+    onCancel: () => void;
+};
 
 const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) => {
-
-    const canModify = usePermission("SERVER_MODIFY");
+    const canModify = usePermission('SERVER_MODIFY');
     const [launchParameters, setLaunchParameters] = useState([...(props.server.customLaunchParameters ?? [])]);
     const methods = useForm<Arma3ServerDto>({
-        defaultValues: props.server
+        defaultValues: props.server,
     });
 
     const serverDraft = (() => {
@@ -55,20 +54,23 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
         values.customLaunchParameters = [...launchParameters];
         values.configOverrides = configOverrides.length > 0 ? configOverrides : undefined;
         props.onSubmit(values);
-    }
+    };
 
     const areAllPropertiesNull = (networkSettings: Arma3NetworkSettingsDto | null | undefined): boolean => {
         if (networkSettings == null) {
             return true;
         }
-        return Object.values(networkSettings).every(x => x === null);
-    }
+        return Object.values(networkSettings).every((x) => x === null);
+    };
 
     return (
         <Box sx={{mt: 3}}>
             <FormProvider {...methods}>
                 <form onSubmit={methods.handleSubmit(handleSubmit)}>
-                    <fieldset disabled={!canModify} style={{border: "none", padding: 0, margin: 0, minInlineSize: "auto"}}>
+                    <fieldset
+                        disabled={!canModify}
+                        style={{border: 'none', padding: 0, margin: 0, minInlineSize: 'auto'}}
+                    >
                         <Box sx={{display: 'flex', justifyContent: 'flex-end', mb: 2}}>
                             <AdvancedConfigToggle
                                 configKey="ARMA3_SERVER_CFG"
@@ -77,35 +79,39 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
                                     Your current form settings will be used to generate an initial config."
                                 serverDraft={serverDraft}
                                 override={serverCfgOverride}
-                                onOverrideChange={o => setOverride('ARMA3_SERVER_CFG', o)}
+                                onOverrideChange={(o) => setOverride('ARMA3_SERVER_CFG', o)}
                             />
                         </Box>
                         <Grid container spacing={3}>
-                            <CustomTextField name='name' label='Server name' required/>
-                            <CustomTextField name='description' label='Description'/>
-                            <CustomTextField name='port' label='Port' required type='number'/>
+                            <CustomTextField name="name" label="Server name" required />
+                            <CustomTextField name="description" label="Description" />
+                            <CustomTextField name="port" label="Port" required type="number" />
                             {!serverCfgOverride ? (
                                 <>
-                                    <CustomTextField name='maxPlayers' label='Max players' required type='number'/>
+                                    <CustomTextField name="maxPlayers" label="Max players" required type="number" />
                                     <PermissionGuard permission="SERVER_SECRETS_VIEW">
-                                        <CustomTextField name='password' label='Server password'/>
-                                        <CustomTextField name='adminPassword' label='Admin password'/>
+                                        <CustomTextField name="password" label="Server password" />
+                                        <CustomTextField name="adminPassword" label="Admin password" />
                                     </PermissionGuard>
                                     <Grid size={6}>
                                         <FormGroup>
-                                            <SwitchField name='clientFilePatching' label='Client file patching'/>
-                                            <SwitchField name='serverFilePatching' label='Server file patching'/>
-                                            <SwitchField name='verifySignatures' label='Verify signatures'/>
+                                            <SwitchField name="clientFilePatching" label="Client file patching" />
+                                            <SwitchField name="serverFilePatching" label="Server file patching" />
+                                            <SwitchField name="verifySignatures" label="Verify signatures" />
                                         </FormGroup>
                                     </Grid>
                                     <Grid size={6}>
                                         <FormGroup>
-                                            <SwitchField name='vonEnabled' label='VON enabled'/>
-                                            <SwitchField name='battlEye' label='BattlEye enabled'/>
-                                            <SwitchField name='persistent' label='Persistent'/>
+                                            <SwitchField name="vonEnabled" label="VON enabled" />
+                                            <SwitchField name="battlEye" label="BattlEye enabled" />
+                                            <SwitchField name="persistent" label="Persistent" />
                                         </FormGroup>
                                     </Grid>
-                                    <CustomCodeEditorField name='additionalOptions' label='Additional options' containerMd={12}/>
+                                    <CustomCodeEditorField
+                                        name="additionalOptions"
+                                        label="Additional options"
+                                        containerMd={12}
+                                    />
                                 </>
                             ) : (
                                 <Grid size={12}>
@@ -113,13 +119,13 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
                                         configKey="ARMA3_SERVER_CFG"
                                         label="server.cfg"
                                         override={serverCfgOverride}
-                                        onOverrideChange={o => setOverride('ARMA3_SERVER_CFG', o)}
+                                        onOverrideChange={(o) => setOverride('ARMA3_SERVER_CFG', o)}
                                     />
                                 </Grid>
                             )}
                             <Grid size={12}>
                                 <CustomLaunchParametersInput
-                                    valueDelimiter='='
+                                    valueDelimiter="="
                                     parameters={launchParameters}
                                     onParametersChange={setLaunchParameters}
                                     canModify={canModify}
@@ -130,7 +136,7 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
                                     canModify={canModify}
                                     serverDraft={serverDraft}
                                     override={profileOverride}
-                                    onOverrideChange={o => setOverride('ARMA3_PROFILE', o)}
+                                    onOverrideChange={(o) => setOverride('ARMA3_PROFILE', o)}
                                 />
                             </Grid>
                             <Grid size={12}>
@@ -138,14 +144,17 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
                                     canModify={canModify}
                                     serverDraft={serverDraft}
                                     override={networkOverride}
-                                    onOverrideChange={o => setOverride('ARMA3_NETWORK_CFG', o)}
+                                    onOverrideChange={(o) => setOverride('ARMA3_NETWORK_CFG', o)}
                                 />
                             </Grid>
                         </Grid>
                     </fieldset>
                     <Grid container spacing={3} sx={{mt: 3}}>
-                        <ServerSettingsFormControls serverRunning={props.isServerRunning} onCancel={props.onCancel}
-                                                    canModify={canModify}/>
+                        <ServerSettingsFormControls
+                            serverRunning={props.isServerRunning}
+                            onCancel={props.onCancel}
+                            canModify={canModify}
+                        />
                     </Grid>
                 </form>
             </FormProvider>

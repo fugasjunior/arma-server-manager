@@ -1,5 +1,5 @@
-import {ReactNode} from "react";
-import {usePermission} from "../../hooks/usePermission";
+import {ReactNode} from 'react';
+import {usePermission} from '../../hooks/usePermission';
 
 interface PermissionGuardProps {
     permission: string;

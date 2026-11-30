@@ -27,14 +27,18 @@ class LocalLoginDisabledFlowTest : AbstractOidcFlowTest() {
             post("/api/login")
                 .param("username", "testuser")
                 .param("password", "testpassword")
-                .with(csrf())
+                .with(csrf()),
         ).andReturn()
 
         assertThat(result.response.status).isNotEqualTo(200)
         val session = result.request.getSession(false)
-        val meStatus = if (session == null) 401 else mockMvc.perform(
-            get("/api/users/me").session(session as org.springframework.mock.web.MockHttpSession)
-        ).andReturn().response.status
+        val meStatus = if (session == null) {
+            401
+        } else {
+            mockMvc.perform(
+                get("/api/users/me").session(session as org.springframework.mock.web.MockHttpSession),
+            ).andReturn().response.status
+        }
         assertThat(meStatus).isEqualTo(401)
     }
 

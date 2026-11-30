@@ -16,18 +16,26 @@ vi.mock('../../src/services/authService', () => ({
     logout: vi.fn(),
 }));
 
-const renderApp = () => render(
-    <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
-        <AuthContextProvider>
-            <MemoryRouter initialEntries={['/servers']}>
-                <Routes>
-                    <Route path="/login" element={<div>LOGIN PAGE</div>}/>
-                    <Route path="/servers" element={<ProtectedRoute><div>SERVERS PAGE</div></ProtectedRoute>}/>
-                </Routes>
-            </MemoryRouter>
-        </AuthContextProvider>
-    </QueryClientProvider>
-);
+const renderApp = () =>
+    render(
+        <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+            <AuthContextProvider>
+                <MemoryRouter initialEntries={['/servers']}>
+                    <Routes>
+                        <Route path="/login" element={<div>LOGIN PAGE</div>} />
+                        <Route
+                            path="/servers"
+                            element={
+                                <ProtectedRoute>
+                                    <div>SERVERS PAGE</div>
+                                </ProtectedRoute>
+                            }
+                        />
+                    </Routes>
+                </MemoryRouter>
+            </AuthContextProvider>
+        </QueryClientProvider>,
+    );
 
 test('session expiry (auth:unauthorized) redirects a logged-in user to /login', async () => {
     (usersApi.getCurrentUser as Mock).mockResolvedValue({
@@ -56,14 +64,19 @@ test('expired session at a permission-gated route redirects to /login, not a bla
             <AuthContextProvider>
                 <MemoryRouter initialEntries={['/settings']}>
                     <Routes>
-                        <Route path="/login" element={<div>LOGIN PAGE</div>}/>
-                        <Route path="/settings" element={
-                            <PermissionRoute permission="STEAM_AUTH_ADMIN"><div>SETTINGS PAGE</div></PermissionRoute>
-                        }/>
+                        <Route path="/login" element={<div>LOGIN PAGE</div>} />
+                        <Route
+                            path="/settings"
+                            element={
+                                <PermissionRoute permission="STEAM_AUTH_ADMIN">
+                                    <div>SETTINGS PAGE</div>
+                                </PermissionRoute>
+                            }
+                        />
                     </Routes>
                 </MemoryRouter>
             </AuthContextProvider>
-        </QueryClientProvider>
+        </QueryClientProvider>,
     );
 
     await waitFor(() => expect(screen.getByText('LOGIN PAGE')).toBeInTheDocument());

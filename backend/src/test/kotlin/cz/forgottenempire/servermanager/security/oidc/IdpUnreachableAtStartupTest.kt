@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
         "spring.security.oauth2.client.registration.oidc.client-secret=secret",
         "spring.security.oauth2.client.registration.oidc.scope=openid,profile",
         "spring.security.oauth2.client.provider.oidc.issuer-uri=http://localhost:1/unreachable",
-    ]
+    ],
 )
 class IdpUnreachableAtStartupTest : AbstractIntegrationTest() {
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
-import { AuthType, SteamLoginRequestDto, SteamLoginResult } from '../../api/generated';
+import {Alert, Box, Button, CircularProgress, TextField, Typography} from '@mui/material';
+import {AuthType, SteamLoginRequestDto, SteamLoginResult} from '../../api/generated';
 import {steamAuthApi} from '../../api/client';
 
 interface CredentialsStepProps {
@@ -27,8 +27,8 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
     setError,
 }) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setCredentials(prev => ({ ...prev, [name]: value }));
+        const {name, value} = e.target;
+        setCredentials((prev) => ({...prev, [name]: value}));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -43,7 +43,7 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
         setError(null);
 
         try {
-            const { data } = await steamAuthApi.steamLogin({steamLoginRequestDto: credentials});
+            const {data} = await steamAuthApi.steamLogin({steamLoginRequestDto: credentials});
 
             if (data.result === SteamLoginResult.Success) {
                 onSuccess();
@@ -76,15 +76,15 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
             </Typography>
 
             {error && (
-                <Alert severity="error" sx={{ mb: 2 }} data-testid="credentials-error">
+                <Alert severity="error" sx={{mb: 2}} data-testid="credentials-error">
                     {error}
                 </Alert>
             )}
 
             {loading && (
-                <Alert severity="info" sx={{ mb: 2 }}>
-                    Logging in… If you use a mobile authenticator, confirm the login in your Steam app now or wait
-                    to enter a code (up to ~1 min).
+                <Alert severity="info" sx={{mb: 2}}>
+                    Logging in… If you use a mobile authenticator, confirm the login in your Steam app now or wait to
+                    enter a code (up to ~1 min).
                 </Alert>
             )}
 
@@ -97,7 +97,7 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
                 onChange={handleChange}
                 disabled={loading}
                 required
-                slotProps={{ htmlInput: { 'data-testid': 'credentials-username' } }}
+                slotProps={{htmlInput: {'data-testid': 'credentials-username'}}}
             />
 
             <TextField
@@ -110,7 +110,7 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
                 onChange={handleChange}
                 disabled={loading}
                 required
-                slotProps={{ htmlInput: { 'data-testid': 'credentials-password' } }}
+                slotProps={{htmlInput: {'data-testid': 'credentials-password'}}}
             />
 
             <TextField
@@ -122,10 +122,10 @@ const CredentialsStep: React.FC<CredentialsStepProps> = ({
                 onChange={handleChange}
                 disabled={loading}
                 helperText="Mobile authenticator? Enter the current code to skip a step. Email users: leave blank."
-                slotProps={{ htmlInput: { 'data-testid': 'credentials-steam-guard-code' } }}
+                slotProps={{htmlInput: {'data-testid': 'credentials-steam-guard-code'}}}
             />
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+            <Box sx={{display: 'flex', justifyContent: 'space-between', mt: 4}}>
                 <Button onClick={onBack} disabled={loading} data-testid="credentials-back">
                     Back
                 </Button>

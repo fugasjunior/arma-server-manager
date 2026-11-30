@@ -7,10 +7,7 @@ import org.springframework.stereotype.Component
 
 /** Refuses to start with a login configuration nobody could log in with, and warns about likely lockouts. */
 @Component
-class AuthStartupValidator(
-    private val authSettings: AuthSettings,
-    private val roleRepository: RoleRepository,
-) {
+class AuthStartupValidator(private val authSettings: AuthSettings, private val roleRepository: RoleRepository) {
 
     @PostConstruct
     fun validate() {

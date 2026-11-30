@@ -13,9 +13,6 @@ import org.springframework.web.multipart.MultipartFile
 @Component
 class BiKeyValidator {
 
-    /** Magic bytes identifying an RSA public-key blob: ASCII "RSA1". */
-    private val RSA1_MAGIC = byteArrayOf(0x52, 0x53, 0x41, 0x31)
-
     /**
      * @throws InvalidBiKeyException if the file is not a valid bikey.
      */
@@ -37,14 +34,19 @@ class BiKeyValidator {
     private fun containsRsa1Magic(bytes: ByteArray): Boolean {
         val limit = bytes.size - RSA1_MAGIC.size
         for (i in 0..limit) {
-            if (bytes[i] == RSA1_MAGIC[0]
-                && bytes[i + 1] == RSA1_MAGIC[1]
-                && bytes[i + 2] == RSA1_MAGIC[2]
-                && bytes[i + 3] == RSA1_MAGIC[3]
+            if (bytes[i] == RSA1_MAGIC[0] &&
+                bytes[i + 1] == RSA1_MAGIC[1] &&
+                bytes[i + 2] == RSA1_MAGIC[2] &&
+                bytes[i + 3] == RSA1_MAGIC[3]
             ) {
                 return true
             }
         }
         return false
+    }
+
+    companion object {
+        /** Magic bytes identifying an RSA public-key blob: ASCII "RSA1". */
+        private val RSA1_MAGIC = byteArrayOf(0x52, 0x53, 0x41, 0x31)
     }
 }

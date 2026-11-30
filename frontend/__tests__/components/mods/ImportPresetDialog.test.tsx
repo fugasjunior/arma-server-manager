@@ -24,7 +24,7 @@ describe('ImportPresetDialog', () => {
                 onConfirmClicked={mockOnConfirm}
                 onClose={mockOnClose}
                 {...overrides}
-            />
+            />,
         );
     }
 

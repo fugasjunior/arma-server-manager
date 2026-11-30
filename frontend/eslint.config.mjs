@@ -22,5 +22,5 @@ export default tseslint.config(
             'no-useless-assignment': 'warn',
             '@typescript-eslint/no-unused-vars': ['error', {argsIgnorePattern: '^_', varsIgnorePattern: '^_'}],
         },
-    }
+    },
 );

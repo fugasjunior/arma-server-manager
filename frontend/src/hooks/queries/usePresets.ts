@@ -1,7 +1,7 @@
-import {useQuery} from "@tanstack/react-query";
-import {modPresetsApi} from "../../api/client";
-import {queryKeys} from "../../api/queryKeys";
-import {ServerType} from "../../api/generated";
+import {useQuery} from '@tanstack/react-query';
+import {modPresetsApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
+import {ServerType} from '../../api/generated';
 
 export function usePresets(filter?: ServerType, opts?: {enabled?: boolean}) {
     return useQuery({

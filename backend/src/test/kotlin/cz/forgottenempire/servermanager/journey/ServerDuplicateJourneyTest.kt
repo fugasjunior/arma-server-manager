@@ -52,12 +52,11 @@ class ServerDuplicateJourneyTest : AbstractIntegrationTest() {
         return JsonPath.read(result.response.contentAsString, "$.id")
     }
 
-    private fun uploadBikey(serverId: Int, keyName: String) =
-        api().multipartPost(
-            "/api/server/$serverId/keys",
-            "file",
-            keyName,
-            "prefix_RSA1_suffix".toByteArray(),
-            MediaType.APPLICATION_OCTET_STREAM_VALUE
-        )
+    private fun uploadBikey(serverId: Int, keyName: String) = api().multipartPost(
+        "/api/server/$serverId/keys",
+        "file",
+        keyName,
+        "prefix_RSA1_suffix".toByteArray(),
+        MediaType.APPLICATION_OCTET_STREAM_VALUE,
+    )
 }

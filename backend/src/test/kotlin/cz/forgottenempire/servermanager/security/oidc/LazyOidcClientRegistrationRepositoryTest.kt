@@ -33,7 +33,10 @@ class LazyOidcClientRegistrationRepositoryTest {
     @Test
     fun `does not resolve until first lookup, then caches`() {
         var resolutions = 0
-        val repository = LazyOidcClientRegistrationRepository({ resolutions++; registration }, clock = clock)
+        val repository = LazyOidcClientRegistrationRepository({
+            resolutions++
+            registration
+        }, clock = clock)
         assertThat(resolutions).isZero()
 
         assertThat(repository.findByRegistrationId("oidc")).isSameAs(registration)

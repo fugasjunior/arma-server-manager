@@ -1,33 +1,32 @@
-import React from "react";
-import {useForm, FormProvider} from "react-hook-form";
-import {AutocompleteValue, Box, FormGroup, Grid, Typography} from "@mui/material";
-import {ReforgerScenarioDto, ServerDto} from "../../api/generated";
-import {ReforgerServerDto} from "../../api/serverModels";
-import {ReforgerScenariosAutocomplete} from "./ReforgerScenariosAutocomplete.tsx";
-import {SwitchField} from "../../UI/Form/SwitchField.tsx";
-import {CustomTextField} from "../../UI/Form/CustomTextField.tsx";
-import {ServerSettingsFormControls} from "./ServerSettingsFormControls.tsx";
-import {CustomLaunchParametersInput} from "./CustomLaunchParametersInput.tsx";
-import {useEffect, useState} from "react";
-import PermissionGuard from "../auth/PermissionGuard";
-import {usePermission} from "../../hooks/usePermission";
-import AdvancedConfigSection from "./AdvancedConfigSection";
-import AdvancedConfigToggle from "./AdvancedConfigToggle";
-import {useConfigOverrides} from "../../hooks/useConfigOverrides";
+import React from 'react';
+import {useForm, FormProvider} from 'react-hook-form';
+import {AutocompleteValue, Box, FormGroup, Grid, Typography} from '@mui/material';
+import {ReforgerScenarioDto, ServerDto} from '../../api/generated';
+import {ReforgerServerDto} from '../../api/serverModels';
+import {ReforgerScenariosAutocomplete} from './ReforgerScenariosAutocomplete.tsx';
+import {SwitchField} from '../../UI/Form/SwitchField.tsx';
+import {CustomTextField} from '../../UI/Form/CustomTextField.tsx';
+import {ServerSettingsFormControls} from './ServerSettingsFormControls.tsx';
+import {CustomLaunchParametersInput} from './CustomLaunchParametersInput.tsx';
+import {useEffect, useState} from 'react';
+import PermissionGuard from '../auth/PermissionGuard';
+import {usePermission} from '../../hooks/usePermission';
+import AdvancedConfigSection from './AdvancedConfigSection';
+import AdvancedConfigToggle from './AdvancedConfigToggle';
+import {useConfigOverrides} from '../../hooks/useConfigOverrides';
 
 type EditReforgerServerSettingsFormProps = {
-    server: ReforgerServerDto,
-    isServerRunning?: boolean,
-    onSubmit: (values: ReforgerServerDto) => void,
-    onCancel: () => void
-}
+    server: ReforgerServerDto;
+    isServerRunning?: boolean;
+    onSubmit: (values: ReforgerServerDto) => void;
+    onCancel: () => void;
+};
 
 export default function EditReforgerServerSettingsForm(props: EditReforgerServerSettingsFormProps) {
-
-    const canModify = usePermission("SERVER_MODIFY");
+    const canModify = usePermission('SERVER_MODIFY');
     const [launchParameters, setLaunchParameters] = useState([...(props.server.customLaunchParameters ?? [])]);
     const methods = useForm<ReforgerServerDto>({
-        defaultValues: props.server
+        defaultValues: props.server,
     });
 
     const serverDraft = (() => {
@@ -51,19 +50,25 @@ export default function EditReforgerServerSettingsForm(props: EditReforgerServer
         props.onSubmit(values);
     }
 
-    const setScenario = (_: React.SyntheticEvent | null, value: AutocompleteValue<ReforgerScenarioDto | string, false, false, true> | null): void => {
+    const setScenario = (
+        _: React.SyntheticEvent | null,
+        value: AutocompleteValue<ReforgerScenarioDto | string, false, false, true> | null,
+    ): void => {
         console.log(_, value);
         if (!value) {
             return;
         }
-        methods.setValue("scenarioId", typeof value === "string" ? value : value.value);
+        methods.setValue('scenarioId', typeof value === 'string' ? value : value.value);
     };
 
     return (
         <Box sx={{mt: 3}}>
             <FormProvider {...methods}>
                 <form onSubmit={methods.handleSubmit(handleSubmit)}>
-                    <fieldset disabled={!canModify} style={{border: "none", padding: 0, margin: 0, minInlineSize: "auto"}}>
+                    <fieldset
+                        disabled={!canModify}
+                        style={{border: 'none', padding: 0, margin: 0, minInlineSize: 'auto'}}
+                    >
                         <Box sx={{display: 'flex', justifyContent: 'flex-end', mb: 2}}>
                             <AdvancedConfigToggle
                                 configKey="REFORGER_JSON"
@@ -74,28 +79,31 @@ export default function EditReforgerServerSettingsForm(props: EditReforgerServer
                                     app-level settings (port, query port)."
                                 serverDraft={serverDraft}
                                 override={configOverride}
-                                onOverrideChange={o => setOverride('REFORGER_JSON', o)}
+                                onOverrideChange={(o) => setOverride('REFORGER_JSON', o)}
                             />
                         </Box>
                         <Grid container spacing={3}>
-                            <CustomTextField name='name' label='Server name' required/>
-                            <CustomTextField name='description' label='Description'/>
-                            <CustomTextField name='port' label='Port' type='number'/>
-                            <CustomTextField name='queryPort' label='Query port' type='number'/>
+                            <CustomTextField name="name" label="Server name" required />
+                            <CustomTextField name="description" label="Description" />
+                            <CustomTextField name="port" label="Port" type="number" />
+                            <CustomTextField name="queryPort" label="Query port" type="number" />
                             {!configOverride ? (
                                 <>
                                     <Grid size={{xs: 12, md: 6}}>
-                                        <ReforgerScenariosAutocomplete onChange={setScenario}/>
+                                        <ReforgerScenariosAutocomplete onChange={setScenario} />
                                     </Grid>
-                                    <CustomTextField name='maxPlayers' label='Max players' required type='number'/>
+                                    <CustomTextField name="maxPlayers" label="Max players" required type="number" />
                                     <PermissionGuard permission="SERVER_SECRETS_VIEW">
-                                        <CustomTextField name='password' label='Password'/>
-                                        <CustomTextField name='adminPassword' label='Admin password'/>
+                                        <CustomTextField name="password" label="Password" />
+                                        <CustomTextField name="adminPassword" label="Admin password" />
                                     </PermissionGuard>
                                     <Grid size={12}>
                                         <FormGroup>
-                                            <SwitchField name='battlEye' label='BattlEye enabled'/>
-                                            <SwitchField name='thirdPersonViewEnabled' label='Third person view enabled'/>
+                                            <SwitchField name="battlEye" label="BattlEye enabled" />
+                                            <SwitchField
+                                                name="thirdPersonViewEnabled"
+                                                label="Third person view enabled"
+                                            />
                                         </FormGroup>
                                     </Grid>
                                 </>
@@ -106,22 +114,22 @@ export default function EditReforgerServerSettingsForm(props: EditReforgerServer
                                             configKey="REFORGER_JSON"
                                             label="server.json"
                                             override={configOverride}
-                                            onOverrideChange={o => setOverride('REFORGER_JSON', o)}
+                                            onOverrideChange={(o) => setOverride('REFORGER_JSON', o)}
                                         />
                                     </Grid>
                                     <Grid size={12}>
                                         <Typography variant="body2" color="text.secondary" sx={{mt: 1}}>
-                                            Mods are managed through the raw JSON config (game.mods).
-                                            The mod management interface is disabled while advanced config is active.
-                                            Port and query port are read from the fields above for launch parameters;
-                                            keep them consistent with bindPort and a2s.port values in the JSON.
+                                            Mods are managed through the raw JSON config (game.mods). The mod management
+                                            interface is disabled while advanced config is active. Port and query port
+                                            are read from the fields above for launch parameters; keep them consistent
+                                            with bindPort and a2s.port values in the JSON.
                                         </Typography>
                                     </Grid>
                                 </>
                             )}
                             <Grid size={12}>
                                 <CustomLaunchParametersInput
-                                    valueDelimiter=' '
+                                    valueDelimiter=" "
                                     parameters={launchParameters}
                                     onParametersChange={setLaunchParameters}
                                     canModify={canModify}
@@ -130,7 +138,11 @@ export default function EditReforgerServerSettingsForm(props: EditReforgerServer
                         </Grid>
                     </fieldset>
                     <Grid container spacing={3} sx={{mt: 3}}>
-                        <ServerSettingsFormControls serverRunning={props.isServerRunning} onCancel={props.onCancel} canModify={canModify}/>
+                        <ServerSettingsFormControls
+                            serverRunning={props.isServerRunning}
+                            onCancel={props.onCancel}
+                            canModify={canModify}
+                        />
                     </Grid>
                 </form>
             </FormProvider>

@@ -38,7 +38,9 @@ class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
             assertThat(it.username).isEqualTo("oidc-alice")
             assertThat(it.passwordHash).isNull()
         }
-        assertThat(userRepository.findByExternalIssuerAndExternalSubject("https://other.example.com", "sub-123")).isEmpty()
+        assertThat(
+            userRepository.findByExternalIssuerAndExternalSubject("https://other.example.com", "sub-123"),
+        ).isEmpty()
     }
 
     @Test
@@ -66,25 +68,31 @@ class ExternalIdentityPersistenceTest : AbstractIntegrationTest() {
     fun `groups differing only in case can be linked to the same role`() {
         val role = saveRole("idp-case", setOf("Admins", "admins"))
 
-        assertThat(roleRepository.findById(role.id).orElseThrow().idpGroups).containsExactlyInAnyOrder("Admins", "admins")
+        assertThat(
+            roleRepository.findById(role.id).orElseThrow().idpGroups,
+        ).containsExactlyInAnyOrder("Admins", "admins")
     }
 
     private fun saveOidcUser(username: String, issuer: String, subject: String): User {
-        val user = userRepository.save(User().apply {
-            this.username = username
-            this.authSource = AuthSource.OIDC
-            this.externalIssuer = issuer
-            this.externalSubject = subject
-        })
+        val user = userRepository.save(
+            User().apply {
+                this.username = username
+                this.authSource = AuthSource.OIDC
+                this.externalIssuer = issuer
+                this.externalSubject = subject
+            },
+        )
         createdUserIds += user.id
         return user
     }
 
     private fun saveRole(name: String, groups: Set<String>): Role {
-        val role = roleRepository.save(Role().apply {
-            this.name = name
-            this.idpGroups = groups.toMutableSet()
-        })
+        val role = roleRepository.save(
+            Role().apply {
+                this.name = name
+                this.idpGroups = groups.toMutableSet()
+            },
+        )
         createdRoleIds += role.id
         return role
     }

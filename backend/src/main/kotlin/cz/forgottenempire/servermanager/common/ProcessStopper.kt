@@ -15,9 +15,7 @@ import kotlin.streams.asSequence
  * On Windows, [Process.destroy] terminates immediately, so there is no graceful phase there.
  */
 @Component
-class ProcessStopper(
-    @Value($$"${server.stop.grace-period-seconds:60}") gracePeriodSeconds: Long,
-) {
+class ProcessStopper(@Value($$"${server.stop.grace-period-seconds:60}") gracePeriodSeconds: Long) {
     private val gracePeriod: Duration = Duration.ofSeconds(gracePeriodSeconds)
 
     fun stop(process: Process) {

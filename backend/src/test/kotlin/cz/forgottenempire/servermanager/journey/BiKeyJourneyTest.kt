@@ -4,8 +4,8 @@ import com.jayway.jsonpath.JsonPath
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import cz.forgottenempire.servermanager.support.dsl.Builders
-import org.hamcrest.Matchers.hasItem
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -101,7 +101,7 @@ class BiKeyJourneyTest : AbstractIntegrationTest() {
                 "file",
                 "invalid.bikey",
                 "NOT_A_REAL_BIKEY".toByteArray(),
-                MediaType.APPLICATION_OCTET_STREAM_VALUE
+                MediaType.APPLICATION_OCTET_STREAM_VALUE,
             )
                 .andExpect(status().isBadRequest)
         } finally {
@@ -138,12 +138,11 @@ class BiKeyJourneyTest : AbstractIntegrationTest() {
         return JsonPath.read(result.response.contentAsString, "$.id")
     }
 
-    private fun uploadBikey(serverId: Int, keyName: String) =
-        api().multipartPost(
-            "/api/server/$serverId/keys",
-            "file",
-            keyName,
-            "prefix_RSA1_suffix".toByteArray(),
-            MediaType.APPLICATION_OCTET_STREAM_VALUE
-        )
+    private fun uploadBikey(serverId: Int, keyName: String) = api().multipartPost(
+        "/api/server/$serverId/keys",
+        "file",
+        keyName,
+        "prefix_RSA1_suffix".toByteArray(),
+        MediaType.APPLICATION_OCTET_STREAM_VALUE,
+    )
 }

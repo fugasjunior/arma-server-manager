@@ -34,60 +34,42 @@ const openModal = () => {
 
 describe('ReforgerModEdit permissions', () => {
     it('disables mod ID input without MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW']);
         openModal();
         await waitFor(() => expect(screen.getByLabelText(/mod id/i)).toBeInTheDocument());
         expect(screen.getByLabelText(/mod id/i)).toBeDisabled();
     });
 
     it('enables mod ID input with MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW', 'MOD_MODIFY']);
         openModal();
         await waitFor(() => expect(screen.getByLabelText(/mod id/i)).toBeInTheDocument());
         expect(screen.getByLabelText(/mod id/i)).not.toBeDisabled();
     });
 
     it('hides delete buttons without MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW']);
         openModal();
         await waitFor(() => expect(screen.getByText('Mod One')).toBeInTheDocument());
         expect(screen.queryByRole('button', {name: /delete/i})).not.toBeInTheDocument();
     });
 
     it('shows delete buttons with MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW', 'MOD_MODIFY']);
         openModal();
         await waitFor(() => expect(screen.getByText('Mod One')).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /delete/i})).toBeInTheDocument();
     });
 
     it('disables confirm button without MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW']);
         openModal();
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /confirm/i})).toBeDisabled();
     });
 
     it('enables confirm button with MOD_MODIFY when server not running', async () => {
-        renderWithPermissions(
-            <ReforgerModEdit server={server} serverStatus={null}/>,
-            ['MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ReforgerModEdit server={server} serverStatus={null} />, ['MOD_VIEW', 'MOD_MODIFY']);
         openModal();
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /confirm/i})).not.toBeDisabled();

@@ -51,43 +51,43 @@ beforeEach(() => {
 describe('PresetsManagement permissions', () => {
     describe('query gating', () => {
         it('passes enabled:false to presets hook without MOD_VIEW', () => {
-            renderWithPermissions(<PresetsManagement/>, []);
+            renderWithPermissions(<PresetsManagement />, []);
             expect(mockUsePresets).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: false}));
         });
 
         it('passes enabled:true to presets hook with MOD_VIEW', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(mockUsePresets).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: true}));
         });
     });
 
     describe('import button', () => {
         it('hides import button without MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(screen.queryByTestId('preset-import-btn')).not.toBeInTheDocument();
         });
 
         it('shows import button with MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('preset-import-btn')).toBeInTheDocument();
         });
     });
 
     describe('row edit button', () => {
         it('hides edit button without MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(screen.queryByTestId('preset-edit-1')).not.toBeInTheDocument();
         });
 
         it('shows edit button with MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('preset-edit-1')).toBeInTheDocument();
         });
     });
 
     describe('more-actions menu items', () => {
         function openMenu(permissions: string[]) {
-            renderWithPermissions(<PresetsManagement/>, permissions);
+            renderWithPermissions(<PresetsManagement />, permissions);
             fireEvent.click(screen.getByTestId('preset-menu-1'));
         }
 

@@ -40,12 +40,12 @@ beforeEach(() => {
 
 describe('ServersPage permissions', () => {
     it('passes enabled:false to useServers without SERVER_VIEW', () => {
-        renderWithPermissions(<ServersPage/>, []);
+        renderWithPermissions(<ServersPage />, []);
         expect(mockUseServers).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to useServers with SERVER_VIEW', () => {
-        renderWithPermissions(<ServersPage/>, ['SERVER_VIEW']);
+        renderWithPermissions(<ServersPage />, ['SERVER_VIEW']);
         expect(mockUseServers).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 });

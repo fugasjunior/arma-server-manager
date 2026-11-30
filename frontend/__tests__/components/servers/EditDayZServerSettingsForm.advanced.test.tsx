@@ -60,27 +60,18 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('EditDayZServerSettingsForm advanced config', () => {
     it('hides Advanced edit switch without ADVANCED_CONFIG_EDIT or SERVER_SECRETS_VIEW', () => {
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.queryByText('Advanced edit (server.cfg)')).not.toBeInTheDocument();
     });
 
     it('shows Advanced edit switch with both permissions', () => {
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, bothPermissions);
         expect(screen.getByText('Advanced edit (server.cfg)')).toBeInTheDocument();
     });
 
     it('shows enable confirm modal when switch clicked', async () => {
         const user = userEvent.setup();
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         expect(screen.getByText(/Enable advanced config editing/i)).toBeInTheDocument();
     });
@@ -90,10 +81,7 @@ describe('EditDayZServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'seeded content'},
         });
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => {
@@ -108,7 +96,7 @@ describe('EditDayZServerSettingsForm advanced config', () => {
             configOverrides: [{configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'raw config'}],
         };
         renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
+            <EditDayZServerSettingsForm {...defaultProps} server={serverWithOverride} />,
             bothPermissions,
         );
         expect(screen.queryByLabelText('Max players')).not.toBeInTheDocument();
@@ -123,10 +111,10 @@ describe('EditDayZServerSettingsForm advanced config', () => {
             ...baseServer,
             configOverrides: [{configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'raw config'}],
         };
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps} server={serverWithOverride}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY'],
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} server={serverWithOverride} />, [
+            'SERVER_VIEW',
+            'SERVER_MODIFY',
+        ]);
         expect(screen.getByText(/advanced mode/i)).toBeInTheDocument();
         expect(screen.getByText(/managed by an authorized user/i)).toBeInTheDocument();
         expect(screen.queryByText('Advanced edit (server.cfg)')).not.toBeInTheDocument();
@@ -139,7 +127,7 @@ describe('EditDayZServerSettingsForm advanced config', () => {
             data: {configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'raw config'},
         });
         renderWithPermissions(
-            <EditDayZServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()}/>,
+            <EditDayZServerSettingsForm server={baseServer} onSubmit={onSubmit} onCancel={vi.fn()} />,
             bothPermissions,
         );
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
@@ -162,10 +150,7 @@ describe('EditDayZServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'raw content to copy'},
         });
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw content to copy'));
@@ -181,10 +166,7 @@ describe('EditDayZServerSettingsForm advanced config', () => {
         mockSeedConfigOverride.mockResolvedValue({
             data: {configKey: 'DAYZ_SERVER_CFG', advanced: true, content: 'raw config'},
         });
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            bothPermissions,
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, bothPermissions);
         await user.click(screen.getByRole('switch', {name: 'Advanced edit (server.cfg)'}));
         await user.click(screen.getByRole('button', {name: /enable/i}));
         await waitFor(() => screen.getByDisplayValue('raw config'));

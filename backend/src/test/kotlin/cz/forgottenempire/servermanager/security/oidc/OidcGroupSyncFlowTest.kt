@@ -41,7 +41,12 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
         saveRole("SsoViewers", "asm-viewers", "SERVER_VIEW")
         newBrowser().ssoLogin("sub-jill", mapOf("preferred_username" to "sso-jill", "groups" to listOf("asm-viewers")))
         val ssoUserId = userRepository.findByUsername("sso-jill").orElseThrow().id
-        val localUserId = userRepository.save(User().apply { username = "local-frank"; passwordHash = "unused" }).id
+        val localUserId = userRepository.save(
+            User().apply {
+                username = "local-frank"
+                passwordHash = "unused"
+            },
+        ).id
         createdLocalUserIds += localUserId
 
         api().get("/api/users/$ssoUserId").andExpect(jsonPath("$.rolesManagedExternally").value(true))
@@ -55,7 +60,13 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
         saveRole("SsoViewers", "asm-viewers", "SERVER_VIEW")
         val browser = newBrowser()
 
-        val callback = browser.ssoLogin("sub-erin", mapOf("preferred_username" to "sso-erin", "groups" to listOf("asm-viewers")))
+        val callback = browser.ssoLogin(
+            "sub-erin",
+            mapOf(
+                "preferred_username" to "sso-erin",
+                "groups" to listOf("asm-viewers"),
+            ),
+        )
 
         assertThat(callback.location()).isEqualTo("/")
         val me = browser.get("/api/users/me").body()
@@ -81,7 +92,13 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
         saveRole("SsoViewers", "asm-viewers", "SERVER_VIEW")
         val browser = newBrowser()
 
-        val callback = browser.ssoLogin("sub-hank", mapOf("preferred_username" to "sso-hank", "groups" to listOf("unlinked")))
+        val callback = browser.ssoLogin(
+            "sub-hank",
+            mapOf(
+                "preferred_username" to "sso-hank",
+                "groups" to listOf("unlinked"),
+            ),
+        )
 
         assertThat(callback.location()).isEqualTo("/login?error=no_matching_group")
         assertThat(browser.get("/api/users/me").statusCode()).isEqualTo(401)
@@ -89,11 +106,13 @@ class OidcGroupSyncFlowTest : AbstractOidcFlowTest() {
     }
 
     private fun saveRole(name: String, group: String, permissionCode: String) {
-        val role = roleRepository.save(Role().apply {
-            this.name = name
-            this.idpGroups = mutableSetOf(group)
-            this.permissions = mutableSetOf(permissionRepository.findById(permissionCode).orElseThrow())
-        })
+        val role = roleRepository.save(
+            Role().apply {
+                this.name = name
+                this.idpGroups = mutableSetOf(group)
+                this.permissions = mutableSetOf(permissionRepository.findById(permissionCode).orElseThrow())
+            },
+        )
         createdRoleIds += role.id
     }
 }

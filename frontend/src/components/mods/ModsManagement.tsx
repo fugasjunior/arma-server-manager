@@ -1,25 +1,28 @@
-import ModsErrorAlertMessage from "./ModsErrorAlertMessage";
-import ModsTable from "./ModsTable";
-import CreatePresetDialog from "./CreatePresetDialog";
-import {ChangeEvent, useState} from "react";
-import {toast} from "react-toastify";
-import {ModDto, ModFlagsDto, ServerType} from "../../api/generated";
-import {modsApi, modPresetsApi} from "../../api/client";
-import {useMods} from "../../hooks/queries/useMods";
-import {useSteamCmdItemInfos} from "../../hooks/queries/useSteamCmdItemInfos";
-import {useQueryClient} from "@tanstack/react-query";
-import {queryKeys} from "../../api/queryKeys";
-import {usePermission} from "../../hooks/usePermission";
+import ModsErrorAlertMessage from './ModsErrorAlertMessage';
+import ModsTable from './ModsTable';
+import CreatePresetDialog from './CreatePresetDialog';
+import {ChangeEvent, useState} from 'react';
+import {toast} from 'react-toastify';
+import {ModDto, ModFlagsDto, ServerType} from '../../api/generated';
+import {modsApi, modPresetsApi} from '../../api/client';
+import {useMods} from '../../hooks/queries/useMods';
+import {useSteamCmdItemInfos} from '../../hooks/queries/useSteamCmdItemInfos';
+import {useQueryClient} from '@tanstack/react-query';
+import {queryKeys} from '../../api/queryKeys';
+import {usePermission} from '../../hooks/usePermission';
 
 export default function ModsManagement() {
     const queryClient = useQueryClient();
-    const canViewMods = usePermission("MOD_VIEW");
-    const canPollSteamCmd = usePermission("STEAM_AUTH_ADMIN");
-    const {data: mods = [], isLoading: initialLoading} = useMods(undefined, {refetchInterval: 5000, enabled: canViewMods});
+    const canViewMods = usePermission('MOD_VIEW');
+    const canPollSteamCmd = usePermission('STEAM_AUTH_ADMIN');
+    const {data: mods = [], isLoading: initialLoading} = useMods(undefined, {
+        refetchInterval: 5000,
+        enabled: canViewMods,
+    });
     const {data: steamCmdItemInfo = {}} = useSteamCmdItemInfos({refetchInterval: 5000, enabled: canPollSteamCmd});
 
     const [selectedModsIds, setSelectedModsIds] = useState<Array<number>>([]);
-    const [filter, setFilter] = useState("");
+    const [filter, setFilter] = useState('');
     const [newPresetDialogOpen, setNewPresetDialogOpen] = useState(false);
 
     const handleInstall = async (modId: number) => {
@@ -29,11 +32,11 @@ export default function ModsManagement() {
 
     const handleModUpdate = async () => {
         queryClient.setQueryData(queryKeys.mods(), (old: ModDto[] = []) =>
-            old.map(mod =>
+            old.map((mod) =>
                 selectedModsIds.includes(mod.id!)
-                    ? {...mod, installationStatus: "INSTALLATION_IN_PROGRESS", errorStatus: undefined}
-                    : mod
-            )
+                    ? {...mod, installationStatus: 'INSTALLATION_IN_PROGRESS', errorStatus: undefined}
+                    : mod,
+            ),
         );
         queryClient.setQueryData(queryKeys.steamCmdItemInfos, (old: Record<string, unknown> = {}) => {
             const updated = {...old};
@@ -48,7 +51,7 @@ export default function ModsManagement() {
         const ids = selectedModsIds;
         setSelectedModsIds([]);
         await modsApi.deleteMods({modIds: ids});
-        toast.success("Mod(s) successfully uninstalled");
+        toast.success('Mod(s) successfully uninstalled');
         await queryClient.invalidateQueries({queryKey: queryKeys.mods()});
     };
 
@@ -86,10 +89,10 @@ export default function ModsManagement() {
         setFilter(newValue);
     };
 
-    const filteredMods = filter ? mods.filter(mod => mod.serverType === filter) : mods;
+    const filteredMods = filter ? mods.filter((mod) => mod.serverType === filter) : mods;
 
     const getSelectedMods = (): Array<ModDto> => {
-        return mods.filter(mod => selectedModsIds.indexOf(mod.id!) !== -1);
+        return mods.filter((mod) => selectedModsIds.indexOf(mod.id!) !== -1);
     };
 
     const handlePresedDialogOpen = () => {
@@ -102,7 +105,7 @@ export default function ModsManagement() {
 
     const handleCreateNewPreset = async (presetName: string) => {
         setNewPresetDialogOpen(false);
-        const mod = mods.find(mod => mod.id === selectedModsIds[0]);
+        const mod = mods.find((mod) => mod.id === selectedModsIds[0]);
         if (!mod) {
             return;
         }
@@ -110,7 +113,7 @@ export default function ModsManagement() {
         const request = {
             name: presetName,
             mods: selectedModsIds,
-            type: mod.serverType as ServerType
+            type: mod.serverType as ServerType,
         };
         await modPresetsApi.createPreset({createPresetRequestDto: request});
         toast.success(`Preset '${presetName}' successfully created`);
@@ -122,26 +125,40 @@ export default function ModsManagement() {
         await queryClient.invalidateQueries({queryKey: queryKeys.mods()});
     };
 
-    const errorOccured = mods.some(mod => mod.installationStatus === "ERROR");
-    const arma3ModsCount = mods.filter(mod => mod.serverType === ServerType.Arma3).length;
-    const dayZModsCount = mods.filter(mod => mod.serverType === ServerType.Dayz).length;
-    const mixedModsSelected = getSelectedMods().map(mod => mod.serverType).filter(
-        (v, i, a) => a.indexOf(v) === i).length > 1;
+    const errorOccured = mods.some((mod) => mod.installationStatus === 'ERROR');
+    const arma3ModsCount = mods.filter((mod) => mod.serverType === ServerType.Arma3).length;
+    const dayZModsCount = mods.filter((mod) => mod.serverType === ServerType.Dayz).length;
+    const mixedModsSelected =
+        getSelectedMods()
+            .map((mod) => mod.serverType)
+            .filter((v, i, a) => a.indexOf(v) === i).length > 1;
 
-    return <>
-        {errorOccured && <ModsErrorAlertMessage mods={mods}/>}
-        <ModsTable rows={filteredMods} selected={selectedModsIds} filter={filter} loading={initialLoading}
-                   arma3ModsCount={arma3ModsCount}
-                   dayZModsCount={dayZModsCount} mixedModsSelected={mixedModsSelected}
-                   steamCmdItemInfo={steamCmdItemInfo}
-                   onRowClick={handleRowClick} onSelectAllRowsClick={handleSelectAllRowsClick}
-                   onModUpdateClicked={handleModUpdate}
-                   onModUninstallClicked={handleUninstall} onModInstallClicked={handleInstall}
-                   onFilterChange={handleFilterChange} onCreatePresetClicked={handlePresedDialogOpen}
-                   onFlagsChange={handleFlagsChange}
-        />
-        <CreatePresetDialog open={newPresetDialogOpen} onClose={handlePresedDialogClose}
-                            onConfirmClicked={handleCreateNewPreset}
-        />
-    </>;
+    return (
+        <>
+            {errorOccured && <ModsErrorAlertMessage mods={mods} />}
+            <ModsTable
+                rows={filteredMods}
+                selected={selectedModsIds}
+                filter={filter}
+                loading={initialLoading}
+                arma3ModsCount={arma3ModsCount}
+                dayZModsCount={dayZModsCount}
+                mixedModsSelected={mixedModsSelected}
+                steamCmdItemInfo={steamCmdItemInfo}
+                onRowClick={handleRowClick}
+                onSelectAllRowsClick={handleSelectAllRowsClick}
+                onModUpdateClicked={handleModUpdate}
+                onModUninstallClicked={handleUninstall}
+                onModInstallClicked={handleInstall}
+                onFilterChange={handleFilterChange}
+                onCreatePresetClicked={handlePresedDialogOpen}
+                onFlagsChange={handleFlagsChange}
+            />
+            <CreatePresetDialog
+                open={newPresetDialogOpen}
+                onClose={handlePresedDialogClose}
+                onConfirmClicked={handleCreateNewPreset}
+            />
+        </>
+    );
 }

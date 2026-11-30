@@ -28,8 +28,7 @@ class AuthSettings(
     val oidcDisplayName: String
         get() = properties.oidc.displayName
 
-    fun rolesManagedExternally(user: User): Boolean =
-        groupSyncEnabled && user.authSource == AuthSource.OIDC
+    fun rolesManagedExternally(user: User): Boolean = groupSyncEnabled && user.authSource == AuthSource.OIDC
 
     companion object {
         const val OIDC_REGISTRATION_ID = "oidc"

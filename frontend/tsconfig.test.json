@@ -1,9 +1,9 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "types": ["vitest/globals"]
-  },
-  "include": ["src", "__tests__", "__mocks__", "vitest.setup.ts"]
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "types": ["vitest/globals"]
+    },
+    "include": ["src", "__tests__", "__mocks__", "vitest.setup.ts"]
 }

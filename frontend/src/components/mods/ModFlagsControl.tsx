@@ -1,5 +1,5 @@
-import {Checkbox, FormControlLabel, MenuItem, Select, SelectChangeEvent, Stack} from "@mui/material";
-import {ModFlagsDto, ServerType} from "../../api/generated";
+import {Checkbox, FormControlLabel, MenuItem, Select, SelectChangeEvent, Stack} from '@mui/material';
+import {ModFlagsDto, ServerType} from '../../api/generated';
 
 type Props = {
     flags: ModFlagsDto;
@@ -45,8 +45,7 @@ export default function ModFlagsControl({flags, serverType, disabled, onChange}:
     };
 
     return (
-        <Stack direction="row" spacing={1} sx={{alignItems: "center"}}
-               onClick={(e) => e.stopPropagation()}>
+        <Stack direction="row" spacing={1} sx={{alignItems: 'center'}} onClick={(e) => e.stopPropagation()}>
             <Select<ModRole>
                 value={role}
                 onChange={handleRoleChange}
@@ -55,7 +54,9 @@ export default function ModFlagsControl({flags, serverType, disabled, onChange}:
                 disabled={disabled}
                 sx={{width: '10rem'}}
             >
-                <MenuItem value="" disabled><em>—</em></MenuItem>
+                <MenuItem value="" disabled>
+                    <em>—</em>
+                </MenuItem>
                 <MenuItem value="server_client">Server + Client</MenuItem>
                 <MenuItem value="server">Server only</MenuItem>
                 <MenuItem value="client">Client only</MenuItem>

@@ -5,7 +5,7 @@ import {
     CreatorDlcDto,
     ReforgerModDto,
     ServerLocalModDto,
-    ServerWorkshopModDto
+    ServerWorkshopModDto,
 } from './generated';
 
 export interface Arma3ServerDto extends BaseServerDto {

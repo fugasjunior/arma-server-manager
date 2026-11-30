@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import {Page, Locator} from '@playwright/test';
 
 export class ScenariosPage {
     constructor(private readonly page: Page) {}
@@ -30,10 +30,10 @@ export class ScenariosPage {
     }
 
     async waitForScenario(name: string) {
-        await this.page.getByText(name, { exact: true }).waitFor({ state: 'visible', timeout: 10_000 });
+        await this.page.getByText(name, {exact: true}).waitFor({state: 'visible', timeout: 10_000});
     }
 
     async waitForScenarioGone(name: string) {
-        await this.page.getByText(name, { exact: true }).waitFor({ state: 'detached', timeout: 10_000 });
+        await this.page.getByText(name, {exact: true}).waitFor({state: 'detached', timeout: 10_000});
     }
 }

@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { getAuthenticatedPage } from '../fixtures/auth';
-import { DashboardPage } from '../pages/DashboardPage';
-import { createBackendHelper } from '../fixtures/backend';
+import {test, expect} from '@playwright/test';
+import {getAuthenticatedPage} from '../fixtures/auth';
+import {DashboardPage} from '../pages/DashboardPage';
+import {createBackendHelper} from '../fixtures/backend';
 
 test.beforeEach(async () => {
     const backend = await createBackendHelper();
@@ -9,7 +9,7 @@ test.beforeEach(async () => {
     await backend.dispose();
 });
 
-test('uninstall after successful install resets card to not-installed state', async ({ browser }) => {
+test('uninstall after successful install resets card to not-installed state', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.scriptSteamCmdSuccess();
     await backend.dispose();
@@ -27,7 +27,7 @@ test('uninstall after successful install resets card to not-installed state', as
     await dashboard.waitForUninstalled('ARMA3');
 
     // Install/Update button shows "Install" (not "Update") — server is no longer installed
-    await expect(dashboard.installBtn('ARMA3')).toHaveText(/Install/i, { timeout: 10_000 });
+    await expect(dashboard.installBtn('ARMA3')).toHaveText(/Install/i, {timeout: 10_000});
 
     await page.close();
 });

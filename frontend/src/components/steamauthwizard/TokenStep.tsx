@@ -1,6 +1,6 @@
 import React from 'react';
-import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
-import { AuthType, SteamLoginRequestDto, SteamLoginResult } from '../../api/generated';
+import {Alert, Box, Button, CircularProgress, TextField, Typography} from '@mui/material';
+import {AuthType, SteamLoginRequestDto, SteamLoginResult} from '../../api/generated';
 import {steamAuthApi} from '../../api/client';
 
 interface TokenStepProps {
@@ -27,7 +27,7 @@ const TokenStep: React.FC<TokenStepProps> = ({
     setError,
 }) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setCredentials(prev => ({ ...prev, steamGuardCode: e.target.value }));
+        setCredentials((prev) => ({...prev, steamGuardCode: e.target.value}));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +42,7 @@ const TokenStep: React.FC<TokenStepProps> = ({
         setError(null);
 
         try {
-            const { data } = await steamAuthApi.steamLogin({steamLoginRequestDto: credentials});
+            const {data} = await steamAuthApi.steamLogin({steamLoginRequestDto: credentials});
 
             if (data.result === SteamLoginResult.Success) {
                 onNext();
@@ -76,7 +76,7 @@ const TokenStep: React.FC<TokenStepProps> = ({
             </Typography>
 
             {error && (
-                <Alert severity="error" sx={{ mb: 2 }} data-testid="token-error">
+                <Alert severity="error" sx={{mb: 2}} data-testid="token-error">
                     {error}
                 </Alert>
             )}
@@ -91,10 +91,10 @@ const TokenStep: React.FC<TokenStepProps> = ({
                 disabled={loading}
                 required
                 autoFocus
-                slotProps={{ htmlInput: { 'data-testid': 'token-input' } }}
+                slotProps={{htmlInput: {'data-testid': 'token-input'}}}
             />
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+            <Box sx={{display: 'flex', justifyContent: 'space-between', mt: 4}}>
                 <Button onClick={onBack} disabled={loading} data-testid="token-back">
                     Back
                 </Button>

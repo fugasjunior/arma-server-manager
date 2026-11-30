@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import {Page, Locator} from '@playwright/test';
 
 export class ModsPage {
     constructor(private readonly page: Page) {}
@@ -33,14 +33,14 @@ export class ModsPage {
     }
 
     async waitForModVisible(id: number) {
-        await this.modRow(id).waitFor({ state: 'visible', timeout: 15_000 });
+        await this.modRow(id).waitFor({state: 'visible', timeout: 15_000});
     }
 
     async waitForModGone(id: number) {
-        await this.modRow(id).waitFor({ state: 'detached', timeout: 10_000 });
+        await this.modRow(id).waitFor({state: 'detached', timeout: 10_000});
     }
 
     async waitForModStatus(id: number, status: string) {
-        await this.modRow(id).locator(`[title="${status}"]`).waitFor({ state: 'visible', timeout: 20_000 });
+        await this.modRow(id).locator(`[title="${status}"]`).waitFor({state: 'visible', timeout: 20_000});
     }
 }

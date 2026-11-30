@@ -6,7 +6,7 @@ import Paper from '@mui/material/Paper';
 import Popper from '@mui/material/Popper';
 import MenuItem from '@mui/material/MenuItem';
 import MenuList from '@mui/material/MenuList';
-import {Link} from "react-router";
+import {Link} from 'react-router';
 import {AddCircleOutlined as AddCircleOutlineIcon} from '@mui/icons-material';
 
 export default function NewServerButton() {
@@ -57,7 +57,7 @@ export default function NewServerButton() {
                 sx={{mt: 2, mb: 4}}
                 onClick={handleToggle}
             >
-                <AddCircleOutlineIcon sx={{mr: 1}}/>
+                <AddCircleOutlineIcon sx={{mr: 1}} />
                 Create new server
             </Button>
             <Popper
@@ -72,8 +72,7 @@ export default function NewServerButton() {
                     <Grow
                         {...TransitionProps}
                         style={{
-                            transformOrigin:
-                                placement === 'bottom-start' ? 'left top' : 'left bottom',
+                            transformOrigin: placement === 'bottom-start' ? 'left top' : 'left bottom',
                         }}
                     >
                         <Paper>
@@ -84,21 +83,16 @@ export default function NewServerButton() {
                                     aria-labelledby="composition-button"
                                     onKeyDown={handleListKeyDown}
                                 >
-                                    <MenuItem id="new-arma3-server-btn"
-                                              component={Link} to="/servers/new/ARMA3">
+                                    <MenuItem id="new-arma3-server-btn" component={Link} to="/servers/new/ARMA3">
                                         Arma 3 server
                                     </MenuItem>
-                                    <MenuItem id="new-reforger-server-btn"
-                                              component={Link} to="/servers/new/REFORGER">
+                                    <MenuItem id="new-reforger-server-btn" component={Link} to="/servers/new/REFORGER">
                                         Arma Reforger server
                                     </MenuItem>
-                                    <MenuItem id="new-dayz-server-btn"
-                                              component={Link}
-                                              to="/servers/new/DAYZ">
+                                    <MenuItem id="new-dayz-server-btn" component={Link} to="/servers/new/DAYZ">
                                         DayZ server
                                     </MenuItem>
-                                    <MenuItem id="new-dayzexp-server-btn"
-                                              component={Link} to="/servers/new/DAYZ_EXP">
+                                    <MenuItem id="new-dayzexp-server-btn" component={Link} to="/servers/new/DAYZ_EXP">
                                         DayZ Experimental server
                                     </MenuItem>
                                 </MenuList>

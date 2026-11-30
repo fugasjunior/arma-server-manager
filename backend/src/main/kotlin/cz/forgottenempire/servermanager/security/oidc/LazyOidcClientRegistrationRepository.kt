@@ -42,19 +42,17 @@ class LazyOidcClientRegistrationRepository(
         }
     }
 
-    private fun resolveOrRememberFailure(): ClientRegistration =
-        try {
-            resolve().also {
-                registration = it
-                lastFailure = null
-            }
-        } catch (e: RuntimeException) {
-            lastFailure = clock.instant()
-            throw e
+    private fun resolveOrRememberFailure(): ClientRegistration = try {
+        resolve().also {
+            registration = it
+            lastFailure = null
         }
+    } catch (e: RuntimeException) {
+        lastFailure = clock.instant()
+        throw e
+    }
 
-    private fun isInBackoff(): Boolean =
-        lastFailure?.let { clock.instant().isBefore(it.plus(failureBackoff)) } ?: false
+    private fun isInBackoff(): Boolean = lastFailure?.let { clock.instant().isBefore(it.plus(failureBackoff)) } ?: false
 
     private fun unavailable(reason: String): Nothing =
         throw IllegalStateException("Identity provider configuration is not available yet: $reason")

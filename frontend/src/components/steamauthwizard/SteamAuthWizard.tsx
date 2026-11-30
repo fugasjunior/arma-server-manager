@@ -1,17 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import {
-    Box,
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    IconButton,
-    Step,
-    StepLabel,
-    Stepper
-} from '@mui/material';
+import React, {useEffect, useState} from 'react';
+import {Box, Dialog, DialogContent, DialogTitle, IconButton, Step, StepLabel, Stepper} from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import {steamAuthApi} from '../../api/client';
-import { AuthType, SteamLoginRequestDto } from '../../api/generated';
+import {AuthType, SteamLoginRequestDto} from '../../api/generated';
 import WelcomeStep from './WelcomeStep';
 import CredentialsStep from './CredentialsStep';
 import TokenStep from './TokenStep';
@@ -51,7 +42,7 @@ const SteamAuthWizard: React.FC = () => {
                     return;
                 }
 
-                const { data } = await steamAuthApi.getSteamAuthStatus();
+                const {data} = await steamAuthApi.getSteamAuthStatus();
                 if (!data.isConfigured) {
                     setOpen(true);
                 }
@@ -68,7 +59,7 @@ const SteamAuthWizard: React.FC = () => {
         const handleReopen = () => {
             setActiveStep(0);
             setError(null);
-            setCredentials({ username: '', password: '' });
+            setCredentials({username: '', password: ''});
             setOpen(true);
         };
         window.addEventListener('steam-auth-wizard:open', handleReopen);
@@ -136,14 +127,14 @@ const SteamAuthWizard: React.FC = () => {
 
     return (
         <Dialog open={open} maxWidth="md" fullWidth data-testid="steam-auth-wizard">
-            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                 Steam Authentication Setup
                 <IconButton onClick={handleSkip} size="small" data-testid="steam-auth-wizard-close">
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
             <DialogContent>
-                <Box sx={{ width: '100%' }}>
+                <Box sx={{width: '100%'}}>
                     <Stepper activeStep={activeStep} alternativeLabel>
                         {steps.map((label) => (
                             <Step key={label}>
@@ -151,9 +142,7 @@ const SteamAuthWizard: React.FC = () => {
                             </Step>
                         ))}
                     </Stepper>
-                    <Box sx={{ mt: 4, mb: 2 }}>
-                        {getStepContent(activeStep)}
-                    </Box>
+                    <Box sx={{mt: 4, mb: 2}}>{getStepContent(activeStep)}</Box>
                 </Box>
             </DialogContent>
         </Dialog>

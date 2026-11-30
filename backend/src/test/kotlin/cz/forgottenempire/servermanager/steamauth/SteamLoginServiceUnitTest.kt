@@ -8,10 +8,10 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.Mock
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyList
 import org.mockito.ArgumentMatchers.anyLong
+import org.mockito.Mock
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import org.mockito.junit.jupiter.MockitoExtension
@@ -61,7 +61,7 @@ class SteamLoginServiceUnitTest {
     fun `when login succeeds without 2FA, then return SUCCESS`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...OK\n" +
-            "Waiting for user info...Waiting for compat in post-logon took: 0.05sOK"
+                "Waiting for user info...Waiting for compat in post-logon took: 0.05sOK",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, null)
@@ -74,10 +74,10 @@ class SteamLoginServiceUnitTest {
     fun `when email Steam Guard code is required, then return CODE_REQUIRED with EMAIL type`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "This computer has not been authenticated for your account using Steam Guard.\n" +
-            "Please check your email for the message from Steam, and use\n" +
-            "the command 'set_steam_guard_code' to enter the code here.\n" +
-            "ERROR (Account Logon Denied)"
+                "This computer has not been authenticated for your account using Steam Guard.\n" +
+                "Please check your email for the message from Steam, and use\n" +
+                "the command 'set_steam_guard_code' to enter the code here.\n" +
+                "ERROR (Account Logon Denied)",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, null)
@@ -90,10 +90,10 @@ class SteamLoginServiceUnitTest {
     fun `when mobile push times out, then return CODE_REQUIRED with MOBILE type`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "This account is protected by a Steam Guard mobile authenticator.\n" +
-            "Waiting for confirmation...\n" +
-            "Wait for confirmation timed out.Timed out waiting for confirmation.\n" +
-            "ERROR (Timeout)"
+                "This account is protected by a Steam Guard mobile authenticator.\n" +
+                "Waiting for confirmation...\n" +
+                "Wait for confirmation timed out.Timed out waiting for confirmation.\n" +
+                "ERROR (Timeout)",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, null)
@@ -106,8 +106,8 @@ class SteamLoginServiceUnitTest {
     fun `when TOTP code is invalid, then return INVALID_CODE with MOBILE type`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "Two-factor code mismatch\n" +
-            "ERROR (Invalid Login Auth Code)"
+                "Two-factor code mismatch\n" +
+                "ERROR (Invalid Login Auth Code)",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, "WRONG")
@@ -120,8 +120,8 @@ class SteamLoginServiceUnitTest {
     fun `when email Steam Guard code is invalid, then return INVALID_CODE with EMAIL type`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "Steam Guard code was invalid\n" +
-            "ERROR (Invalid Login Auth Code)"
+                "Steam Guard code was invalid\n" +
+                "ERROR (Invalid Login Auth Code)",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, "BADCD")
@@ -134,7 +134,7 @@ class SteamLoginServiceUnitTest {
     fun `when password is wrong, then return INVALID_CREDENTIALS`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "ERROR (Invalid Password)"
+                "ERROR (Invalid Password)",
         )
 
         val result = loginService.login(USERNAME, "wrongpassword", null)
@@ -146,7 +146,7 @@ class SteamLoginServiceUnitTest {
     fun `when rate limited, then return RATE_LIMITED`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
-            "ERROR (Rate Limit Exceeded)"
+                "ERROR (Rate Limit Exceeded)",
         )
 
         val result = loginService.login(USERNAME, PASSWORD, null)

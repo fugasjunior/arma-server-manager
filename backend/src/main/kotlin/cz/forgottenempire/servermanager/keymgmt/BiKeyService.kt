@@ -20,7 +20,7 @@ import java.time.ZoneId
 @Service
 class BiKeyService @Autowired constructor(
     private val arma3InstancePaths: Arma3InstancePaths,
-    private val biKeyValidator: BiKeyValidator
+    private val biKeyValidator: BiKeyValidator,
 ) {
 
     fun listKeys(serverId: Long): List<Arma3KeyDto> {
@@ -61,7 +61,7 @@ class BiKeyService @Autowired constructor(
     fun deleteKey(serverId: Long, name: String): Boolean {
         val path = SafePaths.resolveChild(
             arma3InstancePaths.getInstanceCustomBikeysPath(serverId),
-            UriUtils.decode(name, Charset.defaultCharset())
+            UriUtils.decode(name, Charset.defaultCharset()),
         )
         return try {
             Files.delete(path)

@@ -1,7 +1,7 @@
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {localModsApi} from "../../api/client";
-import {queryKeys} from "../../api/queryKeys";
-import {LocalModDto, ModFlagsDto, ServerType} from "../../api/generated";
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import {localModsApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
+import {LocalModDto, ModFlagsDto, ServerType} from '../../api/generated';
 
 export function useLocalMods(filter?: ServerType, opts?: {enabled?: boolean}) {
     return useQuery({

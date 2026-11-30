@@ -1,5 +1,5 @@
-import { defineConfig, devices } from '@playwright/test';
-import { BACKEND_URL, FRONTEND_URL } from './config';
+import {defineConfig, devices} from '@playwright/test';
+import {BACKEND_URL, FRONTEND_URL} from './config';
 
 export default defineConfig({
     testDir: './specs',
@@ -18,7 +18,7 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
+            use: {...devices['Desktop Chrome']},
         },
     ],
     webServer: [

@@ -1,0 +1,7 @@
+build
+coverage
+src/api/generated
+e2e/test-results
+playwright-report
+package-lock.json
+e2e/fixtures

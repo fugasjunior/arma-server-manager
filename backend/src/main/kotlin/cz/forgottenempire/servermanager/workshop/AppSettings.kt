@@ -13,7 +13,7 @@ class AppSettings(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var automaticModUpdateEnabled: Boolean = true,
-    var automaticModUpdateTime: LocalTime = LocalTime.of(3, 0)
+    var automaticModUpdateTime: LocalTime = LocalTime.of(3, 0),
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

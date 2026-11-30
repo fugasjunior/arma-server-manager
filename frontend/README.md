@@ -14,9 +14,9 @@ The application uses environment variables to configure the API URL:
 
 1. Start the backend server (it should be running on port 8080)
 2. Run the frontend development server:
-   ```
-   npm run dev
-   ```
+    ```
+    npm run dev
+    ```
 3. Access the application at the URL provided by Vite (typically http://localhost:5173)
 
 ## Environment Files

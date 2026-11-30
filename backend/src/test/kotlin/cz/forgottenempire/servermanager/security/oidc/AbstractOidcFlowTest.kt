@@ -76,7 +76,9 @@ abstract class AbstractOidcFlowTest : AbstractIntegrationTest() {
 
     /** Performs single sign-on as the given IdP user and returns the final redirect from ASM's callback. */
     protected fun HttpClient.ssoLogin(subject: String, claims: Map<String, Any> = emptyMap()): HttpResponse<String> {
-        oauthServer.enqueueCallback(DefaultOAuth2TokenCallback(issuerId = ISSUER_ID, subject = subject, claims = claims))
+        oauthServer.enqueueCallback(
+            DefaultOAuth2TokenCallback(issuerId = ISSUER_ID, subject = subject, claims = claims),
+        )
         val toIdp = get("/oauth2/authorization/oidc")
         val toCallback = get(toIdp.location())
         return get(toCallback.location())

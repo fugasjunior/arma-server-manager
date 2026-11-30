@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 @Component
 class WorkshopUpdateCheckJob(
     private val modsService: WorkshopModsService,
-    private val metadataService: ModMetadataService
+    private val metadataService: ModMetadataService,
 ) {
     private val log = LoggerFactory.getLogger(WorkshopUpdateCheckJob::class.java)
 

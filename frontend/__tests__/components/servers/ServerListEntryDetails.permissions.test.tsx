@@ -57,91 +57,61 @@ beforeEach(() => {
 
 describe('ServerListEntryDetails permissions', () => {
     it('hides settings button without SERVER_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            [],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, []);
         expect(screen.queryByText('Settings')).not.toBeInTheDocument();
     });
 
     it('shows settings button with SERVER_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW']);
         expect(screen.getByText('Settings')).toBeInTheDocument();
     });
 
     it('hides logs button without SERVER_LOGS_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'MOD_VIEW', 'MOD_MODIFY']);
         expect(screen.queryByText('Logs')).not.toBeInTheDocument();
     });
 
     it('shows logs button with SERVER_LOGS_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'SERVER_LOGS_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'SERVER_LOGS_VIEW']);
         expect(screen.getByText('Logs')).toBeInTheDocument();
     });
 
     it('hides mods button without MOD_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW']);
         expect(screen.queryByText('Mods')).not.toBeInTheDocument();
     });
 
     it('shows mods button with MOD_VIEW', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'MOD_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'MOD_VIEW']);
         expect(screen.getByText('Mods')).toBeInTheDocument();
     });
 
     it('hides DLCs button without MOD_MODIFY on Arma3 server', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'MOD_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'MOD_VIEW']);
         expect(screen.queryByText('DLCs')).not.toBeInTheDocument();
     });
 
     it('shows DLCs button with MOD_MODIFY on Arma3 server', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'MOD_VIEW', 'MOD_MODIFY']);
         expect(screen.getByText('DLCs')).toBeInTheDocument();
     });
 
     it('hides Scenarios button without SCENARIO_VIEW on Arma3 server', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW']);
         expect(screen.queryByText('Scenarios')).not.toBeInTheDocument();
     });
 
     it('shows Scenarios button with SCENARIO_VIEW on Arma3 server', () => {
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps}/>,
-            ['SERVER_VIEW', 'SCENARIO_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} />, ['SERVER_VIEW', 'SCENARIO_VIEW']);
         expect(screen.getByText('Scenarios')).toBeInTheDocument();
     });
 
     it('hides Scenarios button on non-Arma3 server', () => {
         const dayZServer: ServerDto = {...arma3Server, type: ServerType.Dayz};
-        renderWithPermissions(
-            <ServerListEntryDetails {...defaultProps} server={dayZServer}/>,
-            ['SERVER_VIEW', 'SCENARIO_VIEW'],
-        );
+        renderWithPermissions(<ServerListEntryDetails {...defaultProps} server={dayZServer} />, [
+            'SERVER_VIEW',
+            'SCENARIO_VIEW',
+        ]);
         expect(screen.queryByText('Scenarios')).not.toBeInTheDocument();
     });
 });

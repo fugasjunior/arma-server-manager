@@ -8,9 +8,8 @@ import org.springframework.stereotype.Component
 
 /** Loads the OIDC user via Spring's default service, then binds it to a local ASM user. */
 @Component
-class LocalOidcUserService(
-    private val provisioningService: OidcUserProvisioningService,
-) : OAuth2UserService<OidcUserRequest, OidcUser> {
+class LocalOidcUserService(private val provisioningService: OidcUserProvisioningService) :
+    OAuth2UserService<OidcUserRequest, OidcUser> {
 
     private val delegate = OidcUserService()
 

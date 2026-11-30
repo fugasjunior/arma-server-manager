@@ -8,15 +8,10 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Service
-class AppSettingsService(
-    private val repository: AppSettingsRepository,
-    private val scheduler: WorkshopCronScheduler
-) {
+class AppSettingsService(private val repository: AppSettingsRepository, private val scheduler: WorkshopCronScheduler) {
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun getSettings(): AppSettings {
-        return repository.findById(1L).orElseThrow()
-    }
+    fun getSettings(): AppSettings = repository.findById(1L).orElseThrow()
 
     fun updateSettings(dto: AppSettingsDto): AppSettings {
         val enabled = dto.automaticModUpdateEnabled
@@ -39,9 +34,7 @@ class AppSettingsService(
         return settings
     }
 
-    fun toDto(settings: AppSettings): AppSettingsDto {
-        return AppSettingsDto()
-            .automaticModUpdateEnabled(settings.automaticModUpdateEnabled)
-            .automaticModUpdateTime(settings.automaticModUpdateTime.format(timeFormatter))
-    }
+    fun toDto(settings: AppSettings): AppSettingsDto = AppSettingsDto()
+        .automaticModUpdateEnabled(settings.automaticModUpdateEnabled)
+        .automaticModUpdateTime(settings.automaticModUpdateTime.format(timeFormatter))
 }

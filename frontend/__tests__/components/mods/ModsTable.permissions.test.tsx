@@ -57,22 +57,22 @@ beforeEach(() => {
 describe('ModsTable permissions', () => {
     describe('install-by-id controls', () => {
         it('hides install input without MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW']);
             expect(screen.queryByTestId('mod-install-input')).not.toBeInTheDocument();
         });
 
         it('shows install input with MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('mod-install-input')).toBeInTheDocument();
         });
 
         it('hides install submit button without MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW']);
             expect(screen.queryByTestId('mod-install-submit')).not.toBeInTheDocument();
         });
 
         it('shows install submit button with MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('mod-install-submit')).toBeInTheDocument();
         });
     });
@@ -80,25 +80,25 @@ describe('ModsTable permissions', () => {
     describe('update available indicator', () => {
         it('shows update icon when updateAvailable is true', () => {
             const props = {...defaultProps, rows: [outdatedMod]};
-            renderWithPermissions(<ModsTable {...props}/>, ['MOD_VIEW']);
+            renderWithPermissions(<ModsTable {...props} />, ['MOD_VIEW']);
             expect(screen.getByTestId('update-available-99')).toBeInTheDocument();
         });
 
         it('hides update icon when updateAvailable is false', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW']);
             expect(screen.queryByTestId('update-available-42')).not.toBeInTheDocument();
         });
     });
 
     describe('flags control', () => {
         it('is disabled without MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW']);
             const wrapper = screen.getByTestId('mod-flags-42');
             expect(within(wrapper).getByRole('combobox')).toHaveAttribute('aria-disabled', 'true');
         });
 
         it('is enabled with MOD_MODIFY', () => {
-            renderWithPermissions(<ModsTable {...defaultProps}/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<ModsTable {...defaultProps} />, ['MOD_VIEW', 'MOD_MODIFY']);
             const wrapper = screen.getByTestId('mod-flags-42');
             expect(within(wrapper).getByRole('combobox')).not.toHaveAttribute('aria-disabled', 'true');
         });

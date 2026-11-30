@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import {Page, Locator} from '@playwright/test';
 
 export class ServersPage {
     constructor(private readonly page: Page) {}
@@ -33,10 +33,10 @@ export class ServersPage {
     }
 
     async waitForServerRunning(id: number) {
-        await this.stopBtn(id).waitFor({ state: 'visible', timeout: 20_000 });
+        await this.stopBtn(id).waitFor({state: 'visible', timeout: 20_000});
     }
 
     async waitForServerStopped(id: number) {
-        await this.startBtn(id).waitFor({ state: 'visible', timeout: 20_000 });
+        await this.startBtn(id).waitFor({state: 'visible', timeout: 20_000});
     }
 }

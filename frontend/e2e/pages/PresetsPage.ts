@@ -1,11 +1,11 @@
-import { Page, Locator } from '@playwright/test';
+import {Page, Locator} from '@playwright/test';
 
 export class PresetsPage {
     constructor(private readonly page: Page) {}
 
     async goto() {
         await this.page.goto('/mods');
-        await this.page.getByRole('tab', { name: 'Preset management' }).click();
+        await this.page.getByRole('tab', {name: 'Preset management'}).click();
     }
 
     presetRow(id: number): Locator {
@@ -44,10 +44,10 @@ export class PresetsPage {
     }
 
     async waitForPresetByName(name: string) {
-        await this.page.getByText(name, { exact: true }).first().waitFor({ state: 'visible', timeout: 10_000 });
+        await this.page.getByText(name, {exact: true}).first().waitFor({state: 'visible', timeout: 10_000});
     }
 
     async waitForPresetGone(id: number) {
-        await this.presetRow(id).waitFor({ state: 'detached', timeout: 10_000 });
+        await this.presetRow(id).waitFor({state: 'detached', timeout: 10_000});
     }
 }

@@ -20,7 +20,7 @@ describe('RenamePresetDialog', () => {
                 onConfirmClicked={mockOnConfirm}
                 onClose={mockOnClose}
                 {...overrides}
-            />
+            />,
         );
     }
 

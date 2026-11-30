@@ -36,30 +36,21 @@ beforeEach(() => {
 
 describe('ListBuilderModEdit permissions', () => {
     it('confirm button disabled without MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            ['MOD_VIEW'],
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, ['MOD_VIEW']);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /confirm/i})).toBeDisabled();
     });
 
     it('confirm button enabled with MOD_MODIFY when server not running', async () => {
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            ['MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, ['MOD_VIEW', 'MOD_MODIFY']);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /confirm/i})).not.toBeDisabled();
     });
 
     it('hides select-all and clear-all without MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            ['MOD_VIEW'],
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, ['MOD_VIEW']);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.queryByRole('button', {name: /select all/i})).not.toBeInTheDocument();
@@ -67,10 +58,7 @@ describe('ListBuilderModEdit permissions', () => {
     });
 
     it('shows select-all and clear-all with MOD_MODIFY', async () => {
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            ['MOD_VIEW', 'MOD_MODIFY'],
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, ['MOD_VIEW', 'MOD_MODIFY']);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).toBeInTheDocument());
         expect(screen.getByRole('button', {name: /select all/i})).toBeInTheDocument();

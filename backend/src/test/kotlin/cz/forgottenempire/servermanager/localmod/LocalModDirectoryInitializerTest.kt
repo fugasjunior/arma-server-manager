@@ -25,7 +25,7 @@ class LocalModDirectoryInitializerTest {
             tempDir.resolve("mods").toString(),
             tempDir.resolve("logs").toString(),
             "/steamcmd/steamcmd",
-            "/steamcmd/cache.json"
+            "/steamcmd/cache.json",
         )
         initializer = LocalModDirectoryInitializer(pathsFactory)
     }

@@ -47,7 +47,11 @@ class ServerProcessServiceTest {
     @BeforeEach
     fun setUp() {
         service = ServerProcessService(
-            serverRepository, processRepository, processFactory, restartScheduler, SynchronousServerLifecycleExecutor()
+            serverRepository,
+            processRepository,
+            processFactory,
+            restartScheduler,
+            SynchronousServerLifecycleExecutor(),
         )
     }
 

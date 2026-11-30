@@ -14,17 +14,19 @@ const mockUseAuthConfig = vi.mocked(useAuthConfig);
 function renderLogin(url = '/login') {
     render(
         <MemoryRouter initialEntries={[url]}>
-            <AuthContext.Provider value={{
-                isLoggedIn: false,
-                isLoadingUser: false,
-                currentUser: null,
-                hasPermission: () => false,
-                login: async () => undefined,
-                logout: async () => undefined,
-            }}>
-                <Login/>
+            <AuthContext.Provider
+                value={{
+                    isLoggedIn: false,
+                    isLoadingUser: false,
+                    currentUser: null,
+                    hasPermission: () => false,
+                    login: async () => undefined,
+                    logout: async () => undefined,
+                }}
+            >
+                <Login />
             </AuthContext.Provider>
-        </MemoryRouter>
+        </MemoryRouter>,
     );
 }
 
