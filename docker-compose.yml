@@ -7,8 +7,9 @@ services:
       MYSQL_DATABASE: "${MYSQL_DB_NAME}"
       MYSQL_USER: "${MYSQL_USER}"
       MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
+    # Localhost only: the app (host network) connects via 127.0.0.1; nothing else needs the DB from outside
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - armaservermanager-db:/var/lib/mysql
     healthcheck:
@@ -21,8 +22,9 @@ services:
   adminer:
     image: adminer
     restart: always
+    # Localhost only, it gives full database access. Reach it remotely through an SSH tunnel: ssh -L 8090:localhost:8090 <host>
     ports:
-      - "8090:8080"
+      - "127.0.0.1:8090:8080"
 
   armaservermanager:
     image: "fugasjunior/armaservermanager:${VERSION}"

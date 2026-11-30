@@ -8,7 +8,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 
 ```bash
 # Start database only
-docker-compose up -d db adminer
+docker compose -f docker-compose.dev.yml up -d
 
 # Backend (skips frontend rebuild; IntelliJ also skips automatically)
 ./gradlew bootRun -PskipFrontendBuild=true
