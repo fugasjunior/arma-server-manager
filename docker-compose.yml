@@ -25,7 +25,7 @@ services:
       - "8090:8080"
 
   armaservermanager:
-    build: .
+    image: "fugasjunior/armaservermanager:${VERSION}"
     restart: always
     # Reaps orphaned child processes (otherwise the app runs as PID 1 and nothing does)
     init: true
