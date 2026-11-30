@@ -61,8 +61,8 @@ jobs:
 
   trivy:
     name: Trivy image scan
-    # Building the image takes several minutes, so it is scanned after merges and weekly, not on every PR
-    if: github.event_name != 'pull_request'
+    # Weekly scan of the released image for newly published CVEs; dev snapshots are scanned in CI's docker-snapshot
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -70,22 +70,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Build image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          load: true
-          tags: armaservermanager:scan
-          cache-from: type=gha
-
       # Report only: results go to the Security tab; fixable HIGH/CRITICAL findings, so base-image noise stays low
       - name: Scan image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: armaservermanager:scan
+          image-ref: fugasjunior/armaservermanager:latest
           format: sarif
           output: trivy-results.sarif
           severity: CRITICAL,HIGH
