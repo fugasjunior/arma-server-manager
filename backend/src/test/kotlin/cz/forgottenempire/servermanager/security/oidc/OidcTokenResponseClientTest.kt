@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCo
 import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient
 import org.springframework.security.oauth2.client.registration.ClientRegistration
 import org.springframework.security.oauth2.core.AuthorizationGrantType
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationExchange
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponse
@@ -38,6 +39,12 @@ class OidcTokenResponseClientTest {
             exchange.sendResponseHeaders(status, bytes.size.toLong())
             exchange.responseBody.use { it.write(bytes) }
         }
+        server.createContext("/token-error") { exchange ->
+            val bytes = """{"error":"invalid_grant","error_description":"Code expired"}""".toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(400, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
         server.start()
     }
 
@@ -61,7 +68,15 @@ class OidcTokenResponseClientTest {
         assertThat(upgradeHeaders).containsOnly("none")
     }
 
-    private fun grantRequest(): OAuth2AuthorizationCodeGrantRequest {
+    @Test
+    fun `token endpoint errors surface as OAuth2 errors with the provider's error code`() {
+        assertThatThrownBy { OidcTokenResponseClient.create().getTokenResponse(grantRequest("/token-error")) }
+            .isInstanceOfSatisfying(OAuth2AuthorizationException::class.java) { e ->
+                assertThat(e.error.errorCode).isEqualTo("invalid_grant")
+            }
+    }
+
+    private fun grantRequest(tokenPath: String = "/token"): OAuth2AuthorizationCodeGrantRequest {
         val callback = "http://localhost/login/oauth2/code/oidc"
         val registration = ClientRegistration.withRegistrationId("oidc")
             .clientId("asm")
@@ -69,7 +84,7 @@ class OidcTokenResponseClientTest {
             .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
             .redirectUri(callback)
             .authorizationUri("http://localhost/authorize")
-            .tokenUri("http://localhost:${server.address.port}/token")
+            .tokenUri("http://localhost:${server.address.port}$tokenPath")
             .build()
         val authorizationRequest = OAuth2AuthorizationRequest.authorizationCode()
             .authorizationUri("http://localhost/authorize")
