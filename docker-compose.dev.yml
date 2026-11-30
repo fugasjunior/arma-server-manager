@@ -1,0 +1,33 @@
+# Database for local development (backend via bootRun, frontend via Vite). Reads MYSQL_* from .env.
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# MySQL on localhost:3306, Adminer on http://localhost:8090
+services:
+  db:
+    image: mysql:8.4.13.1
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      MYSQL_DATABASE: "${MYSQL_DB_NAME}"
+      MYSQL_USER: "${MYSQL_USER}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - armaservermanager-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--protocol=tcp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "127.0.0.1:8090:8080"
+
+volumes:
+  armaservermanager-db:

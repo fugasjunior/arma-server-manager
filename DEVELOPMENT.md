@@ -42,7 +42,7 @@ cp .env.EXAMPLE .env
 Start the database using Docker Compose:
 
 ```bash
-docker-compose -f docker-compose.yml up -d db adminer
+docker compose -f docker-compose.dev.yml up -d
 ```
 
 This will start:
@@ -147,13 +147,12 @@ The resulting JAR file will be in `backend/build/libs/`.
 
 ## Docker Development
 
-You can also use Docker for the entire development environment:
-
-1. Uncomment the `armaservermanager` service in `docker-compose-dev.yml`
-2. Build and start all services:
+To run the app itself as a container, build the image and boot it against a throwaway MySQL with the same
+script CI uses (set `SMOKE_PORT` if port 8080 is taken, e.g. by a running backend):
 
 ```bash
-docker-compose -f docker-compose-dev.yml up --build
+docker build -t armaservermanager:local .
+.github/scripts/smoke-test-image.sh armaservermanager:local
 ```
 
 ## Troubleshooting
