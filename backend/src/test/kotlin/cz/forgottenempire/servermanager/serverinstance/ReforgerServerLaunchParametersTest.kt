@@ -50,7 +50,7 @@ class ReforgerServerLaunchParametersTest {
 
         val profileIdx = params.indexOf("-profile")
         assertThat(profileIdx).isGreaterThan(-1)
-        assertThat(params[profileIdx + 1]).contains("profiles/1")
+        assertThat(params[profileIdx + 1]).contains(Path.of("profiles/1").toString())
     }
 
     @Test

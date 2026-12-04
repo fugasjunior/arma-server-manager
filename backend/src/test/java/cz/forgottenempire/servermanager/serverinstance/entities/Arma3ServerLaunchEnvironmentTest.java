@@ -57,7 +57,7 @@ class Arma3ServerLaunchEnvironmentTest {
     void getLaunchParameters_containsMpmissionsFlag() {
         List<String> params = server.getLaunchParameters(ctx);
 
-        assertThat(params).anyMatch(p -> p.equals("-mpmissions=\"profiles/ARMA3_42/mpmissions\""));
+        assertThat(params).anyMatch(p -> p.equals("-mpmissions=\"" + nativePath("profiles/ARMA3_42/mpmissions") + "\""));
         assertThat(params).noneMatch(p -> p.startsWith("-mpmissions=\"/"));
     }
 
@@ -66,21 +66,21 @@ class Arma3ServerLaunchEnvironmentTest {
         List<String> params = server.getLaunchParameters(ctx);
 
         assertThat(params).anyMatch(p -> p.startsWith("-keysFolder="));
-        assertThat(params).anyMatch(p -> p.contains("profiles/ARMA3_42/keys"));
+        assertThat(params).anyMatch(p -> p.contains(nativePath("profiles/ARMA3_42/keys")));
     }
 
     @Test
     void getLaunchParameters_profilesPointsToInstanceBase() {
         List<String> params = server.getLaunchParameters(ctx);
 
-        assertThat(params).anyMatch(p -> p.startsWith("-profiles=") && p.contains("profiles/ARMA3_42"));
+        assertThat(params).anyMatch(p -> p.startsWith("-profiles=") && p.contains(nativePath("profiles/ARMA3_42")));
     }
 
     @Test
     void getLaunchParameters_configPointsToInstanceConfigsDir() {
         List<String> params = server.getLaunchParameters(ctx);
 
-        assertThat(params).anyMatch(p -> p.startsWith("-config=") && p.contains("ARMA3_42/configs"));
+        assertThat(params).anyMatch(p -> p.startsWith("-config=") && p.contains(nativePath("ARMA3_42/configs")));
     }
 
     @Test
@@ -103,5 +103,9 @@ class Arma3ServerLaunchEnvironmentTest {
 
         assertThat(realInstancePaths.getInstanceKeysPath(SERVER_ID)).isDirectory();
         assertThat(realInstancePaths.getInstanceMpmissionsPath(SERVER_ID)).isDirectory();
+    }
+
+    private static String nativePath(String path) {
+        return Path.of(path).toString();
     }
 }
