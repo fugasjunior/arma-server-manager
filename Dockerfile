@@ -58,6 +58,7 @@ RUN dpkg --add-architecture i386 \
           expect \
           gosu \
           libtbbmalloc2 \
+          libavahi-client3 \
     && apt-get clean autoclean \
     && apt-get autoremove --yes \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
