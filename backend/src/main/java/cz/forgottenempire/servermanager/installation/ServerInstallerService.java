@@ -51,6 +51,10 @@ class ServerInstallerService {
                 log.info("Server '{}' successfully installed", server.getType());
                 server.setLastUpdatedAt(LocalDateTime.now());
                 server.setInstallationStatus(InstallationStatus.FINISHED);
+            } catch (ServerCrashedDuringDryRunException e) {
+                log.error("Server '{}' failed to start after installation: {}", server.getType(), e.getMessage());
+                server.setInstallationStatus(InstallationStatus.ERROR);
+                server.setErrorStatus(ErrorStatus.SERVER_CRASHED);
             } catch (Exception e) {
                 log.error("Server '{}' failed to start after installation", server.getType(), e);
                 server.setInstallationStatus(InstallationStatus.ERROR);

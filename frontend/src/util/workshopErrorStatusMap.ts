@@ -18,6 +18,10 @@ const workshopErrorStatusMap = new Map<ErrorStatus, string>([
     [ErrorStatus.Interrupted, 'The installation was interrupted. Please try again.'],
     [ErrorStatus.NotConsumedByGame, 'This mod is not compatible with any supported game (Arma 3 / DayZ).'],
     [ErrorStatus.ServerNotInstalled, 'The target game server is not installed. Install the server first, then retry.'],
+    [
+        ErrorStatus.ServerCrashed,
+        'The server crashed during its verification run. Check the application log for its output.',
+    ],
 ]);
 
 export default workshopErrorStatusMap;

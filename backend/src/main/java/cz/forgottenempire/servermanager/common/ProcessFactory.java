@@ -39,14 +39,6 @@ public class ProcessFactory {
                 .start();
     }
 
-    public Process startProcessWithDiscardedOutput(File executable, List<String> parameters) throws IOException {
-        File directory = executable.getParentFile();
-        return getBaseProcessBuilder(executable, parameters, directory)
-                .redirectOutput(Redirect.DISCARD)
-                .redirectError(Redirect.DISCARD)
-                .start();
-    }
-
     public Process startProcessWithRedirectedOutput(File executable, List<String> parameters, File outputFile)
             throws IOException {
 
