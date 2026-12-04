@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -22,7 +21,7 @@ public class FakeProcessFactory extends ProcessFactory {
     private volatile FakeProcess lastSteamCmdProcess;
 
     public void scriptSteamCmd(FakeProcess process) {
-        scripts.computeIfAbsent("steamcmd", k -> new ArrayDeque<>()).addLast(process);
+        scripts.computeIfAbsent("steamcmd", _ -> new ArrayDeque<>()).addLast(process);
     }
 
     public void terminateCurrentSteamCmd() {
@@ -57,35 +56,29 @@ public class FakeProcessFactory extends ProcessFactory {
     }
 
     @Override
-    public Process startProcessWithUnbufferedOutput(File executable, List<String> parameters) throws IOException {
+    public Process startProcessWithUnbufferedOutput(File executable, List<String> parameters) {
         return resolveProcess(executable);
     }
 
     @Override
-    public Process startProcess(File executable, List<String> parameters) throws IOException {
+    public Process startProcess(File executable, List<String> parameters) {
         return resolveProcess(executable);
     }
 
     @Override
-    public Process startProcess(File executable, List<String> parameters, File directory) throws IOException {
+    public Process startProcess(File executable, List<String> parameters, File directory) {
         return resolveProcess(executable);
     }
 
     @Override
-    public Process startProcessWithDiscardedOutput(File executable, List<String> parameters) throws IOException {
-        return resolveProcess(executable);
-    }
-
-    @Override
-    public Process startProcessWithRedirectedOutput(File executable, List<String> parameters, File outputFile)
-            throws IOException {
+    public Process startProcessWithRedirectedOutput(File executable, List<String> parameters, File outputFile) {
         ensureParentDirExists(outputFile);
         return resolveProcess(executable);
     }
 
     @Override
     public Process startProcessWithRedirectedOutput(File executable, List<String> parameters, File directory,
-            File outputFile) throws IOException {
+            File outputFile) {
         ensureParentDirExists(outputFile);
         return resolveProcess(executable);
     }

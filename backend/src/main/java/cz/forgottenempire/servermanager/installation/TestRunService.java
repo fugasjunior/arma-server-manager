@@ -17,6 +17,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 public class TestRunService {
 
     private static final String LOCALHOST = "localhost";
+    private static final int OUTPUT_TAIL_LINES = 50;
 
     private final ProcessFactory processFactory;
     private final PathsFactory pathsFactory;
@@ -48,10 +51,11 @@ public class TestRunService {
         ServerType type = serverInstallation.getType();
 
         File configFile;
+        File outputFile = pathsFactory.getServerDryRunLogFile(type);
         Process serverProcess;
         try {
             configFile = createTestConfigFile(type, port, queryPort);
-            serverProcess = startServerForDryRun(type, port, configFile);
+            serverProcess = startServerForDryRun(type, port, configFile, outputFile);
         } catch (IOException e) {
             log.error("Error when launching server executable", e);
             throw new RuntimeException(e);
@@ -59,6 +63,7 @@ public class TestRunService {
 
         int attempts = 0;
         while (attempts < 10) {
+            failIfCrashed(serverProcess, outputFile, null);
             try (SourceQueryClient sourceQueryClient = new SourceQueryClient()) {
                 InetSocketAddress serverAddress = new InetSocketAddress(LOCALHOST, queryPort);
 
@@ -67,10 +72,7 @@ public class TestRunService {
                 serverInstallation.setVersion(sourceServer.getGameVersion());
                 break;
             } catch (Exception e) {
-                if (!serverProcess.isAlive()) {
-                    log.error("Server crashed before it could be queried");
-                    throw new RuntimeException(e);
-                }
+                failIfCrashed(serverProcess, outputFile, e);
                 // no matter of the timeout set for CompletableFuture#get(), the several first query requests fail
                 // automatically after 5 seconds. That's why this ugly loop for retrying is needed.
                 attempts++;
@@ -84,11 +86,32 @@ public class TestRunService {
         configFile.delete();
     }
 
-    private Process startServerForDryRun(ServerType type, int port, File configFile) throws IOException {
+    private Process startServerForDryRun(ServerType type, int port, File configFile, File outputFile)
+            throws IOException {
         List<String> parameters = getLaunchParameters(type, port, configFile);
         File executable = pathsFactory.getServerExecutableWithFallback(type);
-        log.info("Starting server '{}' for dry run with parameters: {}", type, parameters);
-        return processFactory.startProcessWithDiscardedOutput(executable, parameters);
+        log.info("Starting server '{}' for dry run with parameters: {}, output: {}", type, parameters, outputFile);
+        Files.deleteIfExists(outputFile.toPath());
+        return processFactory.startProcessWithRedirectedOutput(executable, parameters, outputFile);
+    }
+
+    private void failIfCrashed(Process serverProcess, File outputFile, Exception cause) {
+        if (serverProcess.isAlive()) {
+            return;
+        }
+        String message = "Server crashed before it could be queried (exit code " + serverProcess.exitValue() + ")";
+        log.error("{}. Last {} lines of its output ({}):\n{}",
+                message, OUTPUT_TAIL_LINES, outputFile, readOutputTail(outputFile));
+        throw new ServerCrashedDuringDryRunException(message, cause);
+    }
+
+    private String readOutputTail(File outputFile) {
+        try {
+            List<String> lines = Files.readAllLines(outputFile.toPath(), StandardCharsets.ISO_8859_1);
+            return String.join("\n", lines.subList(Math.max(0, lines.size() - OUTPUT_TAIL_LINES), lines.size()));
+        } catch (IOException e) {
+            return "<output unavailable: " + e.getMessage() + ">";
+        }
     }
 
     private File createTestConfigFile(ServerType type, int port, int queryPort) throws IOException {

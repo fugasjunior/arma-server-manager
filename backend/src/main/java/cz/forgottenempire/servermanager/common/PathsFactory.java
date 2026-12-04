@@ -124,6 +124,10 @@ public class PathsFactory {
         return Path.of(logsBasePath.toString(), type.name() + "_" + id + ".log").toFile();
     }
 
+    public File getServerDryRunLogFile(ServerType type) {
+        return Path.of(logsBasePath.toString(), type.name() + "_dryrun.log").toFile();
+    }
+
     public File getHeadlessClientLogFile(long serverId, int headlessClientId) {
         return Path.of(logsBasePath.toString(), "ARMA3_" + serverId + "_HC " + headlessClientId + ".log").toFile();
     }
