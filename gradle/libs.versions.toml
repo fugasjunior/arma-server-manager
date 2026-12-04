@@ -17,7 +17,7 @@ mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.re
 swagger-annotations = "io.swagger.core.v3:swagger-annotations:3.0.0"
 
 assertj-core = "org.assertj:assertj-core:3.27.7"
-awaitility = "org.awaitility:awaitility:4.3.0"
+awaitility = "org.awaitility:awaitility:4.4.0"
 mock-oauth2-server = "no.nav.security:mock-oauth2-server:7.0.2"
 testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers" }
 testcontainers-mysql = { module = "org.testcontainers:mysql", version.ref = "testcontainers" }
