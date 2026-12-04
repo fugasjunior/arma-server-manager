@@ -24,8 +24,18 @@ public class User {
     @Column(name = "username", nullable = false, unique = true, length = 64)
     private String username;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_source", nullable = false, length = 16)
+    private AuthSource authSource = AuthSource.LOCAL;
+
+    @Column(name = "external_issuer")
+    private String externalIssuer;
+
+    @Column(name = "external_subject")
+    private String externalSubject;
 
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;

@@ -1,13 +1,13 @@
-import Paper from "@mui/material/Paper";
-import {Divider, LinearProgress, Stack} from "@mui/material";
-import CircularProgressWithLabel from "../../UI/CircularProgressWithLabel";
-import {humanFileSize} from "../../util/util";
-import {CircularProgressProps} from "@mui/material/CircularProgress";
-import {useSystemDetails} from "../../hooks/queries/useSystemDetails";
-import {usePermission} from "../../hooks/usePermission";
+import Paper from '@mui/material/Paper';
+import {Divider, LinearProgress, Stack} from '@mui/material';
+import CircularProgressWithLabel from '../../UI/CircularProgressWithLabel';
+import {humanFileSize} from '../../util/util';
+import {CircularProgressProps} from '@mui/material/CircularProgress';
+import {useSystemDetails} from '../../hooks/queries/useSystemDetails';
+import {usePermission} from '../../hooks/usePermission';
 
 const SystemResourcesMonitor = () => {
-    const canViewSystem = usePermission("SYSTEM_VIEW");
+    const canViewSystem = usePermission('SYSTEM_VIEW');
     const {data: systemInfo, isSuccess: infoLoaded} = useSystemDetails({refetchInterval: 3000, enabled: canViewSystem});
 
     if (!canViewSystem) return null;
@@ -18,59 +18,84 @@ const SystemResourcesMonitor = () => {
     const storageLeft = systemInfo?.spaceLeft ?? 0;
     const storageTotal = systemInfo?.spaceTotal ?? 0;
     const cpuCount = systemInfo?.cpuCount ?? 0;
-    const osName = systemInfo?.osName ?? "";
+    const osName = systemInfo?.osName ?? '';
 
     const memoryUsedPercent = memoryTotal > 0 ? Math.round(((memoryTotal - memoryLeft) / memoryTotal) * 100) : 0;
     const storageUsedPercent = storageTotal > 0 ? Math.round(((storageTotal - storageLeft) / storageTotal) * 100) : 0;
 
-    const evaluateColor = (percent: number): CircularProgressProps["color"] => {
-        if (percent < 70) return "primary";
-        if (percent < 90) return "warning";
-        return "error";
+    const evaluateColor = (percent: number): CircularProgressProps['color'] => {
+        if (percent < 70) return 'primary';
+        if (percent < 90) return 'warning';
+        return 'error';
     };
 
     return (
         <Paper>
-            {!infoLoaded && <LinearProgress/>}
-            {infoLoaded &&
-                <Stack direction="row" divider={<Divider orientation="vertical" flexItem/>} spacing={3}
-                       sx={{p: 4, alignItems: "center", justifyContent: "center"}}>
-                    <Stack direction="row" divider={<Divider orientation="vertical" flexItem/>} spacing={3}
-                           sx={{alignItems: "center", justifyContent: "center"}}
+            {!infoLoaded && <LinearProgress />}
+            {infoLoaded && (
+                <Stack
+                    direction="row"
+                    divider={<Divider orientation="vertical" flexItem />}
+                    spacing={3}
+                    sx={{p: 4, alignItems: 'center', justifyContent: 'center'}}
+                >
+                    <Stack
+                        direction="row"
+                        divider={<Divider orientation="vertical" flexItem />}
+                        spacing={3}
+                        sx={{alignItems: 'center', justifyContent: 'center'}}
                     >
-                        <Stack spacing={2} sx={{alignItems: "center", justifyContent: "center"}}>
+                        <Stack spacing={2} sx={{alignItems: 'center', justifyContent: 'center'}}>
                             <p>CPU usage</p>
                             <div>
-                                <CircularProgressWithLabel value={cpuUsage} color={evaluateColor(cpuUsage)}/>
+                                <CircularProgressWithLabel value={cpuUsage} color={evaluateColor(cpuUsage)} />
                             </div>
                         </Stack>
-                        <Stack spacing={2} sx={{alignItems: "center", justifyContent: "center"}}>
+                        <Stack spacing={2} sx={{alignItems: 'center', justifyContent: 'center'}}>
                             <p>Memory</p>
                             <div>
-                                <CircularProgressWithLabel value={memoryUsedPercent} color={evaluateColor(memoryUsedPercent)}/>
+                                <CircularProgressWithLabel
+                                    value={memoryUsedPercent}
+                                    color={evaluateColor(memoryUsedPercent)}
+                                />
                             </div>
                         </Stack>
-                        <Stack spacing={2} sx={{alignItems: "center", justifyContent: "center"}}>
+                        <Stack spacing={2} sx={{alignItems: 'center', justifyContent: 'center'}}>
                             <p>Storage</p>
                             <div>
-                                <CircularProgressWithLabel value={storageUsedPercent} color={evaluateColor(storageUsedPercent)}/>
+                                <CircularProgressWithLabel
+                                    value={storageUsedPercent}
+                                    color={evaluateColor(storageUsedPercent)}
+                                />
                             </div>
                         </Stack>
                     </Stack>
                     <Stack>
-                        <p>Memory used: <strong>{humanFileSize(memoryTotal - memoryLeft)}</strong></p>
-                        <p>Total memory: <strong>{humanFileSize(memoryTotal)}</strong></p>
+                        <p>
+                            Memory used: <strong>{humanFileSize(memoryTotal - memoryLeft)}</strong>
+                        </p>
+                        <p>
+                            Total memory: <strong>{humanFileSize(memoryTotal)}</strong>
+                        </p>
                     </Stack>
                     <Stack>
-                        <p>Storage used: <strong>{humanFileSize(storageTotal - storageLeft)}</strong></p>
-                        <p>Total storage: <strong>{humanFileSize(storageTotal)}</strong></p>
+                        <p>
+                            Storage used: <strong>{humanFileSize(storageTotal - storageLeft)}</strong>
+                        </p>
+                        <p>
+                            Total storage: <strong>{humanFileSize(storageTotal)}</strong>
+                        </p>
                     </Stack>
                     <Stack>
-                        <p>OS: <strong>{osName}</strong></p>
-                        <p>CPU count: <strong>{cpuCount}</strong></p>
+                        <p>
+                            OS: <strong>{osName}</strong>
+                        </p>
+                        <p>
+                            CPU count: <strong>{cpuCount}</strong>
+                        </p>
                     </Stack>
                 </Stack>
-            }
+            )}
         </Paper>
     );
 };

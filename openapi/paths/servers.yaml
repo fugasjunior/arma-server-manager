@@ -110,12 +110,14 @@
         description: OK
       '404':
         $ref: '../components/responses.yaml#/ApiError'
+      '409':
+        $ref: '../components/responses.yaml#/ApiError'
 
 /server/{id}/stop:
   post:
     tags: [Servers]
     operationId: stopServer
-    summary: Stop a server
+    summary: Stop a server (runs in the background; status is STOPPING until the server has exited)
     parameters:
       - $ref: '../components/parameters.yaml#/serverId'
     responses:
@@ -123,18 +125,22 @@
         description: OK
       '404':
         $ref: '../components/responses.yaml#/ApiError'
+      '409':
+        $ref: '../components/responses.yaml#/ApiError'
 
 /server/{id}/restart:
   post:
     tags: [Servers]
     operationId: restartServer
-    summary: Restart a server
+    summary: Restart a server (runs in the background; status is STOPPING until the old process has exited)
     parameters:
       - $ref: '../components/parameters.yaml#/serverId'
     responses:
       '200':
         description: OK
       '404':
+        $ref: '../components/responses.yaml#/ApiError'
+      '409':
         $ref: '../components/responses.yaml#/ApiError'
 
 /server/{id}/status:

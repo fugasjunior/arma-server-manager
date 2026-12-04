@@ -1,0 +1,13 @@
+/auth/config:
+  get:
+    tags: [Auth]
+    operationId: getAuthConfig
+    summary: Get the enabled login methods (public, used by the login page)
+    security: []
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas/auth.yaml#/AuthConfigDto'

@@ -1,31 +1,30 @@
 package cz.forgottenempire.servermanager.support;
 
-import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.client.MockClientHttpResponse;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
 
 @TestConfiguration
 public class FakeSteamApiConfig {
 
-    @Autowired
-    private RestTemplate restTemplate;
-
-    @PostConstruct
-    void installFakeSteamApiInterceptor() {
-        restTemplate.getInterceptors().add((request, body, execution) -> {
-            String url = request.getURI().toString();
-            String json = buildBatchResponse(url);
-            return new MockClientHttpResponse(json.getBytes(StandardCharsets.UTF_8), HttpStatus.OK);
-        });
+    @Bean
+    @Primary
+    RestClient fakeSteamApiRestClient() {
+        return RestClient.builder()
+                .requestInterceptor((request, body, execution) -> {
+                    String json = buildBatchResponse(request.getURI().toString());
+                    return new MockClientHttpResponse(json.getBytes(StandardCharsets.UTF_8), HttpStatus.OK);
+                })
+                .build();
     }
 
     private String buildBatchResponse(String url) {
-        // Brackets may be percent-encoded (%5B/%5D) or literal depending on RestTemplate URI handling.
+        // Brackets may be percent-encoded (%5B/%5D) or literal depending on URI handling.
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("publishedfileids[^=&]+=(\\d+)")
                 .matcher(url);
         StringBuilder entries = new StringBuilder();

@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.0]
+
+### Added
+- Optional single sign-on via OIDC for advanced setups (e.g. Authentik, Keycloak): users are created on first login, with optional role sync from identity provider groups. Local login is unchanged and remains the default. See [docs/sso-oidc.md](docs/sso-oidc.md)
+- Graceful server stop: servers and headless clients get time to shut down (default 60 s, `server.stop.grace-period-seconds`) before being killed, shown with a new `STOPPING` status. On application shutdown all servers stop in parallel
+- `/actuator/health` endpoint for health checks (public, returns status only)
+- When a server crashes during the post-install dry run, its output is saved to `<logs>/<TYPE>_dryrun.log` and the exit code and last output lines are written to the application log
+
+### Changed
+- Smaller Docker image (1.2 GB → ~760 MB); updates now download ~85 MB instead of ~350 MB
+- `docker-compose.yml`: MySQL and Adminer now listen on localhost only. Access from other machines needs an SSH tunnel (e.g. `ssh -L 8090:localhost:8090 <host>`)
+- `docker-compose.yml`: `init: true` and `stop_grace_period: 90s` so servers can shut down cleanly when the container stops
+- The application now refuses to start, naming the setting, if a configured data directory (`directory.servers`, `directory.mods`, `directory.logs`) can't be created or isn't writable. A missing SteamCMD binary only logs a warning
+- Upgraded to Spring Boot 4.2, Kotlin 2.4 and Flyway 13, plus dependency updates
+
+### Fixed
+- `docker-compose.yml` uses the published image (`VERSION` from `.env`) again instead of building from source (regression in 1.7.0)
+- Headless clients are now stopped when their Arma 3 server crashes
+- Server restart no longer starts the new process while the old one is still running
+- Arma 3 servers on the `profiling` branch failing to start in the Docker image (missing `libavahi-client3`)
+
+### Security
+- Scenario and BIKey file names are now confined to their directories (path traversal)
+
 ## [1.7.0]
 
 ### Added

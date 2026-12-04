@@ -15,7 +15,7 @@ import java.util.concurrent.ScheduledFuture
 class WorkshopCronScheduler(
     private val taskScheduler: TaskScheduler,
     private val settingsRepository: AppSettingsRepository,
-    private val modsFacade: WorkshopModsFacade
+    private val modsFacade: WorkshopModsFacade,
 ) {
     private val log = LoggerFactory.getLogger(WorkshopCronScheduler::class.java)
     private var scheduledJob: ScheduledFuture<*>? = null
@@ -50,7 +50,7 @@ class WorkshopCronScheduler(
         scheduledJob = taskScheduler.scheduleAtFixedRate(
             { runUpdate() },
             nextFire,
-            Duration.ofDays(1)
+            Duration.ofDays(1),
         )
     }
 

@@ -1,20 +1,19 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import ServerInstallations from '../../../src/components/dashboard/ServerInstallations';
 import {useServerInstallations} from '../../../src/hooks/queries/useServerInstallations';
 import {useSteamCmdItemInfos} from '../../../src/hooks/queries/useSteamCmdItemInfos';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServerInstallations');
-jest.mock('../../../src/hooks/queries/useSteamCmdItemInfos');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/useServerInstallations');
+vi.mock('../../../src/hooks/queries/useSteamCmdItemInfos');
+vi.mock('../../../src/api/client', () => ({
     serverInstallationApi: {
-        installServer: jest.fn(),
-        uninstallServer: jest.fn(),
-        setActiveBranch: jest.fn(),
+        installServer: vi.fn(),
+        uninstallServer: vi.fn(),
+        setActiveBranch: vi.fn(),
     },
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -23,38 +22,38 @@ jest.mock('../../../src/config', () => ({
     },
 }));
 
-const mockUseServerInstallations = jest.mocked(useServerInstallations);
-const mockUseSteamCmdItemInfos = jest.mocked(useSteamCmdItemInfos);
+const mockUseServerInstallations = vi.mocked(useServerInstallations);
+const mockUseSteamCmdItemInfos = vi.mocked(useSteamCmdItemInfos);
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServerInstallations.mockReturnValue({data: []} as any);
     mockUseSteamCmdItemInfos.mockReturnValue({data: {}} as any);
 });
 
 describe('ServerInstallations permissions', () => {
     it('renders nothing without INSTALL_VIEW', () => {
-        const {container} = renderWithPermissions(<ServerInstallations/>, []);
+        const {container} = renderWithPermissions(<ServerInstallations />, []);
         expect(container).toBeEmptyDOMElement();
     });
 
     it('passes enabled:false to installations hook without INSTALL_VIEW', () => {
-        renderWithPermissions(<ServerInstallations/>, []);
+        renderWithPermissions(<ServerInstallations />, []);
         expect(mockUseServerInstallations).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to installations hook with INSTALL_VIEW', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW']);
         expect(mockUseServerInstallations).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 
     it('passes enabled:false to SteamCmd hook without STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: false}));
     });
 
     it('passes enabled:true to SteamCmd hook with STEAM_AUTH_ADMIN', () => {
-        renderWithPermissions(<ServerInstallations/>, ['INSTALL_VIEW', 'STEAM_AUTH_ADMIN']);
+        renderWithPermissions(<ServerInstallations />, ['INSTALL_VIEW', 'STEAM_AUTH_ADMIN']);
         expect(mockUseSteamCmdItemInfos).toHaveBeenCalledWith(expect.objectContaining({enabled: true}));
     });
 });

@@ -1,13 +1,12 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen} from '@testing-library/react';
 import {CustomLaunchParametersInput} from '../../../src/components/servers/CustomLaunchParametersInput';
 
-jest.mock('../../../src/api/client', () => ({}));
-jest.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
-    CustomLaunchParametersInput: jest.fn(() => null),
+vi.mock('../../../src/api/client', () => ({}));
+vi.mock('../../../src/components/servers/CustomLaunchParametersInput', () => ({
+    CustomLaunchParametersInput: vi.fn(() => null),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -19,9 +18,9 @@ jest.mock('../../../src/config', () => ({
 import EditDayZServerSettingsForm from '../../../src/components/servers/EditDayZServerSettingsForm';
 import {DayZServerDto} from '../../../src/api/serverModels';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
-import {ServerType} from "../../../src/api/generated";
+import {ServerType} from '../../../src/api/generated';
 
-const mockCustomLaunchParametersInput = jest.mocked(CustomLaunchParametersInput);
+const mockCustomLaunchParametersInput = vi.mocked(CustomLaunchParametersInput);
 
 const server: DayZServerDto = {
     name: 'Test',
@@ -33,50 +32,51 @@ const server: DayZServerDto = {
 
 const defaultProps = {
     server,
-    onSubmit: jest.fn(),
-    onCancel: jest.fn(),
+    onSubmit: vi.fn(),
+    onCancel: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe('EditDayZServerSettingsForm permissions', () => {
     it('hides password fields without SERVER_SECRETS_VIEW', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW', 'SERVER_MODIFY']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.queryByLabelText('Server password')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('Admin password')).not.toBeInTheDocument();
     });
 
     it('shows password fields with SERVER_SECRETS_VIEW', () => {
-        renderWithPermissions(
-            <EditDayZServerSettingsForm {...defaultProps}/>,
-            ['SERVER_VIEW', 'SERVER_MODIFY', 'SERVER_SECRETS_VIEW'],
-        );
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, [
+            'SERVER_VIEW',
+            'SERVER_MODIFY',
+            'SERVER_SECRETS_VIEW',
+        ]);
         expect(screen.getByLabelText('Server password')).toBeInTheDocument();
         expect(screen.getByLabelText('Admin password')).toBeInTheDocument();
     });
 
     it('hides submit button without SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW']);
         expect(screen.queryByRole('button', {name: /submit/i})).not.toBeInTheDocument();
     });
 
     it('shows submit button with SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW', 'SERVER_MODIFY']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.getByRole('button', {name: /submit/i})).toBeInTheDocument();
     });
 
     it('disables name input without SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW']);
         expect(screen.getByRole('textbox', {name: /server name/i})).toBeDisabled();
     });
 
     it('enables name input with SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW', 'SERVER_MODIFY']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(screen.getByRole('textbox', {name: /server name/i})).not.toBeDisabled();
     });
 
     it('passes canModify:false to CustomLaunchParametersInput without SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW']);
         expect(mockCustomLaunchParametersInput).toHaveBeenCalledWith(
             expect.objectContaining({canModify: false}),
             undefined,
@@ -84,7 +84,7 @@ describe('EditDayZServerSettingsForm permissions', () => {
     });
 
     it('passes canModify:true to CustomLaunchParametersInput with SERVER_MODIFY', () => {
-        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps}/>, ['SERVER_VIEW', 'SERVER_MODIFY']);
+        renderWithPermissions(<EditDayZServerSettingsForm {...defaultProps} />, ['SERVER_VIEW', 'SERVER_MODIFY']);
         expect(mockCustomLaunchParametersInput).toHaveBeenCalledWith(
             expect.objectContaining({canModify: true}),
             undefined,

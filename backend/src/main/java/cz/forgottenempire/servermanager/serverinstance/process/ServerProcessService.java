@@ -1,5 +1,7 @@
 package cz.forgottenempire.servermanager.serverinstance.process;
 
+import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
+import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.serverinstance.AutomaticRestartScheduler;
 import cz.forgottenempire.servermanager.serverinstance.ServerInstanceInfo;
@@ -7,11 +9,15 @@ import cz.forgottenempire.servermanager.serverinstance.ServerRepository;
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
 import cz.forgottenempire.servermanager.serverinstance.exceptions.PortAlreadyTakenException;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Service
 @Slf4j
@@ -21,24 +27,37 @@ public class ServerProcessService {
     private final ServerProcessRepository processRepository;
     private final ServerProcessFactory processFactory;
     private final AutomaticRestartScheduler restartScheduler;
+    private final ServerLifecycleExecutor lifecycleExecutor;
 
     @Autowired
     public ServerProcessService(
             ServerRepository serverRepository,
             ServerProcessRepository processRepository,
             ServerProcessFactory processFactory,
-            AutomaticRestartScheduler restartScheduler
+            AutomaticRestartScheduler restartScheduler,
+            ServerLifecycleExecutor lifecycleExecutor
     ) {
         this.serverRepository = serverRepository;
         this.processRepository = processRepository;
         this.processFactory = processFactory;
         this.restartScheduler = restartScheduler;
-        addShutdownHook(processRepository);
+        this.lifecycleExecutor = lifecycleExecutor;
+    }
+
+    @PreDestroy
+    void stopAllServers() {
+        processRepository.getAll().forEach(serverProcess -> restartScheduler.cancel(serverProcess.getServerId()));
+        // Let in-flight stops/restarts finish first, so a restart can't start a server after it was stopped below
+        lifecycleExecutor.close();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            processRepository.getAll().forEach(serverProcess -> executor.execute(serverProcess::stop));
+        }
     }
 
     public void startServer(Long id) {
         Server server = getServer(id);
         ServerProcess serverProcess = getOrCreateServerProcess(server);
+        rejectIfStopping(serverProcess);
 
         if (serverProcess.isAlive()) {
             return;
@@ -52,16 +71,15 @@ public class ServerProcessService {
         }
 
         if (server.isRestartAutomatically()) {
-            restartScheduler.schedule(id, server.getAutomaticRestartTime(), () -> restartServer(id));
+            restartScheduler.schedule(id, server.getAutomaticRestartTime(), () -> runScheduledRestart(id));
         }
     }
 
     public void shutDownServer(Long id) {
-        ServerProcess serverProcess = processRepository.get(id)
-                .orElse(null);
-        if (serverProcess != null) {
-            serverProcess.stop();
-        }
+        processRepository.get(id).ifPresent(serverProcess -> {
+            rejectIfStopping(serverProcess);
+            serverProcess.stopInBackground();
+        });
         restartScheduler.cancel(id);
     }
 
@@ -73,10 +91,11 @@ public class ServerProcessService {
     public void restartServer(Long id) {
         Server server = getServer(id);
         ServerProcess serverProcess = getOrCreateServerProcess(server);
-        serverProcess.restart(server);
+        rejectIfStopping(serverProcess);
+        serverProcess.restartInBackground(server);
 
         if (server.isRestartAutomatically()) {
-            restartScheduler.schedule(id, server.getAutomaticRestartTime(), () -> restartServer(id));
+            restartScheduler.schedule(id, server.getAutomaticRestartTime(), () -> runScheduledRestart(id));
         }
     }
 
@@ -95,7 +114,7 @@ public class ServerProcessService {
     public void enableAutoRestart(long id, LocalTime time) {
         processRepository.get(id).ifPresent(process -> {
             if (process.isAlive()) {
-                restartScheduler.schedule(id, time, () -> restartServer(id));
+                restartScheduler.schedule(id, time, () -> runScheduledRestart(id));
             }
         });
     }
@@ -137,8 +156,19 @@ public class ServerProcessService {
                 });
     }
 
-    private static void addShutdownHook(ServerProcessRepository processRepository) {
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> processRepository.getAll()
-                .forEach(ServerProcess::stop)));
+    private void runScheduledRestart(long id) {
+        // An exception would cancel the fixed-rate schedule for good, so never let one escape
+        try {
+            restartServer(id);
+        } catch (Exception e) {
+            log.error("Scheduled restart of server ID {} failed", id, e);
+        }
+    }
+
+    private static void rejectIfStopping(ServerProcess serverProcess) {
+        if (serverProcess.isStopping()) {
+            throw new CustomUserErrorException("Server is still stopping. Try again once it is off.",
+                    HttpStatus.CONFLICT);
+        }
     }
 }

@@ -84,7 +84,10 @@ class SteamAuthControllerUnitTest {
 
     @Test
     fun `when steam login succeeds, then return SUCCESS result`() {
-        val request = SteamLoginRequestDto().apply { username = "username"; password = "password" }
+        val request = SteamLoginRequestDto().apply {
+            username = "username"
+            password = "password"
+        }
         `when`(loginService.login("username", "password", null))
             .thenReturn(SteamLoginServiceResult(SteamLoginResult.SUCCESS, AuthType.NONE, "Login successful."))
 
@@ -96,7 +99,10 @@ class SteamAuthControllerUnitTest {
 
     @Test
     fun `when steam login needs email code, then return CODE_REQUIRED with EMAIL auth type`() {
-        val request = SteamLoginRequestDto().apply { username = "username"; password = "password" }
+        val request = SteamLoginRequestDto().apply {
+            username = "username"
+            password = "password"
+        }
         `when`(loginService.login("username", "password", null))
             .thenReturn(SteamLoginServiceResult(SteamLoginResult.CODE_REQUIRED, AuthType.EMAIL, "Check your email."))
 
@@ -109,7 +115,10 @@ class SteamAuthControllerUnitTest {
 
     @Test
     fun `when steam login service throws exception, then return ERROR result`() {
-        val request = SteamLoginRequestDto().apply { username = "username"; password = "password" }
+        val request = SteamLoginRequestDto().apply {
+            username = "username"
+            password = "password"
+        }
         `when`(loginService.login("username", "password", null)).thenThrow(RuntimeException("Test exception"))
 
         val response: ResponseEntity<SteamLoginResultDto> = controller.steamLogin(request)

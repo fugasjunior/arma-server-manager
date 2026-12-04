@@ -1,20 +1,20 @@
-import {serversApi} from "../api/client"
-import {useState} from "react";
-import PermissionGuard from "../components/auth/PermissionGuard";
-import ServerListEntry from "../components/servers/serverListEntry/ServerListEntry.tsx";
-import NewServerButton from "../components/servers/NewServerButton";
-import Table from "@mui/material/Table";
-import TableContainer from "@mui/material/TableContainer";
-import Paper from "@mui/material/Paper";
-import TableBody from "@mui/material/TableBody";
-import {toast} from "react-toastify";
-import ConfirmationDialog from "../UI/ConfirmationDialog";
-import ServerLogs from "../components/servers/serverListEntry/ServerLogs.tsx";
-import {ServerDto} from "../api/generated";
-import {useServers} from "../hooks/queries/useServers";
-import {useQueryClient, useQueries} from "@tanstack/react-query";
-import {queryKeys} from "../api/queryKeys";
-import {usePermission} from "../hooks/usePermission";
+import {serversApi} from '../api/client';
+import {useState} from 'react';
+import PermissionGuard from '../components/auth/PermissionGuard';
+import ServerListEntry from '../components/servers/serverListEntry/ServerListEntry.tsx';
+import NewServerButton from '../components/servers/NewServerButton';
+import Table from '@mui/material/Table';
+import TableContainer from '@mui/material/TableContainer';
+import Paper from '@mui/material/Paper';
+import TableBody from '@mui/material/TableBody';
+import {toast} from 'react-toastify';
+import ConfirmationDialog from '../UI/ConfirmationDialog';
+import ServerLogs from '../components/servers/serverListEntry/ServerLogs.tsx';
+import {ServerDto, ServerStatus} from '../api/generated';
+import {useServers} from '../hooks/queries/useServers';
+import {useQueryClient, useQueries} from '@tanstack/react-query';
+import {queryKeys} from '../api/queryKeys';
+import {usePermission} from '../hooks/usePermission';
 
 const ServersPage = () => {
     const queryClient = useQueryClient();
@@ -27,7 +27,7 @@ const ServersPage = () => {
     const [isLogOpen, setIsLogOpen] = useState(false);
 
     const statusQueries = useQueries({
-        queries: servers.map(server => ({
+        queries: servers.map((server) => ({
             queryKey: queryKeys.serverStatus(server.id!),
             queryFn: async () => (await serversApi.getServerStatus({id: server.id!})).data,
             refetchInterval: 10000,
@@ -37,9 +37,12 @@ const ServersPage = () => {
 
     const isServerWithSamePortRunning = (server: ServerDto) => {
         return servers
-            .filter(s => s.id !== server.id)
-            .filter(s => statusQueries[servers.indexOf(s)]?.data?.alive)
-            .some(s => s.port === server.port || s.queryPort === server.queryPort);
+            .filter((s) => s.id !== server.id)
+            .filter((s) => {
+                const status = statusQueries[servers.indexOf(s)]?.data;
+                return status?.alive || status?.status === ServerStatus.Stopping;
+            })
+            .some((s) => s.port === server.port || s.queryPort === server.queryPort);
     };
 
     const handleStartServer = async (id: number) => {
@@ -108,34 +111,40 @@ const ServersPage = () => {
     return (
         <>
             <PermissionGuard permission="SERVER_MODIFY">
-                <NewServerButton/>
+                <NewServerButton />
             </PermissionGuard>
-            {isLogOpen && logServerId !== undefined && <ServerLogs onClose={handleCloseLogs} serverId={logServerId}/>}
+            {isLogOpen && logServerId !== undefined && <ServerLogs onClose={handleCloseLogs} serverId={logServerId} />}
             <TableContainer component={Paper}>
                 <Table>
                     <TableBody>
-                        {servers.map(server =>
-                            <ServerListEntry key={server.id}
-                                             server={server}
-                                             onStartServer={handleStartServer}
-                                             onStopServer={handleStopServer}
-                                             onRestartServer={handleRestartServer}
-                                             onDuplicateServer={handleDuplicateServer}
-                                             onOpenLogs={handleOpenLogs}
-                                             onDeleteServer={() => handleDeleteServerClicked(server)}
-                                             serverWithSamePortRunning={isServerWithSamePortRunning(server)}
-                                             onTargetHcChanged={handleTargetHcChanged}
-                                             onToggleAutoStart={handleToggleAutoStart}
+                        {servers.map((server) => (
+                            <ServerListEntry
+                                key={server.id}
+                                server={server}
+                                onStartServer={handleStartServer}
+                                onStopServer={handleStopServer}
+                                onRestartServer={handleRestartServer}
+                                onDuplicateServer={handleDuplicateServer}
+                                onOpenLogs={handleOpenLogs}
+                                onDeleteServer={() => handleDeleteServerClicked(server)}
+                                serverWithSamePortRunning={isServerWithSamePortRunning(server)}
+                                onTargetHcChanged={handleTargetHcChanged}
+                                onToggleAutoStart={handleToggleAutoStart}
                             />
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>
-            {serverToDelete && <ConfirmationDialog
-                open={deleteDialogOpen} title={`Delete server '${serverToDelete.name}'?`}
-                description={"Deleting the server will cause all of its configuration to be permanently lost."}
-                onConfirm={handleDeleteServer} onClose={handleDeleteDialogClose} actionLabel="Delete"
-            />}
+            {serverToDelete && (
+                <ConfirmationDialog
+                    open={deleteDialogOpen}
+                    title={`Delete server '${serverToDelete.name}'?`}
+                    description={'Deleting the server will cause all of its configuration to be permanently lost.'}
+                    onConfirm={handleDeleteServer}
+                    onClose={handleDeleteDialogClose}
+                    actionLabel="Delete"
+                />
+            )}
         </>
     );
 };

@@ -1,9 +1,9 @@
-import {useEffect, useState} from "react";
-import {Box, Button, Stack, Typography} from "@mui/material";
-import {ConfigOverrideDto} from "../../api/generated";
-import {usePermission} from "../../hooks/usePermission";
-import RawConfigEditor from "./RawConfigEditor";
-import {toast} from "react-toastify";
+import {useEffect, useState} from 'react';
+import {Box, Button, Stack, Typography} from '@mui/material';
+import {ConfigOverrideDto} from '../../api/generated';
+import {usePermission} from '../../hooks/usePermission';
+import RawConfigEditor from './RawConfigEditor';
+import {toast} from 'react-toastify';
 
 type Props = {
     configKey: string;
@@ -12,11 +12,12 @@ type Props = {
     onOverrideChange: (override: ConfigOverrideDto | undefined) => void;
 };
 
-const languageFor = (configKey: string): 'json' | 'cpp' =>
-    configKey === 'REFORGER_JSON' ? 'json' : 'cpp';
+const languageFor = (configKey: string): 'json' | 'cpp' => (configKey === 'REFORGER_JSON' ? 'json' : 'cpp');
 
 export default function AdvancedConfigSection({configKey, label, override, onOverrideChange}: Props) {
-    const hasAdvancedPermission = usePermission('ADVANCED_CONFIG_EDIT') && usePermission('SERVER_SECRETS_VIEW');
+    const canEditAdvancedConfig = usePermission('ADVANCED_CONFIG_EDIT');
+    const canViewServerSecrets = usePermission('SERVER_SECRETS_VIEW');
+    const hasAdvancedPermission = canEditAdvancedConfig && canViewServerSecrets;
     const [editorContent, setEditorContent] = useState(override?.content ?? '');
     const language = languageFor(configKey);
 
@@ -28,8 +29,7 @@ export default function AdvancedConfigSection({configKey, label, override, onOve
         return (
             <Box sx={{p: 2, bgcolor: 'action.hover', borderRadius: 1}}>
                 <Typography variant="body2" color="text.secondary">
-                    This config is in advanced mode and is managed by an authorized user.
-                    These settings do not apply.
+                    This config is in advanced mode and is managed by an authorized user. These settings do not apply.
                 </Typography>
             </Box>
         );
@@ -50,7 +50,9 @@ export default function AdvancedConfigSection({configKey, label, override, onOve
             <Stack direction="row" sx={{alignItems: 'center', justifyContent: 'space-between', mb: 0.5}}>
                 <Typography variant="subtitle2">{label}</Typography>
                 {language === 'json' && (
-                    <Button size="small" onClick={handleFormat}>Format JSON</Button>
+                    <Button size="small" onClick={handleFormat}>
+                        Format JSON
+                    </Button>
                 )}
             </Stack>
             <RawConfigEditor

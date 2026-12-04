@@ -33,9 +33,11 @@ class CheckAdditionalServerInstancesStatusCronJob {
                     }
 
                     // the process of a server that is marked as alive is no longer running
-                    instanceInfoRepository.storeServerInstanceInfo(instance.id(),
-                            new AdditionalServerInstanceInfo(instance.id(), false, ServerStatus.ERROR, null, null));
-                    logWarningMessage(instance);
+                    // Only if unchanged since the snapshot, so a stop or restart in the meantime isn't overwritten
+                    if (instanceInfoRepository.replaceServerInstanceInfo(instance.id(), instance,
+                            new AdditionalServerInstanceInfo(instance.id(), false, ServerStatus.ERROR, null, null))) {
+                        logWarningMessage(instance);
+                    }
                 });
     }
 

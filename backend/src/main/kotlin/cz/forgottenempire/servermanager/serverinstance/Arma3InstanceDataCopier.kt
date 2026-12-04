@@ -20,9 +20,7 @@ import java.nio.file.Files
  * - `configs/` — generated from DB on save
  */
 @Component
-class Arma3InstanceDataCopier @Autowired constructor(
-    private val arma3InstancePaths: Arma3InstancePaths
-) {
+class Arma3InstanceDataCopier @Autowired constructor(private val arma3InstancePaths: Arma3InstancePaths) {
 
     fun copyInstanceData(sourceId: Long, targetId: Long) {
         copyCustomBikeys(sourceId, targetId)

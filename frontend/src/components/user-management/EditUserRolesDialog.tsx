@@ -1,10 +1,10 @@
-import {Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
-import {useState, useEffect} from "react";
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {usersApi} from "../../api/client";
-import {queryKeys} from "../../api/queryKeys";
-import {toast} from "react-toastify";
-import {UserDto, RoleDto} from "../../api/generated";
+import {Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from '@mui/material';
+import {useState, useEffect} from 'react';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {usersApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
+import {toast} from 'react-toastify';
+import {UserDto, RoleDto} from '../../api/generated';
 
 type EditUserRolesDialogProps = {
     open: boolean;
@@ -28,14 +28,14 @@ export default function EditUserRolesDialog({open, user, roles, onClose}: EditUs
             usersApi.setUserRoles({id, setUserRolesRequest: {roleIds}}),
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: queryKeys.users});
-            toast.success("Roles updated.");
+            toast.success('Roles updated.');
             onClose();
         },
     });
 
     const handleSave = () => {
         if (!user) return;
-        setRolesMutation.mutate({id: user.id!, roleIds: editRoleIds.map(r => r.id!)});
+        setRolesMutation.mutate({id: user.id!, roleIds: editRoleIds.map((r) => r.id!)});
     };
 
     return (
@@ -51,16 +51,14 @@ export default function EditUserRolesDialog({open, user, roles, onClose}: EditUs
                     value={editRoleIds}
                     onChange={(_, val: RoleDto[]) => setEditRoleIds(val)}
                     sx={{mt: 1}}
-                    renderInput={(params) => <TextField {...params} label="Roles" fullWidth/>}
+                    renderInput={(params) => <TextField {...params} label="Roles" fullWidth />}
                 />
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} disabled={setRolesMutation.isPending}>Cancel</Button>
-                <Button
-                    variant="contained"
-                    onClick={handleSave}
-                    disabled={setRolesMutation.isPending}
-                >
+                <Button onClick={onClose} disabled={setRolesMutation.isPending}>
+                    Cancel
+                </Button>
+                <Button variant="contained" onClick={handleSave} disabled={setRolesMutation.isPending}>
                     Save
                 </Button>
             </DialogActions>

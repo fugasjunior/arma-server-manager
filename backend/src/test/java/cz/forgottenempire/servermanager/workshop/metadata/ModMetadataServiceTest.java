@@ -4,11 +4,10 @@ import cz.forgottenempire.servermanager.common.Constants;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -17,32 +16,30 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-@ExtendWith(MockitoExtension.class)
 class ModMetadataServiceTest {
 
     private static final String STEAM_API_KEY = "ABCD1234";
     private static final long MOD_ID = 1L;
     private static final long MOD_ID_2 = 2L;
 
-    @Mock(stubOnly = true)
-    private RestTemplate restTemplate;
-    @Mock(stubOnly = true)
-    private ResponseEntity<String> restResponse;
-
+    private MockRestServiceServer steamApi;
     private ModMetadataService fileDetailsService;
 
     @BeforeEach
     void setUp() {
-        WorkshopApiMetadataProvider workshopApiMetadataProvider = new WorkshopApiMetadataProvider(STEAM_API_KEY, restTemplate);
+        RestClient.Builder restClientBuilder = RestClient.builder();
+        steamApi = MockRestServiceServer.bindTo(restClientBuilder).build();
+        WorkshopApiMetadataProvider workshopApiMetadataProvider =
+                new WorkshopApiMetadataProvider(STEAM_API_KEY, restClientBuilder.build());
         fileDetailsService = new ModMetadataService(workshopApiMetadataProvider);
     }
 
     @Test
     void whenFetchingModMetadataForExistingMod_thenDataAreFetchedFromSteamApi() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(singleModResponse(MOD_ID, "Mod Name", "107410", 1700000000L));
+        givenSteamApiResponds(List.of(MOD_ID), singleModResponse(MOD_ID, "Mod Name", "107410", 1700000000L));
 
         ModMetadata metadata = fileDetailsService.fetchModMetadata(MOD_ID);
 
@@ -53,8 +50,7 @@ class ModMetadataServiceTest {
 
     @Test
     void whenFetchingModMetadataWithNoTimeUpdated_thenTimeUpdatedIsNull() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(singleModResponse(MOD_ID, "Mod Name", "107410"));
+        givenSteamApiResponds(List.of(MOD_ID), singleModResponse(MOD_ID, "Mod Name", "107410"));
 
         ModMetadata metadata = fileDetailsService.fetchModMetadata(MOD_ID);
 
@@ -64,8 +60,7 @@ class ModMetadataServiceTest {
 
     @Test
     void whenFetchingModMetadataForNonExistingMod_thenNotFoundExceptionIsThrown() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(emptyResponse());
+        givenSteamApiResponds(List.of(MOD_ID), emptyResponse());
 
         assertThatThrownBy(() -> fileDetailsService.fetchModMetadata(MOD_ID))
                 .isInstanceOf(NotFoundException.class)
@@ -74,8 +69,7 @@ class ModMetadataServiceTest {
 
     @Test
     void whenBatchFetchingMetadataForMultipleMods_thenAllFoundModsAreReturned() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID, MOD_ID_2)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(twoModResponse());
+        givenSteamApiResponds(List.of(MOD_ID, MOD_ID_2), twoModResponse());
 
         Map<Long, ModMetadata> result = fileDetailsService.fetchModMetadata(List.of(MOD_ID, MOD_ID_2));
 
@@ -88,8 +82,7 @@ class ModMetadataServiceTest {
 
     @Test
     void whenBatchFetchingMetadataAndSomeModsAreMissing_thenMissingModsAbsentFromResult() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID, MOD_ID_2)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(singleModResponse(MOD_ID, "Mod One", "107410"));
+        givenSteamApiResponds(List.of(MOD_ID, MOD_ID_2), singleModResponse(MOD_ID, "Mod One", "107410"));
 
         Map<Long, ModMetadata> result = fileDetailsService.fetchModMetadata(List.of(MOD_ID, MOD_ID_2));
 
@@ -100,12 +93,16 @@ class ModMetadataServiceTest {
 
     @Test
     void whenBatchFetchingMetadataAndAllModsAreMissing_thenEmptyMapReturnedWithoutException() {
-        when(restTemplate.getForEntity(buildUrl(List.of(MOD_ID)), String.class)).thenReturn(restResponse);
-        when(restResponse.getBody()).thenReturn(emptyResponse());
+        givenSteamApiResponds(List.of(MOD_ID), emptyResponse());
 
         Map<Long, ModMetadata> result = fileDetailsService.fetchModMetadata(List.of(MOD_ID));
 
         assertThat(result).isEmpty();
+    }
+
+    private void givenSteamApiResponds(List<Long> ids, String json) {
+        steamApi.expect(requestTo(new DefaultUriBuilderFactory().expand(buildUrl(ids))))
+                .andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
     }
 
     private static String buildUrl(List<Long> ids) {

@@ -27,7 +27,7 @@ const useInput = (validateValue: (value: any) => boolean) => {
         hasError,
         valueChangeHandler,
         inputBlurHandler,
-        reset
+        reset,
     };
 };
 

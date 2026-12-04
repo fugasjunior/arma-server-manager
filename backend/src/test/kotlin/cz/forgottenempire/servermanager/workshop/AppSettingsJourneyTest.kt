@@ -1,6 +1,7 @@
 package cz.forgottenempire.servermanager.workshop
 
 import com.jayway.jsonpath.JsonPath
+import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -8,7 +9,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.security.core.authority.SimpleGrantedAuthority
-import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
@@ -88,7 +88,7 @@ class AppSettingsJourneyTest : AbstractIntegrationTest() {
     fun `unauthenticated request returns 401 or 302`() {
         mockMvc.perform(
             MockMvcRequestBuilders.get(path)
-                .with(csrf())
+                .with(csrf()),
         ).andExpect { result ->
             assertThat(result.response.status).isIn(302, 401)
         }
@@ -100,10 +100,9 @@ class AppSettingsJourneyTest : AbstractIntegrationTest() {
         mockMvc.perform(
             MockMvcRequestBuilders.patch(path)
                 .with(csrf())
-                .with(user("viewer").authorities(
-                    SimpleGrantedAuthority(PermissionCode.SERVER_VIEW)))
+                .with(user("viewer").authorities(SimpleGrantedAuthority(PermissionCode.SERVER_VIEW)))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
+                .content(json),
         ).andExpect(status().isForbidden)
     }
 

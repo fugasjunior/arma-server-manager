@@ -1,11 +1,11 @@
-import {Alert, Button, CircularProgress, Grid, Stack, TextField, Typography} from "@mui/material";
-import {useEffect, useState} from "react";
-import {useForm, FormProvider} from "react-hook-form";
-import {steamAuthApi} from "../../api/client";
-import {toast} from "react-toastify";
-import ConfirmationDialog from "../../UI/ConfirmationDialog";
-import {AuthType, SteamLoginRequestDto, SteamLoginResult} from "../../api/generated";
-import {CustomTextField} from "../../UI/Form/CustomTextField.tsx";
+import {Alert, Button, CircularProgress, Grid, Stack, TextField, Typography} from '@mui/material';
+import {useEffect, useState} from 'react';
+import {useForm, FormProvider} from 'react-hook-form';
+import {steamAuthApi} from '../../api/client';
+import {toast} from 'react-toastify';
+import ConfirmationDialog from '../../UI/ConfirmationDialog';
+import {AuthType, SteamLoginRequestDto, SteamLoginResult} from '../../api/generated';
+import {CustomTextField} from '../../UI/Form/CustomTextField.tsx';
 
 interface FormValues {
     username: string;
@@ -32,7 +32,7 @@ const SteamAuthForm = () => {
                 methods.reset({username: auth.username ?? '', password: ''});
             } catch (e) {
                 console.error(e);
-                toast.error("Could not fetch Steam Auth.");
+                toast.error('Could not fetch Steam Auth.');
             }
             setLoaded(true);
         };
@@ -59,27 +59,27 @@ const SteamAuthForm = () => {
                 setPendingCreds(null);
                 setSteamGuardCode('');
                 setAuthType(null);
-                toast.success("Steam Auth successfully set.");
+                toast.success('Steam Auth successfully set.');
             } else if (data.result === SteamLoginResult.CodeRequired) {
                 setPendingCreds(req);
                 setAuthType(data.authType ?? AuthType.Unknown);
                 setLoginError(
                     data.authType === AuthType.Email
-                        ? "Check your email for a Steam Guard code and enter it below."
-                        : "Confirm the login in your Steam mobile app, or enter the authenticator code below."
+                        ? 'Check your email for a Steam Guard code and enter it below.'
+                        : 'Confirm the login in your Steam mobile app, or enter the authenticator code below.',
                 );
             } else if (data.result === SteamLoginResult.InvalidCredentials) {
-                setLoginError("Invalid username or password.");
+                setLoginError('Invalid username or password.');
             } else if (data.result === SteamLoginResult.InvalidCode) {
-                setLoginError("Invalid Steam Guard code. Please try again.");
+                setLoginError('Invalid Steam Guard code. Please try again.');
             } else if (data.result === SteamLoginResult.RateLimited) {
-                setLoginError("Too many login attempts. Please try again later.");
+                setLoginError('Too many login attempts. Please try again later.');
             } else {
-                setLoginError(data.message ?? "Login failed. Please try again.");
+                setLoginError(data.message ?? 'Login failed. Please try again.');
             }
         } catch (e) {
             console.error(e);
-            setLoginError("Login failed. Please try again.");
+            setLoginError('Login failed. Please try again.');
         } finally {
             setLoginLoading(false);
         }
@@ -94,7 +94,7 @@ const SteamAuthForm = () => {
         await runLogin({...pendingCreds, steamGuardCode: steamGuardCode.trim()});
     };
 
-    const handleToggleClearDialog = () => setClearDialogOpen(prev => !prev);
+    const handleToggleClearDialog = () => setClearDialogOpen((prev) => !prev);
 
     const handleClear = async () => {
         methods.reset({username: '', password: ''});
@@ -105,7 +105,7 @@ const SteamAuthForm = () => {
         setLoginError(null);
         setClearDialogOpen(false);
         await steamAuthApi.clearSteamAuth();
-        toast.success("Steam Auth successfully cleared.");
+        toast.success('Steam Auth successfully cleared.');
     };
 
     const handleReopenWizard = () => {
@@ -114,23 +114,30 @@ const SteamAuthForm = () => {
     };
 
     const sessionBadgeMap: Record<string, {label: string; color: string}> = {
-        ACTIVE:         {label: "Session: Active",       color: "success.main"},
-        EXPIRED:        {label: "Session: Expired",      color: "error.main"},
-        NOT_CONFIGURED: {label: "Not configured",        color: "text.secondary"},
-        UNKNOWN:        {label: "Session: Unknown",      color: "text.secondary"},
+        ACTIVE: {label: 'Session: Active', color: 'success.main'},
+        EXPIRED: {label: 'Session: Expired', color: 'error.main'},
+        NOT_CONFIGURED: {label: 'Not configured', color: 'text.secondary'},
+        UNKNOWN: {label: 'Session: Unknown', color: 'text.secondary'},
     };
     const sessionBadge = sessionStatus ? sessionBadgeMap[sessionStatus] : null;
 
     return (
         <>
             <ConfirmationDialog
-                open={clearDialogOpen} title="Clear Steam Auth credentials?"
-                description={"Clearing the credentials will make it impossible to update servers or workshop mods until it's set up again."}
-                onConfirm={handleClear} onClose={handleToggleClearDialog} actionLabel="Confirm"
+                open={clearDialogOpen}
+                title="Clear Steam Auth credentials?"
+                description={
+                    "Clearing the credentials will make it impossible to update servers or workshop mods until it's set up again."
+                }
+                onConfirm={handleClear}
+                onClose={handleToggleClearDialog}
+                actionLabel="Confirm"
             />
 
-            <Stack direction="row" spacing={2} sx={{mb: 1, alignItems: "center"}}>
-                <Typography variant="h5" component="h3">Steam Auth</Typography>
+            <Stack direction="row" spacing={2} sx={{mb: 1, alignItems: 'center'}}>
+                <Typography variant="h5" component="h3">
+                    Steam Auth
+                </Typography>
                 {sessionBadge && (
                     <Typography variant="body2" sx={{color: sessionBadge.color, fontWeight: 600}}>
                         {sessionBadge.label}
@@ -138,65 +145,83 @@ const SteamAuthForm = () => {
                 )}
             </Stack>
 
-            <Typography variant='body1'>
-                Steam account with a copy of Arma 3 is needed for downloading workshop mods and keeping
-                them up to date.
+            <Typography variant="body1">
+                Steam account with a copy of Arma 3 is needed for downloading workshop mods and keeping them up to date.
             </Typography>
 
-            {loaded && <FormProvider {...methods}>
-                <form onSubmit={methods.handleSubmit(handleSubmit)}>
-                    <Grid container spacing={3} sx={{marginTop: 2}}>
-                        <CustomTextField name='username' label='User name' required containerMd={12}/>
-                        <CustomTextField name='password' label='Password' type='password' containerMd={12}/>
+            {loaded && (
+                <FormProvider {...methods}>
+                    <form onSubmit={methods.handleSubmit(handleSubmit)}>
+                        <Grid container spacing={3} sx={{marginTop: 2}}>
+                            <CustomTextField name="username" label="User name" required containerMd={12} />
+                            <CustomTextField name="password" label="Password" type="password" containerMd={12} />
 
-                        {loginError && (
-                            <Grid size={12}>
-                                <Alert severity={pendingCreds ? "info" : "error"}>{loginError}</Alert>
-                            </Grid>
-                        )}
+                            {loginError && (
+                                <Grid size={12}>
+                                    <Alert severity={pendingCreds ? 'info' : 'error'}>{loginError}</Alert>
+                                </Grid>
+                            )}
 
-                        {pendingCreds && (
+                            {pendingCreds && (
+                                <Grid size={12}>
+                                    <Stack direction="row" spacing={2} sx={{alignItems: 'center'}}>
+                                        <TextField
+                                            label={
+                                                authType === AuthType.Email
+                                                    ? 'Email Steam Guard code'
+                                                    : 'Authenticator code'
+                                            }
+                                            value={steamGuardCode}
+                                            onChange={(e) => setSteamGuardCode(e.target.value)}
+                                            size="small"
+                                            fullWidth
+                                        />
+                                        <Button
+                                            variant="contained"
+                                            onClick={handleVerifyCode}
+                                            disabled={loginLoading || !steamGuardCode.trim()}
+                                        >
+                                            {loginLoading ? <CircularProgress size={20} /> : 'Verify'}
+                                        </Button>
+                                    </Stack>
+                                </Grid>
+                            )}
+
                             <Grid size={12}>
-                                <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
-                                    <TextField
-                                        label={authType === AuthType.Email ? "Email Steam Guard code" : "Authenticator code"}
-                                        value={steamGuardCode}
-                                        onChange={e => setSteamGuardCode(e.target.value)}
-                                        size="small"
-                                        fullWidth
-                                    />
+                                <Stack direction="column" spacing={2}>
                                     <Button
+                                        fullWidth
                                         variant="contained"
-                                        onClick={handleVerifyCode}
-                                        disabled={loginLoading || !steamGuardCode.trim()}
+                                        type="submit"
+                                        disabled={loginLoading}
+                                        startIcon={
+                                            loginLoading && !pendingCreds ? <CircularProgress size={20} /> : null
+                                        }
                                     >
-                                        {loginLoading ? <CircularProgress size={20}/> : "Verify"}
+                                        {loginLoading && !pendingCreds ? 'Logging in…' : 'Submit'}
+                                    </Button>
+                                    <Button
+                                        fullWidth
+                                        variant="outlined"
+                                        color="error"
+                                        onClick={handleToggleClearDialog}
+                                    >
+                                        Clear
+                                    </Button>
+                                    <Button
+                                        fullWidth
+                                        variant="outlined"
+                                        onClick={handleReopenWizard}
+                                        data-testid="reopen-steam-auth-wizard"
+                                    >
+                                        Re-run setup wizard
                                     </Button>
                                 </Stack>
                             </Grid>
-                        )}
-
-                        <Grid size={12}>
-                            <Stack direction='column' spacing={2}>
-                                <Button
-                                    fullWidth variant="contained" type="submit"
-                                    disabled={loginLoading}
-                                    startIcon={loginLoading && !pendingCreds ? <CircularProgress size={20}/> : null}
-                                >
-                                    {loginLoading && !pendingCreds ? "Logging in…" : "Submit"}
-                                </Button>
-                                <Button fullWidth variant="outlined" color="error" onClick={handleToggleClearDialog}>
-                                    Clear
-                                </Button>
-                                <Button fullWidth variant="outlined" onClick={handleReopenWizard}
-                                        data-testid="reopen-steam-auth-wizard">
-                                    Re-run setup wizard
-                                </Button>
-                            </Stack>
                         </Grid>
-                    </Grid>
-                </form>
-            </FormProvider>}
+                    </form>
+                </FormProvider>
+            )}
         </>
     );
 };

@@ -2,8 +2,8 @@ package cz.forgottenempire.servermanager.common
 
 import cz.forgottenempire.servermanager.localmod.LocalMod
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server
-import cz.forgottenempire.servermanager.serverinstance.entities.Arma3ServerActiveMod
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3ServerActiveLocalMod
+import cz.forgottenempire.servermanager.serverinstance.entities.Arma3ServerActiveMod
 import cz.forgottenempire.servermanager.workshop.WorkshopMod
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
@@ -37,7 +37,7 @@ class Arma3KeyServiceTest {
             tempDir.resolve("mods").toString(),
             tempDir.resolve("logs").toString(),
             "/steamcmd/steamcmd",
-            "/steamcmd/cache.json"
+            "/steamcmd/cache.json",
         )
         arma3InstancePaths = Arma3InstancePaths(pathsFactory)
         arma3KeyService = Arma3KeyService(pathsFactory, arma3InstancePaths)
@@ -60,7 +60,9 @@ class Arma3KeyServiceTest {
             val entry = Arma3ServerActiveMod()
             entry.mod = WorkshopMod(WORKSHOP_MOD_ID)
             listOf(entry)
-        } else listOf()
+        } else {
+            listOf()
+        }
 
         server.activeLocalMods = if (includeLocal) {
             val localMod = LocalMod()
@@ -68,7 +70,9 @@ class Arma3KeyServiceTest {
             val entry = Arma3ServerActiveLocalMod()
             entry.mod = localMod
             listOf(entry)
-        } else listOf()
+        } else {
+            listOf()
+        }
 
         return server
     }
@@ -222,7 +226,10 @@ class Arma3KeyServiceTest {
     @ParameterizedTest(name = "client={0} server={1} hc={2} → copied={3}")
     @MethodSource("shouldCopyBikeysArgs")
     fun rebuildInstanceBikeys_copiesOrSkipsByFlags(
-        loadOnClient: Boolean, loadOnServer: Boolean, loadOnHc: Boolean, expectCopied: Boolean
+        loadOnClient: Boolean,
+        loadOnServer: Boolean,
+        loadOnHc: Boolean,
+        expectCopied: Boolean,
     ) {
         val server = Arma3Server()
         server.id = SERVER_ID
@@ -249,7 +256,10 @@ class Arma3KeyServiceTest {
     @ParameterizedTest(name = "client={0} server={1} hc={2} → included={3}")
     @MethodSource("shouldCopyBikeysArgs")
     fun listProvidedKeys_includesOrSkipsByFlags(
-        loadOnClient: Boolean, loadOnServer: Boolean, loadOnHc: Boolean, expectedIncluded: Boolean
+        loadOnClient: Boolean,
+        loadOnServer: Boolean,
+        loadOnHc: Boolean,
+        expectedIncluded: Boolean,
     ) {
         val mod = WorkshopMod(WORKSHOP_MOD_ID)
         mod.name = "TestMod"
@@ -274,10 +284,10 @@ class Arma3KeyServiceTest {
         @JvmStatic
         fun shouldCopyBikeysArgs(): Stream<Arguments> = Stream.of(
             Arguments.of(false, false, false, false), // all off → skip
-            Arguments.of(false, true,  false, true),  // server only → copy
-            Arguments.of(true,  false, false, true),  // client only → copy
-            Arguments.of(false, false, true,  true),  // HC only → copy
-            Arguments.of(true,  true,  true,  true),  // all on → copy
+            Arguments.of(false, true, false, true), // server only → copy
+            Arguments.of(true, false, false, true), // client only → copy
+            Arguments.of(false, false, true, true), // HC only → copy
+            Arguments.of(true, true, true, true), // all on → copy
         )
     }
 }

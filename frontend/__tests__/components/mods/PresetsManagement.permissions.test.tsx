@@ -1,5 +1,4 @@
 import React from 'react';
-import '@testing-library/jest-dom';
 import {screen, fireEvent} from '@testing-library/react';
 import PresetsManagement from '../../../src/components/mods/PresetsManagement';
 import {usePresets} from '../../../src/hooks/queries/usePresets';
@@ -7,23 +6,23 @@ import {useMods} from '../../../src/hooks/queries/useMods';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 import {PresetResponseDto, ServerType} from '../../../src/api/generated';
 
-jest.mock('../../../src/hooks/queries/usePresets');
-jest.mock('../../../src/hooks/queries/useMods');
-jest.mock('../../../src/api/client', () => ({
+vi.mock('../../../src/hooks/queries/usePresets');
+vi.mock('../../../src/hooks/queries/useMods');
+vi.mock('../../../src/api/client', () => ({
     modPresetsApi: {
-        deletePreset: jest.fn(),
-        updatePreset: jest.fn(),
-        renamePreset: jest.fn(),
-        getPresets: jest.fn(),
+        deletePreset: vi.fn(),
+        updatePreset: vi.fn(),
+        renamePreset: vi.fn(),
+        getPresets: vi.fn(),
     },
     armaLauncherPresetApi: {
-        importLauncherPreset: jest.fn(),
+        importLauncherPreset: vi.fn(),
     },
 }));
-jest.mock('../../../src/api/downloads', () => ({
-    downloadExportedPreset: jest.fn(),
+vi.mock('../../../src/api/downloads', () => ({
+    downloadExportedPreset: vi.fn(),
 }));
-jest.mock('../../../src/config', () => ({
+vi.mock('../../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -32,8 +31,8 @@ jest.mock('../../../src/config', () => ({
     },
 }));
 
-const mockUsePresets = jest.mocked(usePresets);
-const mockUseMods = jest.mocked(useMods);
+const mockUsePresets = vi.mocked(usePresets);
+const mockUseMods = vi.mocked(useMods);
 
 const samplePreset: PresetResponseDto = {
     id: 1,
@@ -44,7 +43,7 @@ const samplePreset: PresetResponseDto = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUsePresets.mockReturnValue({data: [samplePreset], isLoading: false} as any);
     mockUseMods.mockReturnValue({data: [], isLoading: false, isSuccess: false} as any);
 });
@@ -52,43 +51,43 @@ beforeEach(() => {
 describe('PresetsManagement permissions', () => {
     describe('query gating', () => {
         it('passes enabled:false to presets hook without MOD_VIEW', () => {
-            renderWithPermissions(<PresetsManagement/>, []);
+            renderWithPermissions(<PresetsManagement />, []);
             expect(mockUsePresets).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: false}));
         });
 
         it('passes enabled:true to presets hook with MOD_VIEW', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(mockUsePresets).toHaveBeenCalledWith(undefined, expect.objectContaining({enabled: true}));
         });
     });
 
     describe('import button', () => {
         it('hides import button without MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(screen.queryByTestId('preset-import-btn')).not.toBeInTheDocument();
         });
 
         it('shows import button with MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('preset-import-btn')).toBeInTheDocument();
         });
     });
 
     describe('row edit button', () => {
         it('hides edit button without MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW']);
             expect(screen.queryByTestId('preset-edit-1')).not.toBeInTheDocument();
         });
 
         it('shows edit button with MOD_MODIFY', () => {
-            renderWithPermissions(<PresetsManagement/>, ['MOD_VIEW', 'MOD_MODIFY']);
+            renderWithPermissions(<PresetsManagement />, ['MOD_VIEW', 'MOD_MODIFY']);
             expect(screen.getByTestId('preset-edit-1')).toBeInTheDocument();
         });
     });
 
     describe('more-actions menu items', () => {
         function openMenu(permissions: string[]) {
-            renderWithPermissions(<PresetsManagement/>, permissions);
+            renderWithPermissions(<PresetsManagement />, permissions);
             fireEvent.click(screen.getByTestId('preset-menu-1'));
         }
 

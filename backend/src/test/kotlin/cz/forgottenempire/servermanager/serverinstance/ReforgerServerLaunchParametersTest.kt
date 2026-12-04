@@ -28,7 +28,7 @@ class ReforgerServerLaunchParametersTest {
             pathsFactory,
             mock(Arma3InstancePaths::class.java),
             mock(Arma3KeyService::class.java),
-            mock(FreeMarkerConfigurer::class.java)
+            mock(FreeMarkerConfigurer::class.java),
         )
     }
 
@@ -50,7 +50,7 @@ class ReforgerServerLaunchParametersTest {
 
         val profileIdx = params.indexOf("-profile")
         assertThat(profileIdx).isGreaterThan(-1)
-        assertThat(params[profileIdx + 1]).contains("profiles/1")
+        assertThat(params[profileIdx + 1]).contains(Path.of("profiles/1").toString())
     }
 
     @Test

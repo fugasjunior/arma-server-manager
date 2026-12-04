@@ -6,14 +6,17 @@ on:
   pull_request:
     branches: [dev, master]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: temurin
@@ -22,27 +25,177 @@ jobs:
       - name: Run tests
         run: ./gradlew install
 
-  docker-snapshot:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+      - name: Upload coverage reports
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: |
+            backend/build/reports/jacoco/test/html
+            frontend/coverage
+          retention-days: 14
+
+  frontend-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate API client
+        working-directory: .
+        run: ./gradlew :frontend:openApiGenerate
+
+      - name: Install Playwright browser
+        run: npm run e2e:install-with-deps
+
+      # Compile up front so Playwright's 180s backend startup timeout covers only the app boot
+      - name: Compile backend
+        working-directory: .
+        run: ./gradlew :backend:testClasses -PskipFrontendBuild=true
+
+      - name: Run E2E tests
+        run: npm run e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: frontend/e2e/test-results
+          retention-days: 7
+
+  # Boots the real image: tests run on the test classpath and never see missing runtime deps.
+  # On PRs only when a change can make the image differ from what the tests run; dev builds it in docker-snapshot.
+  image-smoke:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The PR merge commit and its first parent (the base), to diff against
+          fetch-depth: 2
+
+      - name: Check for image-relevant changes
+        id: changes
+        run: |
+          pattern='^(Dockerfile|\.dockerignore|docker-entrypoint\.sh|docker-compose\.yml|config/application-docker\.properties'
+          pattern+='|(.+/)?build\.gradle|settings\.gradle|gradle\.properties|gradle/'
+          pattern+='|frontend/package(-lock)?\.json|\.github/scripts/smoke-test-image\.sh|\.github/workflows/ci\.yml)'
+          if git diff --name-only HEAD^1 HEAD | grep -qE "$pattern"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No image-relevant changes, skipping the image build"
+          fi
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        if: steps.changes.outputs.relevant == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Reads the dev cache but does not write: PR-scoped image layers would only crowd out the Gradle/npm caches
+      - name: Build image
+        if: steps.changes.outputs.relevant == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: armaservermanager:smoke
+          cache-from: type=gha
+
+      - name: Smoke test image
+        if: steps.changes.outputs.relevant == 'true'
+        run: .github/scripts/smoke-test-image.sh armaservermanager:smoke
+
+  # Builds the image once: smoke test, publish, then scan exactly what was published
+  docker-snapshot:
+    needs: [test, frontend-lint, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push snapshot image
-        uses: docker/build-push-action@v6
+      - name: Build snapshot image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: true
+          load: true
           tags: fugasjunior/armaservermanager:snapshot
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Smoke test image
+        run: .github/scripts/smoke-test-image.sh fugasjunior/armaservermanager:snapshot
+
+      - name: Push snapshot image
+        run: docker push fugasjunior/armaservermanager:snapshot
+
+      # Report only: results go to the Security tab; fixable HIGH/CRITICAL findings, so base-image noise stays low
+      - name: Scan image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: fugasjunior/armaservermanager:snapshot
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Upload scan results
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-image

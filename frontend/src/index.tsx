@@ -3,12 +3,12 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import * as serviceWorker from './serviceWorker';
-import {BrowserRouter} from "react-router-dom";
-import {AuthContextProvider} from "./store/auth-context";
+import {BrowserRouter} from 'react-router';
+import {AuthContextProvider} from './store/auth-context';
 import {LocalizationProvider} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-import {ReactQueryDevtools} from "@tanstack/react-query-devtools";
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {ReactQueryDevtools} from '@tanstack/react-query-devtools';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -20,7 +20,7 @@ const queryClient = new QueryClient({
     },
 });
 
-const rootElement = document.getElementById("root");
+const rootElement = document.getElementById('root');
 if (rootElement) {
     const root = ReactDOM.createRoot(rootElement);
     root.render(
@@ -29,13 +29,13 @@ if (rootElement) {
                 <AuthContextProvider>
                     <BrowserRouter>
                         <React.StrictMode>
-                            <App/>
+                            <App />
                         </React.StrictMode>
                     </BrowserRouter>
                 </AuthContextProvider>
-                <ReactQueryDevtools initialIsOpen={false}/>
+                <ReactQueryDevtools initialIsOpen={false} />
             </QueryClientProvider>
-        </LocalizationProvider>
+        </LocalizationProvider>,
     );
 }
 

@@ -1,5 +1,5 @@
-import { defineConfig, devices } from '@playwright/test';
-import { BACKEND_URL, FRONTEND_URL } from './config';
+import {defineConfig, devices} from '@playwright/test';
+import {BACKEND_URL, FRONTEND_URL} from './config';
 
 export default defineConfig({
     testDir: './specs',
@@ -18,12 +18,12 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
+            use: {...devices['Desktop Chrome']},
         },
     ],
     webServer: [
         {
-            command: './gradlew :backend:e2eApp --no-daemon -DskipFrontendBuild=true',
+            command: './gradlew :backend:e2eApp --no-daemon -PskipFrontendBuild=true',
             cwd: '../../',
             url: `${BACKEND_URL}/api/health`,
             reuseExistingServer: !process.env.CI,

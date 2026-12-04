@@ -21,6 +21,14 @@ class AdditionalServerInstanceInfoRepository {
         statusMap.put(id, instanceInfo);
     }
 
+    /**
+     * Replaces the instance info only if it is still {@code expected}. Returns whether it was replaced.
+     */
+    public boolean replaceServerInstanceInfo(Long id, AdditionalServerInstanceInfo expected,
+            AdditionalServerInstanceInfo replacement) {
+        return statusMap.replace(id, expected, replacement);
+    }
+
     public AdditionalServerInstanceInfo getServerInstanceInfo(Long id) {
         return Optional.ofNullable(statusMap.get(id)).orElseGet(() -> {
             AdditionalServerInstanceInfo instanceInfo =

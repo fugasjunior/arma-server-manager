@@ -1,15 +1,14 @@
 import React from 'react';
 import {render, screen, waitFor} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import userEvent from '@testing-library/user-event';
 import ImportPresetDialog from '../../../src/components/mods/ImportPresetDialog';
 
 describe('ImportPresetDialog', () => {
-    const mockOnConfirm = jest.fn();
-    const mockOnClose = jest.fn();
+    const mockOnConfirm = vi.fn();
+    const mockOnClose = vi.fn();
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     function makeHtmlFile(content: string, name = 'preset.html'): File {
@@ -25,7 +24,7 @@ describe('ImportPresetDialog', () => {
                 onConfirmClicked={mockOnConfirm}
                 onClose={mockOnClose}
                 {...overrides}
-            />
+            />,
         );
     }
 

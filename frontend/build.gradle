@@ -1,5 +1,6 @@
 plugins {
-    id 'com.github.node-gradle.node' version '7.0.1'
+    alias(libs.plugins.node)
+    alias(libs.plugins.openapi.generator)
     id 'base'
 }
 
@@ -12,18 +13,20 @@ node {
 }
 
 tasks.register('appNpmInstall', NpmTask) {
-    description = "Installs all dependencies from package.json"
+    description = "Installs the exact dependencies from package-lock.json"
 
     inputs.file('package.json')
-    outputs.dir('node_modules')
+    inputs.file('package-lock.json')
+    // npm writes this after every install; hashing it is far cheaper than the whole node_modules tree
+    outputs.file('node_modules/.package-lock.json')
 
-    args = ["install"]
+    args = ["ci"]
 }
 
 tasks.register('appNpmBuild', NpmTask) {
     description = "Builds production version of the webapp"
 
-    inputs.files(fileTree('node_modules'))
+    inputs.file('package-lock.json')
     inputs.files(fileTree('src'))
     inputs.file('package.json')
     inputs.file('tsconfig.json')
@@ -40,37 +43,44 @@ tasks.register('appNpmBuild', NpmTask) {
 tasks.register('appNpmTest', NpmTask) {
     description = "Runs frontend tests"
 
-    inputs.files(fileTree('node_modules'))
+    inputs.file('package-lock.json')
     inputs.files(fileTree('src'))
     inputs.files(fileTree('__tests__'))
     inputs.file('package.json')
-    inputs.file('jest.config.cjs')
-    inputs.file('jest.setup.cjs')
+    inputs.files(fileTree('__mocks__'))
+    inputs.file('vite.config.ts')
+    inputs.file('vitest.setup.ts')
+    inputs.file('tsconfig.json')
     inputs.file('tsconfig.test.json')
+
+    outputs.dir('coverage')
 
     args = ["run", "test"]
 }
 
-tasks.register('appNpmGenerate', NpmTask) {
-    description = "Generates TypeScript API client from OpenAPI spec"
-
-    inputs.file('../openapi/openapi.yaml')
-    inputs.file('openapitools.json')
-    outputs.dir('src/api/generated')
-
-    dependsOn(appNpmInstall)
-    args = ["run", "generate"]
+// Same Gradle plugin (and version) as the backend's Spring generator: ./gradlew :frontend:openApiGenerate
+openApiGenerate {
+    generatorName = 'typescript-axios'
+    inputSpec = "$rootDir/openapi/openapi.yaml"
+    outputDir = "$projectDir/src/api/generated"
+    // Start clean so models removed from the spec don't linger
+    cleanupOutput = true
+    additionalProperties = [
+        supportsES6                : 'true',
+        withSeparateModelsAndApi   : 'true',
+        modelPackage               : 'models',
+        apiPackage                 : 'apis',
+        enumNameSuffix             : '',
+        useSingleRequestParameter  : 'false',
+        legacyDiscriminatorBehavior: 'false',
+    ]
 }
 
-tasks.register('syncPackageJsonVersion') {
-    doLast {
-        def pkgFile = file('package.json')
-        pkgFile.text = pkgFile.text.replaceAll(/"version"\s*:\s*"[^"]+"/, "\"version\": \"${rootProject.version}\"")
-    }
+tasks.named('openApiGenerate') {
+    // The plugin only tracks inputSpec, not the files it $ref's
+    inputs.dir("$rootDir/openapi").withPropertyName('openapiSpecDir').withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-appNpmBuild.dependsOn(appNpmGenerate)
-appNpmBuild.dependsOn(syncPackageJsonVersion)
-appNpmTest.dependsOn(appNpmGenerate)
-appNpmTest.dependsOn(syncPackageJsonVersion)
+appNpmBuild.dependsOn(appNpmInstall, tasks.named('openApiGenerate'))
+appNpmTest.dependsOn(appNpmInstall, tasks.named('openApiGenerate'))
 assemble.dependsOn(appNpmBuild)

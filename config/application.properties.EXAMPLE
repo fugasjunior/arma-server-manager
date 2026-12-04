@@ -51,6 +51,11 @@ log.rotation.max-files=5
 log.rotation.max-size-mb=10
 
 ### Server config
+# Seconds a server gets to shut down gracefully after SIGTERM before it is killed.
+# Servers that exit sooner are not delayed.
+# Default: 60
+server.stop.grace-period-seconds=60
+
 # Additional mods to be activated when running the server that are not managed through the UI.
 # Comma separated list, such as: mod1,mod2,mod3. Can be left blank in most cases.
 additionalMods=
@@ -69,3 +74,20 @@ server.servlet.session.timeout=2h
 # Can limit the maximum size of scenario files that are uploaded through the UI.
 spring.servlet.multipart.max-file-size=100MB
 spring.servlet.multipart.max-request-size=100MB
+
+### Advanced (optional): single sign-on via OIDC — not needed for normal use
+# Lets users log in through your identity provider (Authentik, Keycloak, ...). Local login keeps
+# working. Full guide: docs/sso-oidc.md. Leave commented out to keep it disabled.
+# spring.security.oauth2.client.registration.oidc.client-id=
+# spring.security.oauth2.client.registration.oidc.client-secret=
+# spring.security.oauth2.client.registration.oidc.scope=openid,profile,email
+# spring.security.oauth2.client.registration.oidc.redirect-uri=https://asm.example.com/login/oauth2/code/oidc
+# spring.security.oauth2.client.provider.oidc.issuer-uri=https://auth.example.com/application/o/<app-slug>/
+# auth.oidc.display-name=SSO
+# auth.oidc.group-sync=true
+# auth.oidc.groups-claim=groups
+# auth.oidc.username-claim=preferred_username
+# server.forward-headers-strategy=framework
+# DANGER: disables username/password login entirely. Read the lockout notes in docs/sso-oidc.md first.
+# auth.local-login-enabled=false
+

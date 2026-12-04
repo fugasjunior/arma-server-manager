@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import {Page, Locator} from '@playwright/test';
 
 export class DashboardPage {
     constructor(private readonly page: Page) {}
@@ -24,11 +24,11 @@ export class DashboardPage {
     }
 
     async waitForInstallInProgress(type: string) {
-        await this.installStatus(type).locator('button[disabled]').waitFor({ state: 'visible', timeout: 10_000 });
+        await this.installStatus(type).locator('button[disabled]').waitFor({state: 'visible', timeout: 10_000});
     }
 
     async waitForInstallFinished(type: string) {
-        await this.installBtn(type).waitFor({ state: 'visible', timeout: 30_000 });
+        await this.installBtn(type).waitFor({state: 'visible', timeout: 30_000});
     }
 
     uninstallMenuBtn(type: string): Locator {
@@ -57,6 +57,6 @@ export class DashboardPage {
     }
 
     async waitForUninstalled(type: string) {
-        await this.uninstallMenuBtn(type).waitFor({ state: 'hidden', timeout: 10_000 });
+        await this.uninstallMenuBtn(type).waitFor({state: 'hidden', timeout: 10_000});
     }
 }

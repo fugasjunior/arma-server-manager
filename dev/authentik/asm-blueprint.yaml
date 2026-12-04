@@ -1,0 +1,75 @@
+# Applied automatically by docker-compose.authentik-dev.yml. Development only.
+version: 1
+metadata:
+  name: Arma Server Manager (dev)
+entries:
+  - model: authentik_core.group
+    id: group-asm-admins
+    identifiers:
+      name: asm-admins
+
+  - model: authentik_core.group
+    id: group-asm-operators
+    identifiers:
+      name: asm-operators
+
+  - model: authentik_core.user
+    identifiers:
+      username: alice
+    attrs:
+      name: Alice Admin
+      email: alice@example.com
+      password: alice
+      groups:
+        - !KeyOf group-asm-admins
+
+  - model: authentik_core.user
+    identifiers:
+      username: bob
+    attrs:
+      name: Bob Operator
+      email: bob@example.com
+      password: bob
+      groups:
+        - !KeyOf group-asm-operators
+
+  - model: authentik_core.user
+    identifiers:
+      username: carol
+    attrs:
+      name: Carol Nogroup
+      email: carol@example.com
+      password: carol
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider-asm
+    identifiers:
+      name: asm
+    attrs:
+      client_type: confidential
+      client_id: asm
+      client_secret: asm-dev-secret
+      grant_types:
+        - authorization_code
+        - refresh_token
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      redirect_uris:
+        - matching_mode: strict
+          url: http://localhost:8080/login/oauth2/code/oidc
+          redirect_uri_type: authorization
+        - matching_mode: strict
+          url: http://localhost:5173/login/oauth2/code/oidc
+          redirect_uri_type: authorization
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+
+  - model: authentik_core.application
+    identifiers:
+      slug: asm
+    attrs:
+      name: Arma Server Manager (dev)
+      provider: !KeyOf provider-asm

@@ -23,6 +23,7 @@ public class JpaUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username)
+                .filter(u -> u.getAuthSource() == AuthSource.LOCAL)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
         Set<SimpleGrantedAuthority> authorities = user.getPermissionCodes().stream()

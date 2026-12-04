@@ -37,7 +37,7 @@ import java.nio.file.Path
 class Arma3InstanceDataMigrationTask @Autowired constructor(
     private val serverRepository: ServerRepository,
     private val pathsFactory: PathsFactory,
-    private val arma3InstancePaths: Arma3InstancePaths
+    private val arma3InstancePaths: Arma3InstancePaths,
 ) {
 
     @EventListener(ApplicationReadyEvent::class)
@@ -119,7 +119,7 @@ class Arma3InstanceDataMigrationTask @Autowired constructor(
 
         val modBases = listOf(
             pathsFactory.getModsPath(ServerType.ARMA3),
-            pathsFactory.getLocalModsBasePath(ServerType.ARMA3)
+            pathsFactory.getLocalModsBasePath(ServerType.ARMA3),
         )
 
         for (modBase in modBases) {

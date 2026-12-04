@@ -1,7 +1,7 @@
 package cz.forgottenempire.servermanager.common
 
-import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server
 import cz.forgottenempire.servermanager.serverinstance.entities.ActiveModEntry
+import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server
 import org.apache.commons.io.FileUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,7 +19,7 @@ data class ProvidedKeyInfo(val name: String, val source: String) {
 @Component
 class Arma3KeyService @Autowired constructor(
     private val pathsFactory: PathsFactory,
-    private val arma3InstancePaths: Arma3InstancePaths
+    private val arma3InstancePaths: Arma3InstancePaths,
 ) {
 
     fun rebuildInstanceBikeys(server: Arma3Server) {

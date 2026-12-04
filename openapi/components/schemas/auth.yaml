@@ -1,0 +1,14 @@
+AuthConfigDto:
+  type: object
+  required: [localLoginEnabled, oidcEnabled]
+  properties:
+    localLoginEnabled:
+      type: boolean
+    oidcEnabled:
+      type: boolean
+    oidcDisplayName:
+      type: string
+      description: Label for the single sign-on button; present only when OIDC is enabled
+    oidcLoginUrl:
+      type: string
+      description: URL that starts the single sign-on flow (full page navigation); present only when OIDC is enabled

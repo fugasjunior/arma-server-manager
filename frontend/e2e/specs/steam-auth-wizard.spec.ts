@@ -1,11 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { getAuthenticatedPage, getAuthenticatedPageWithWizard } from '../fixtures/auth';
-import { createBackendHelper } from '../fixtures/backend';
-import { SteamAuthWizardPage } from '../pages/SteamAuthWizardPage';
-import { FRONTEND_URL as FRONTEND } from '../config';
+import {test, expect} from '@playwright/test';
+import {getAuthenticatedPage, getAuthenticatedPageWithWizard} from '../fixtures/auth';
+import {createBackendHelper} from '../fixtures/backend';
+import {SteamAuthWizardPage} from '../pages/SteamAuthWizardPage';
+import {FRONTEND_URL as FRONTEND} from '../config';
 
 test.describe('SteamAuthWizard', () => {
-    test('wizard is hidden when Steam auth is already configured', async ({ browser }) => {
+    test('wizard is hidden when Steam auth is already configured', async ({browser}) => {
         const backend = await createBackendHelper();
         await backend.reset(); // seeds fake Steam auth → isConfigured=true
         await backend.dispose();
@@ -16,9 +16,9 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('skip dismisses wizard and it stays hidden on reload', async ({ browser }) => {
+    test('skip dismisses wizard and it stays hidden on reload', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
+        await backend.reset({seedSteamAuth: false});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -33,9 +33,9 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('close (X) button dismisses wizard and it stays hidden on reload', async ({ browser }) => {
+    test('close (X) button dismisses wizard and it stays hidden on reload', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
+        await backend.reset({seedSteamAuth: false});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -50,10 +50,10 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('success without 2FA jumps straight to completion (no token step flicker)', async ({ browser }) => {
+    test('success without 2FA jumps straight to completion (no token step flicker)', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
-        await backend.scriptSteamAuthVerify({ result: 'SUCCESS' });
+        await backend.reset({seedSteamAuth: false});
+        await backend.scriptSteamAuthVerify({result: 'SUCCESS'});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -76,12 +76,12 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('EMAIL 2FA flow completes successfully', async ({ browser }) => {
+    test('EMAIL 2FA flow completes successfully', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
+        await backend.reset({seedSteamAuth: false});
         // First verify → CODE_REQUIRED EMAIL, second verify (with token) → SUCCESS
-        await backend.scriptSteamAuthVerify({ result: 'CODE_REQUIRED', authType: 'EMAIL' });
-        await backend.scriptSteamAuthVerify({ result: 'SUCCESS' });
+        await backend.scriptSteamAuthVerify({result: 'CODE_REQUIRED', authType: 'EMAIL'});
+        await backend.scriptSteamAuthVerify({result: 'SUCCESS'});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -105,10 +105,10 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('invalid credentials shows error and keeps form open', async ({ browser }) => {
+    test('invalid credentials shows error and keeps form open', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
-        await backend.scriptSteamAuthVerify({ result: 'INVALID_CREDENTIALS' });
+        await backend.reset({seedSteamAuth: false});
+        await backend.scriptSteamAuthVerify({result: 'INVALID_CREDENTIALS'});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -124,12 +124,12 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('MOBILE 2FA (TOTP) flow completes successfully', async ({ browser }) => {
+    test('MOBILE 2FA (TOTP) flow completes successfully', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
+        await backend.reset({seedSteamAuth: false});
         // First verify → CODE_REQUIRED MOBILE, second verify (with TOTP code) → SUCCESS
-        await backend.scriptSteamAuthVerify({ result: 'CODE_REQUIRED', authType: 'MOBILE' });
-        await backend.scriptSteamAuthVerify({ result: 'SUCCESS' });
+        await backend.scriptSteamAuthVerify({result: 'CODE_REQUIRED', authType: 'MOBILE'});
+        await backend.scriptSteamAuthVerify({result: 'SUCCESS'});
         await backend.dispose();
 
         const page = await getAuthenticatedPageWithWizard(browser);
@@ -153,9 +153,9 @@ test.describe('SteamAuthWizard', () => {
         await page.close();
     });
 
-    test('re-run wizard button on Settings page reopens wizard', async ({ browser }) => {
+    test('re-run wizard button on Settings page reopens wizard', async ({browser}) => {
         const backend = await createBackendHelper();
-        await backend.reset({ seedSteamAuth: false });
+        await backend.reset({seedSteamAuth: false});
         await backend.dispose();
 
         // Use authenticated page WITH wizardCompleted already set (wizard bypassed on login)

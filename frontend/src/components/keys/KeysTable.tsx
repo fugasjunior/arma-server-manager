@@ -1,71 +1,68 @@
 import {ChangeEvent, ChangeEventHandler, MouseEventHandler} from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
-import {humanFileSize} from "../../util/util";
-import {EnhancedTable, EnhancedTableHeadCell} from "../../UI/EnhancedTable/EnhancedTable.tsx";
-import {KeysTableToolbar} from "./KeysTableToolbar.tsx";
-import {Arma3KeyDto} from "../../api/generated";
+import {humanFileSize} from '../../util/util';
+import {EnhancedTable, EnhancedTableHeadCell} from '../../UI/EnhancedTable/EnhancedTable.tsx';
+import {KeysTableToolbar} from './KeysTableToolbar.tsx';
+import {Arma3KeyDto} from '../../api/generated';
 
 const headCells: Array<EnhancedTableHeadCell> = [
     {
-        id: "name",
-        label: "Name",
-        searchable: true
+        id: 'name',
+        label: 'Name',
+        searchable: true,
     },
     {
-        id: "fileSize",
-        label: "File size",
-        type: "numeric"
+        id: 'fileSize',
+        label: 'File size',
+        type: 'numeric',
     },
     {
-        id: "createdOn",
-        label: "Uploaded on",
-        type: "date"
+        id: 'createdOn',
+        label: 'Uploaded on',
+        type: 'date',
     },
 ];
 
 type KeysTableProps = {
-    rows: Array<Arma3KeyDto>,
-    selectedKeyIds: Array<string>,
-    onDeleteClicked: MouseEventHandler,
-    onRowClick: (rowId: number | string) => void,
-    onSelectAllRowsClick: (event: ChangeEvent<HTMLInputElement>) => void,
-    onFileChange: ChangeEventHandler,
-    uploadInProgress: boolean,
-    disabled?: boolean
-}
+    rows: Array<Arma3KeyDto>;
+    selectedKeyIds: Array<string>;
+    onDeleteClicked: MouseEventHandler;
+    onRowClick: (rowId: number | string) => void;
+    onSelectAllRowsClick: (event: ChangeEvent<HTMLInputElement>) => void;
+    onFileChange: ChangeEventHandler;
+    uploadInProgress: boolean;
+    disabled?: boolean;
+};
 
-export const KeysTable = (
-    {
-        rows,
-        selectedKeyIds,
-        onDeleteClicked,
-        onRowClick,
-        onSelectAllRowsClick,
-        onFileChange,
-        uploadInProgress,
-        disabled = false
-    }: KeysTableProps
-) => {
-
+export const KeysTable = ({
+    rows,
+    selectedKeyIds,
+    onDeleteClicked,
+    onRowClick,
+    onSelectAllRowsClick,
+    onFileChange,
+    uploadInProgress,
+    disabled = false,
+}: KeysTableProps) => {
     const getRows = () => {
-        return rows.map(keyDto => ({
-            id: keyDto.name ?? "",
+        return rows.map((keyDto) => ({
+            id: keyDto.name ?? '',
             cells: [
                 {
-                    id: "name",
-                    value: keyDto.name ?? "",
+                    id: 'name',
+                    value: keyDto.name ?? '',
                 },
                 {
-                    id: "fileSize",
+                    id: 'fileSize',
                     value: keyDto.fileSize ?? 0,
-                    displayValue: humanFileSize(keyDto.fileSize ?? 0)
+                    displayValue: humanFileSize(keyDto.fileSize ?? 0),
                 },
                 {
-                    id: "createdOn",
-                    value: keyDto.createdOn ? new Date(keyDto.createdOn) : new Date()
+                    id: 'createdOn',
+                    value: keyDto.createdOn ? new Date(keyDto.createdOn) : new Date(),
                 },
-            ]
+            ],
         }));
     };
 

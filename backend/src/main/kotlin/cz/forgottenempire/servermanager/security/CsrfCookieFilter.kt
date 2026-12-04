@@ -16,7 +16,7 @@ class CsrfCookieFilter : OncePerRequestFilter() {
     override fun doFilterInternal(
         request: HttpServletRequest,
         response: HttpServletResponse,
-        filterChain: FilterChain
+        filterChain: FilterChain,
     ) {
         val csrfToken = request.getAttribute(CsrfToken::class.java.name)
         if (csrfToken is CsrfToken) {

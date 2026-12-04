@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { getAuthenticatedPage } from '../fixtures/auth';
-import { DashboardPage } from '../pages/DashboardPage';
-import { createBackendHelper } from '../fixtures/backend';
+import {test, expect} from '@playwright/test';
+import {getAuthenticatedPage} from '../fixtures/auth';
+import {DashboardPage} from '../pages/DashboardPage';
+import {createBackendHelper} from '../fixtures/backend';
 
 test.beforeEach(async () => {
     const backend = await createBackendHelper();
@@ -9,10 +9,10 @@ test.beforeEach(async () => {
     await backend.dispose();
 });
 
-test('install Arma3 server transitions from idle to in-progress then finishes', async ({ browser }) => {
+test('install Arma3 server transitions from idle to in-progress then finishes', async ({browser}) => {
     const backend = await createBackendHelper();
     // Script steamcmd to stay alive so the frontend can observe the in-progress state
-    await backend.scriptSteamCmd({ alive: true, exitCode: 0, output: '' });
+    await backend.scriptSteamCmd({alive: true, exitCode: 0, output: ''});
     await backend.dispose();
 
     const page = await getAuthenticatedPage(browser);
@@ -38,7 +38,7 @@ test('install Arma3 server transitions from idle to in-progress then finishes', 
     await page.close();
 });
 
-test('failed installation shows error state on the card', async ({ browser }) => {
+test('failed installation shows error state on the card', async ({browser}) => {
     const backend = await createBackendHelper();
     await backend.scriptSteamCmdFailure();
     await backend.dispose();
@@ -50,7 +50,7 @@ test('failed installation shows error state on the card', async ({ browser }) =>
     await dashboard.triggerInstall('ARMA3');
 
     // Wait for error button to appear (red "Retry Install" / "Retry Update")
-    await expect(dashboard.installBtn('ARMA3')).toHaveClass(/MuiButton-colorError/, { timeout: 30_000 });
+    await expect(dashboard.installBtn('ARMA3')).toHaveClass(/MuiButton-colorError/, {timeout: 30_000});
 
     await page.close();
 });

@@ -5,8 +5,8 @@ import cz.forgottenempire.servermanager.common.ProcessFactory
 import cz.forgottenempire.servermanager.steamauth.SteamAuthService
 import cz.forgottenempire.servermanager.steamauth.SteamLoginService
 import cz.forgottenempire.servermanager.steamauth.SteamSessionStatusHolder
-import org.springframework.context.annotation.Lazy
 import org.slf4j.LoggerFactory
+import org.springframework.context.annotation.Lazy
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.io.BufferedReader
@@ -21,7 +21,7 @@ class SteamSessionProbeService(
     @Lazy private val steamCmdService: SteamCmdService,
     private val sessionStatusHolder: SteamSessionStatusHolder,
     private val processFactory: ProcessFactory,
-    private val pathsFactory: PathsFactory
+    private val pathsFactory: PathsFactory,
 ) {
     @Scheduled(fixedDelay = 15 * 60 * 1000)
     fun probe() {

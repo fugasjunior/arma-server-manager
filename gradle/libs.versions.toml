@@ -1,0 +1,36 @@
+[versions]
+kotlin = "2.4.21"
+lombok = "1.18.48"
+mapstruct = "1.6.3"
+spring-boot = "4.2.0"
+testcontainers = "1.21.4"
+
+[libraries]
+# Versions of Spring Boot starters and other Boot-managed dependencies come from the Boot BOM
+agql-source-query = "com.ibasco.agql:agql-source-query:1.2.2"
+commons-io = "commons-io:commons-io:2.22.0"
+guava = "com.google.guava:guava:33.8.0-jre"
+jsoup = "org.jsoup:jsoup:1.24.1"
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+swagger-annotations = "io.swagger.core.v3:swagger-annotations:3.0.0"
+
+assertj-core = "org.assertj:assertj-core:3.27.7"
+awaitility = "org.awaitility:awaitility:4.3.0"
+mock-oauth2-server = "no.nav.security:mock-oauth2-server:7.0.2"
+testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers" }
+testcontainers-mysql = { module = "org.testcontainers:mysql", version.ref = "testcontainers" }
+wiremock-standalone = "org.wiremock:wiremock-standalone:3.13.2"
+
+[plugins]
+flyway = { id = "org.flywaydb.flyway", version = "13.13.0" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-lombok = { id = "org.jetbrains.kotlin.plugin.lombok", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+node = { id = "com.github.node-gradle.node", version = "7.1.0" }
+openapi-generator = { id = "org.openapi.generator", version = "7.28.0" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
+spotless = { id = "com.diffplug.spotless", version = "8.12.0" }

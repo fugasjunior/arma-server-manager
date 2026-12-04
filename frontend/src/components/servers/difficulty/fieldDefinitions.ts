@@ -8,7 +8,7 @@ export const BOOLEAN_FIELDS = [
     {name: 'difficultySettings.vonID', label: 'VON ID'},
     {name: 'difficultySettings.mapContent', label: 'Extended map content'},
     {name: 'difficultySettings.autoReport', label: 'Auto report'},
-    {name: 'difficultySettings.cameraShake', label: 'Camera shake'}
+    {name: 'difficultySettings.cameraShake', label: 'Camera shake'},
 ];
 
 export const THREE_STATE_FLAG_FIELDS = [
@@ -17,64 +17,64 @@ export const THREE_STATE_FLAG_FIELDS = [
         label: 'Group indicators',
         onLabel: 'Always',
         middleLabel: 'Limited distance',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.friendlyTags',
         label: 'Friendly tags',
         onLabel: 'Always',
         middleLabel: 'Limited distance',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.enemyTags',
         label: 'Enemy tags',
         onLabel: 'Always',
         middleLabel: 'Limited distance',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.detectedMines',
         label: 'Detected mines',
         onLabel: 'Always',
         middleLabel: 'Limited distance',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.commands',
         label: 'Commands',
         onLabel: 'Always',
         middleLabel: 'Fade out',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.waypoints',
         label: 'Waypoints',
         onLabel: 'Always',
         middleLabel: 'Fade out',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.weaponInfo',
         label: 'Weapon info',
         onLabel: 'Always',
         middleLabel: 'Fade out',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.stanceIndicator',
         label: 'Stance indicator',
         onLabel: 'Always',
         middleLabel: 'Fade out',
-        offLabel: 'Never'
+        offLabel: 'Never',
     },
     {
         name: 'difficultySettings.thirdPersonView',
         label: 'Third person view',
         onLabel: 'Vehicles only',
         middleLabel: 'Enabled',
-        offLabel: 'Disabled'
-    }
+        offLabel: 'Disabled',
+    },
 ];
 
 export const FOUR_STATE_FLAG_FIELDS = [

@@ -1,33 +1,33 @@
-import {ChangeEvent, useState} from "react";
-import {Box, Button, Modal, Tooltip} from "@mui/material";
-import {ServerDto, ServerInstanceInfoDto} from "../../api/generated";
-import {keysApi} from "../../api/client";
-import {toast} from "react-toastify";
-import {KeysTable} from "../keys/KeysTable";
-import {ActiveKeysTable} from "../keys/ActiveKeysTable";
-import {useServerKeys} from "../../hooks/queries/useServerKeys";
-import {useServerProvidedKeys} from "../../hooks/queries/useServerProvidedKeys";
-import {useQueryClient} from "@tanstack/react-query";
-import {queryKeys} from "../../api/queryKeys";
-import KeyIcon from "@mui/icons-material/Key";
+import {ChangeEvent, useState} from 'react';
+import {Box, Button, Modal, Tooltip} from '@mui/material';
+import {ServerDto, ServerInstanceInfoDto} from '../../api/generated';
+import {keysApi} from '../../api/client';
+import {toast} from 'react-toastify';
+import {KeysTable} from '../keys/KeysTable';
+import {ActiveKeysTable} from '../keys/ActiveKeysTable';
+import {useServerKeys} from '../../hooks/queries/useServerKeys';
+import {useServerProvidedKeys} from '../../hooks/queries/useServerProvidedKeys';
+import {useQueryClient} from '@tanstack/react-query';
+import {queryKeys} from '../../api/queryKeys';
+import KeyIcon from '@mui/icons-material/Key';
 
 const modalStyle = {
-    position: "absolute" as const,
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: "80%",
-    maxHeight: "90vh",
-    overflow: "auto",
-    bgcolor: "background.paper",
+    position: 'absolute' as const,
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    width: '80%',
+    maxHeight: '90vh',
+    overflow: 'auto',
+    bgcolor: 'background.paper',
     boxShadow: 24,
     borderRadius: 1,
 };
 
 type Arma3BikeysControlProps = {
-    server: ServerDto,
-    status: ServerInstanceInfoDto | null
-}
+    server: ServerDto;
+    status: ServerInstanceInfoDto | null;
+};
 
 const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
     const queryClient = useQueryClient();
@@ -58,7 +58,7 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
         try {
             setUploadInProgress(true);
             await keysApi.uploadServerKeys({id: serverId, file: Array.from(e.target.files)});
-            toast.success("Bikey(s) successfully uploaded");
+            toast.success('Bikey(s) successfully uploaded');
             await queryClient.invalidateQueries({queryKey: queryKeys.serverKeys(serverId)});
         } catch (ex: any) {
             console.error(ex);
@@ -71,25 +71,25 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
             for (const name of selected) {
                 await keysApi.deleteServerKey({id: serverId, name});
             }
-            toast.success("Bikey(s) deleted successfully");
+            toast.success('Bikey(s) deleted successfully');
             setSelected([]);
             await queryClient.invalidateQueries({queryKey: queryKeys.serverKeys(serverId)});
         } catch (e) {
             console.error(e);
-            toast.error("Error deleting bikeys");
+            toast.error('Error deleting bikeys');
         }
     };
 
     const handleSelectAllClick = (event: ChangeEvent<HTMLInputElement>) => {
         if (event.target.checked) {
-            setSelected(keys.map((k) => k.name ?? "").filter(Boolean));
+            setSelected(keys.map((k) => k.name ?? '').filter(Boolean));
             return;
         }
         setSelected([]);
     };
 
     const handleRowClick = (id: string | number) => {
-        if (typeof id !== "string") return;
+        if (typeof id !== 'string') return;
 
         const selectedIndex = selected.indexOf(id);
         let newSelected: Array<string> = [];
@@ -101,10 +101,7 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
         } else if (selectedIndex === selected.length - 1) {
             newSelected = newSelected.concat(selected.slice(0, -1));
         } else if (selectedIndex > 0) {
-            newSelected = newSelected.concat(
-                selected.slice(0, selectedIndex),
-                selected.slice(selectedIndex + 1),
-            );
+            newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1));
         }
 
         setSelected(newSelected);
@@ -112,8 +109,8 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
 
     return (
         <>
-            <Tooltip title={serverRunning ? "Changes apply on next server start" : ""}>
-                <Button onClick={handleOpen} startIcon={<KeyIcon/>} variant="outlined">
+            <Tooltip title={serverRunning ? 'Changes apply on next server start' : ''}>
+                <Button onClick={handleOpen} startIcon={<KeyIcon />} variant="outlined">
                     Bikeys
                 </Button>
             </Tooltip>
@@ -129,7 +126,7 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
                         uploadInProgress={uploadInProgress}
                         disabled={serverRunning}
                     />
-                    <ActiveKeysTable rows={modKeys}/>
+                    <ActiveKeysTable rows={modKeys} />
                 </Box>
             </Modal>
         </>

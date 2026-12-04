@@ -2,6 +2,7 @@ package cz.forgottenempire.servermanager.keymgmt
 
 import cz.forgottenempire.servermanager.api.model.Arma3KeyDto
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths
+import cz.forgottenempire.servermanager.common.SafePaths
 import org.apache.commons.io.FileUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,7 +20,7 @@ import java.time.ZoneId
 @Service
 class BiKeyService @Autowired constructor(
     private val arma3InstancePaths: Arma3InstancePaths,
-    private val biKeyValidator: BiKeyValidator
+    private val biKeyValidator: BiKeyValidator,
 ) {
 
     fun listKeys(serverId: Long): List<Arma3KeyDto> {
@@ -49,7 +50,7 @@ class BiKeyService @Autowired constructor(
         val fileName = UriUtils.decode(file.originalFilename!!, Charset.defaultCharset())
         log.info("Handling bikey upload {} (size {}) for server {}", fileName, file.size, serverId)
         try {
-            file.transferTo(dir.resolve(fileName).toFile())
+            file.transferTo(SafePaths.resolveChild(dir, fileName).toFile())
             log.info("Successfully uploaded bikey {} for server {}", fileName, serverId)
         } catch (e: IOException) {
             log.error("Could not upload bikey {} for server {}", fileName, serverId, e)
@@ -58,8 +59,10 @@ class BiKeyService @Autowired constructor(
     }
 
     fun deleteKey(serverId: Long, name: String): Boolean {
-        val path = arma3InstancePaths.getInstanceCustomBikeysPath(serverId)
-            .resolve(UriUtils.decode(name, Charset.defaultCharset()))
+        val path = SafePaths.resolveChild(
+            arma3InstancePaths.getInstanceCustomBikeysPath(serverId),
+            UriUtils.decode(name, Charset.defaultCharset()),
+        )
         return try {
             Files.delete(path)
             log.info("Deleted bikey {} for server {}", name, serverId)

@@ -1,12 +1,15 @@
 package cz.forgottenempire.servermanager.journey
 
 import com.jayway.jsonpath.JsonPath
+import cz.forgottenempire.servermanager.common.Arma3InstancePaths
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import cz.forgottenempire.servermanager.support.dsl.Builders
 import cz.forgottenempire.servermanager.support.fakes.FakeProcess
+import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -17,6 +20,9 @@ import java.nio.file.Files
  * Endpoints: GET/POST /api/server/{id}/scenarios and GET/DELETE /api/server/{id}/scenarios/{name}.
  */
 class ServerScenarioJourneyTest : AbstractIntegrationTest() {
+
+    @Autowired
+    private lateinit var arma3InstancePaths: Arma3InstancePaths
 
     @Test
     fun `scenario uploadListDownloadDelete happyPath`() {
@@ -125,6 +131,22 @@ class ServerScenarioJourneyTest : AbstractIntegrationTest() {
     }
 
     @Test
+    fun `scenario upload withPathTraversalFilename returns 400 and writes nothing outside missions dir`() {
+        val serverId = createAndStartServer(2740)
+        val missionsDir = arma3InstancePaths.getInstanceMpmissionsPath(serverId.toLong())
+
+        try {
+            listOf("../escaped.pbo", "..%2Fescaped.pbo").forEach { name ->
+                uploadPbo(serverId, name).andExpect(status().isBadRequest)
+            }
+
+            assertThat(missionsDir.resolveSibling("escaped.pbo")).doesNotExist()
+        } finally {
+            stopAndDeleteServer(serverId)
+        }
+    }
+
+    @Test
     fun `scenario nonExistentServer returns 404`() {
         api().get("/api/server/999999/scenarios")
             .andExpect(status().isNotFound)
@@ -150,12 +172,11 @@ class ServerScenarioJourneyTest : AbstractIntegrationTest() {
         api().delete("/api/server/$serverId")
     }
 
-    private fun uploadPbo(serverId: Int, pboName: String) =
-        api().multipartPost(
-            "/api/server/$serverId/scenarios",
-            "file",
-            pboName,
-            "FAKEPBODATA".toByteArray(),
-            MediaType.APPLICATION_OCTET_STREAM_VALUE
-        )
+    private fun uploadPbo(serverId: Int, pboName: String) = api().multipartPost(
+        "/api/server/$serverId/scenarios",
+        "file",
+        pboName,
+        "FAKEPBODATA".toByteArray(),
+        MediaType.APPLICATION_OCTET_STREAM_VALUE,
+    )
 }

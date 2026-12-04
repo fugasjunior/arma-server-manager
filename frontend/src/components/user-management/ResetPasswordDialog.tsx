@@ -1,9 +1,9 @@
-import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
-import {useState, useEffect} from "react";
-import {useMutation} from "@tanstack/react-query";
-import {usersApi} from "../../api/client";
-import {toast} from "react-toastify";
-import {UserDto} from "../../api/generated";
+import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from '@mui/material';
+import {useState, useEffect} from 'react';
+import {useMutation} from '@tanstack/react-query';
+import {usersApi} from '../../api/client';
+import {toast} from 'react-toastify';
+import {UserDto} from '../../api/generated';
 
 type ResetPasswordDialogProps = {
     open: boolean;
@@ -12,11 +12,11 @@ type ResetPasswordDialogProps = {
 };
 
 export default function ResetPasswordDialog({open, user, onClose}: ResetPasswordDialogProps) {
-    const [resetPassword, setResetPassword] = useState("");
+    const [resetPassword, setResetPassword] = useState('');
 
     useEffect(() => {
         if (!open) {
-            setResetPassword("");
+            setResetPassword('');
         }
     }, [open]);
 
@@ -24,9 +24,9 @@ export default function ResetPasswordDialog({open, user, onClose}: ResetPassword
         mutationFn: ({id, password}: {id: number; password: string}) =>
             usersApi.resetUserPassword({id, changePasswordRequest: {newPassword: password}}),
         onSuccess: () => {
-            toast.success("Password reset.");
+            toast.success('Password reset.');
             onClose();
-            setResetPassword("");
+            setResetPassword('');
         },
     });
 
@@ -43,7 +43,7 @@ export default function ResetPasswordDialog({open, user, onClose}: ResetPassword
                     label="New password"
                     type="password"
                     value={resetPassword}
-                    onChange={e => setResetPassword(e.target.value)}
+                    onChange={(e) => setResetPassword(e.target.value)}
                     fullWidth
                     size="small"
                     sx={{mt: 1}}
@@ -51,7 +51,9 @@ export default function ResetPasswordDialog({open, user, onClose}: ResetPassword
                 />
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} disabled={resetPasswordMutation.isPending}>Cancel</Button>
+                <Button onClick={onClose} disabled={resetPasswordMutation.isPending}>
+                    Cancel
+                </Button>
                 <Button
                     variant="contained"
                     onClick={handleReset}

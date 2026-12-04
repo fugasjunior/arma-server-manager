@@ -26,6 +26,31 @@ class AdditionalServerInstanceInfoRepositoryUnitTest {
     }
 
     @Test
+    void whenReplaceWithExpectedCurrentInfo_thenInfoIsReplaced() {
+        AdditionalServerInstanceInfo current = createInstanceInfo(1L);
+        AdditionalServerInstanceInfo replacement = new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null);
+        repository.storeServerInstanceInfo(1L, current);
+
+        boolean replaced = repository.replaceServerInstanceInfo(1L, current, replacement);
+
+        assertThat(replaced).isTrue();
+        assertThat(repository.getServerInstanceInfo(1L)).isEqualTo(replacement);
+    }
+
+    @Test
+    void whenReplaceWithStaleInfo_thenCurrentInfoIsKept() {
+        AdditionalServerInstanceInfo stale = createInstanceInfo(1L);
+        AdditionalServerInstanceInfo current = new AdditionalServerInstanceInfo(1L, false, ServerStatus.STOPPING, null, null);
+        repository.storeServerInstanceInfo(1L, current);
+
+        boolean replaced = repository.replaceServerInstanceInfo(1L, stale,
+                new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null));
+
+        assertThat(replaced).isFalse();
+        assertThat(repository.getServerInstanceInfo(1L)).isEqualTo(current);
+    }
+
+    @Test
     void whenGetNonSavedServersInstanceInfo_thenNewEmptyInstanceStatusIsReturned() {
         AdditionalServerInstanceInfo storedInstanceInfo = repository.getServerInstanceInfo(1L);
 

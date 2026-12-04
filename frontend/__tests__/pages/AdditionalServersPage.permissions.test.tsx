@@ -1,8 +1,8 @@
 import React from 'react';
 import {screen} from '@testing-library/react';
 
-jest.mock('../../src/api/client', () => ({}));
-jest.mock('../../src/config', () => ({
+vi.mock('../../src/api/client', () => ({}));
+vi.mock('../../src/config', () => ({
     __esModule: true,
     default: {
         apiUrl: '/api',
@@ -10,9 +10,8 @@ jest.mock('../../src/config', () => ({
         version: 'test',
     },
 }));
-jest.mock('../../src/hooks/queries/useAdditionalServers');
+vi.mock('../../src/hooks/queries/useAdditionalServers');
 
-import '@testing-library/jest-dom';
 import AdditionalServersPage from '../../src/pages/AdditionalServersPage';
 import {AdditionalServerDto} from '../../src/api/generated';
 import renderWithPermissions from '../helpers/renderWithPermissions';
@@ -27,96 +26,78 @@ const mockServer: AdditionalServerDto = {
 };
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('AdditionalServersPage permissions', () => {
     it('does not poll API without ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            [],
-        );
+        renderWithPermissions(<AdditionalServersPage />, []);
 
         expect(mockUseAdditionalServers).toHaveBeenCalledWith({enabled: false});
     });
 
     it('polls API with ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(mockUseAdditionalServers).toHaveBeenCalledWith({enabled: true});
     });
 
     it('hides server list without ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            [],
-        );
+        renderWithPermissions(<AdditionalServersPage />, []);
 
         expect(screen.queryByText('Minecraft Server')).not.toBeInTheDocument();
     });
 
     it('shows server list with ADDITIONAL_SERVER_VIEW', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.getByText('Minecraft Server')).toBeInTheDocument();
     });
 
     it('hides Stop button without ADDITIONAL_SERVER_OPERATE', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.queryByRole('button', {name: 'Stop'})).not.toBeInTheDocument();
     });
 
     it('shows Stop button with ADDITIONAL_SERVER_OPERATE', () => {
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [mockServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
 
         expect(screen.getByRole('button', {name: 'Stop'})).toBeInTheDocument();
     });
@@ -128,16 +109,13 @@ describe('AdditionalServersPage permissions', () => {
             alive: false,
         };
 
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [notStartedServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
 
         expect(screen.queryByRole('button', {name: 'Start'})).not.toBeInTheDocument();
     });
@@ -149,16 +127,13 @@ describe('AdditionalServersPage permissions', () => {
             alive: false,
         };
 
-        const mockUseAdditionalServers = jest.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
             data: [notStartedServer],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <AdditionalServersPage/>,
-            ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE'],
-        );
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
 
         expect(screen.getByRole('button', {name: 'Start'})).toBeInTheDocument();
     });

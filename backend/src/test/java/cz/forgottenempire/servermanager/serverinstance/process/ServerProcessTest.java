@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.serverinstance.process;
 import cz.forgottenempire.servermanager.common.Arma3InstancePaths;
 import cz.forgottenempire.servermanager.common.Arma3KeyService;
 import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerStatus;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.serverinstance.ServerConfig;
@@ -10,6 +11,7 @@ import cz.forgottenempire.servermanager.serverinstance.ServerInstanceInfo;
 import cz.forgottenempire.servermanager.serverinstance.LogFile;
 import cz.forgottenempire.servermanager.serverinstance.ServerLaunchContext;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
+import cz.forgottenempire.servermanager.support.fakes.DeferringServerLifecycleExecutor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.view.freemarker.FreeMarkerConfigurer;
@@ -20,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -35,6 +38,8 @@ class ServerProcessTest {
     private File executable;
     private ServerProcessCreator processCreator;
     private Process process;
+    private ProcessStopper processStopper;
+    private DeferringServerLifecycleExecutor lifecycleExecutor;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -61,7 +66,10 @@ class ServerProcessTest {
                 mock(Arma3KeyService.class, withSettings().stubOnly()),
                 mock(FreeMarkerConfigurer.class, withSettings().stubOnly()));
 
-        serverProcess = new ServerProcess(SERVER_ID, processCreator, launchContext, 5);
+        processStopper = mock(ProcessStopper.class);
+        lifecycleExecutor = new DeferringServerLifecycleExecutor();
+        serverProcess = new ServerProcess(SERVER_ID, processCreator, launchContext, 5, processStopper,
+                lifecycleExecutor);
     }
 
     @Test
@@ -123,29 +131,87 @@ class ServerProcessTest {
     }
 
     @Test
-    void stop_whenServerIsRunning_thenProcessIsDestroyed() {
+    void stopInBackground_whenServerIsRunning_thenStoppingUntilBackgroundStopCompletes() {
         serverProcess.start(server);
         when(process.isAlive()).thenReturn(true);
+        stopperEndsProcess();
 
-        serverProcess.stop();
+        serverProcess.stopInBackground();
 
-        verify(process).destroy();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.STOPPING);
+        verifyNoInteractions(processStopper);
+
+        lifecycleExecutor.runPending();
+
+        verify(processStopper).stop(process);
+        assertThat(serverProcess.isStopping()).isFalse();
+        assertThat(serverProcess.isAlive()).isFalse();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.OFF);
+    }
+
+    @Test
+    void stopInBackground_whenAlreadyStopping_thenProcessIsStoppedOnce() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        stopperEndsProcess();
+
+        serverProcess.stopInBackground();
+        serverProcess.stopInBackground();
+        lifecycleExecutor.runPending();
+
+        verify(processStopper, times(1)).stop(process);
+    }
+
+    @Test
+    void stop_whenStoppingFailsAndProcessStillAlive_thenServerIsErroredAndStopCanBeRetried() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        doThrow(new IllegalStateException("stop failed")).when(processStopper).stop(process);
+
+        assertThatThrownBy(() -> serverProcess.stop()).isInstanceOf(IllegalStateException.class);
+
+        assertThat(serverProcess.isStopping()).isFalse();
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.ERROR);
+
+        assertThatThrownBy(() -> serverProcess.stop()).isInstanceOf(IllegalStateException.class);
+        verify(processStopper, times(2)).stop(process);
+    }
+
+    @Test
+    void restart_whenStartFails_thenServerIsErrored() {
+        when(server.getConfigFiles(any())).thenThrow(new IllegalStateException("config generation failed"));
+
+        assertThatThrownBy(() -> serverProcess.restart(server)).isInstanceOf(IllegalStateException.class);
+
+        assertThat(serverProcess.getInstanceInfo().getStatus()).isEqualTo(ServerStatus.ERROR);
+    }
+
+    @Test
+    void markCrashed_whenStopping_thenIgnored() {
+        serverProcess.start(server);
+        when(process.isAlive()).thenReturn(true);
+        serverProcess.stopInBackground();
+
+        serverProcess.markCrashed();
+
+        assertThat(serverProcess.isStopping()).isTrue();
     }
 
     @Test
     void stop_whenProcessDoesNotExist_thenNoActionIsTaken() {
         serverProcess.stop();
 
-        verifyNoInteractions(process);
+        verifyNoInteractions(process, processStopper);
     }
 
     @Test
     void stop_whenProcessIsNotAlive_thenNoActionIsTaken() {
         serverProcess.start(server);
-        verify(process).pid();
         when(process.isAlive()).thenReturn(false);
 
-        verifyNoMoreInteractions(process);
+        serverProcess.stop();
+
+        verifyNoInteractions(processStopper);
     }
 
     @Test
@@ -192,5 +258,12 @@ class ServerProcessTest {
         assertThat(instanceInfo).isNotNull();
         assertThat(instanceInfo.getStartedAt()).isNull();
         assertThat(instanceInfo.getMaxPlayers()).isZero();
+    }
+
+    private void stopperEndsProcess() {
+        doAnswer(invocation -> {
+            when(process.isAlive()).thenReturn(false);
+            return null;
+        }).when(processStopper).stop(process);
     }
 }

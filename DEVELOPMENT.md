@@ -7,7 +7,7 @@ This guide will help you set up the Arma Server Manager project for development.
 The project consists of two main components:
 
 - **Backend**: Spring Boot application (Java 25 + Kotlin 2.3.21, mixed)
-- **Frontend**: React application with TypeScript, Vite, and Jest
+- **Frontend**: React application with TypeScript, Vite, and Vitest
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ cp .env.EXAMPLE .env
 Start the database using Docker Compose:
 
 ```bash
-docker-compose -f docker-compose.yml up -d db adminer
+docker compose -f docker-compose.dev.yml up -d
 ```
 
 This will start:
@@ -73,13 +73,13 @@ You can run the backend using Gradle:
 
 ```bash
 # On Windows
-.\gradlew.bat bootRun -DskipFrontendBuild=true
+.\gradlew.bat bootRun -PskipFrontendBuild=true
 
 # On Linux/macOS
-./gradlew bootRun -DskipFrontendBuild=true
+./gradlew bootRun -PskipFrontendBuild=true
 ```
 
-The `-DskipFrontendBuild=true` flag prevents the backend build from also building the frontend, which is useful during development.
+The `-PskipFrontendBuild=true` flag prevents the backend build from also building the frontend, which is useful during development.
 
 ### 4. Frontend Setup
 
@@ -90,7 +90,7 @@ cd frontend
 npm install
 
 # Generate TypeScript API client from openapi/openapi.yaml (required before first run)
-npm run generate
+../gradlew :frontend:openApiGenerate   # Windows: ..\gradlew.bat :frontend:openApiGenerate
 
 # Start the development server
 npm run dev
@@ -98,7 +98,7 @@ npm run dev
 
 The frontend development server will start on http://localhost:5173 and will proxy API requests to the backend.
 
-> **Note:** The generated client in `src/api/generated/` is gitignored. Run `npm run generate` again whenever
+> **Note:** The generated client in `src/api/generated/` is gitignored. Run the generate command again whenever
 > `openapi/openapi.yaml` changes.
 
 ## Development Workflow
@@ -147,13 +147,12 @@ The resulting JAR file will be in `backend/build/libs/`.
 
 ## Docker Development
 
-You can also use Docker for the entire development environment:
-
-1. Uncomment the `armaservermanager` service in `docker-compose-dev.yml`
-2. Build and start all services:
+To run the app itself as a container, build the image and boot it against a throwaway MySQL with the same
+script CI uses (set `SMOKE_PORT` if port 8080 is taken, e.g. by a running backend):
 
 ```bash
-docker-compose -f docker-compose-dev.yml up --build
+docker build -t armaservermanager:local .
+.github/scripts/smoke-test-image.sh armaservermanager:local
 ```
 
 ## Troubleshooting

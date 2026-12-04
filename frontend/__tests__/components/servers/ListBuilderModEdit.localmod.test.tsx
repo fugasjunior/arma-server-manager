@@ -1,6 +1,5 @@
 import React from 'react';
 import {screen, fireEvent, waitFor} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import ListBuilderModEdit from '../../../src/components/servers/ListBuilderModEdit';
 import {useServer} from '../../../src/hooks/queries/useServer';
 import {useMods} from '../../../src/hooks/queries/useMods';
@@ -9,19 +8,19 @@ import {usePresets} from '../../../src/hooks/queries/usePresets';
 import {ServerDto, ServerType} from '../../../src/api/generated';
 import renderWithPermissions from '../../helpers/renderWithPermissions';
 
-jest.mock('../../../src/hooks/queries/useServer');
-jest.mock('../../../src/hooks/queries/useMods');
-jest.mock('../../../src/hooks/queries/useLocalMods');
-jest.mock('../../../src/hooks/queries/usePresets');
-jest.mock('../../../src/api/client', () => ({
-    serversApi: {updateServer: jest.fn().mockResolvedValue({data: {}})},
+vi.mock('../../../src/hooks/queries/useServer');
+vi.mock('../../../src/hooks/queries/useMods');
+vi.mock('../../../src/hooks/queries/useLocalMods');
+vi.mock('../../../src/hooks/queries/usePresets');
+vi.mock('../../../src/api/client', () => ({
+    serversApi: {updateServer: vi.fn().mockResolvedValue({data: {}})},
 }));
-jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn()}}));
+vi.mock('react-toastify', () => ({toast: {success: vi.fn(), error: vi.fn()}}));
 
-const mockUseServer = jest.mocked(useServer);
-const mockUseMods = jest.mocked(useMods);
-const mockUseLocalMods = jest.mocked(useLocalMods);
-const mockUsePresets = jest.mocked(usePresets);
+const mockUseServer = vi.mocked(useServer);
+const mockUseMods = vi.mocked(useMods);
+const mockUseLocalMods = vi.mocked(useLocalMods);
+const mockUsePresets = vi.mocked(usePresets);
 
 const server: ServerDto = {
     id: 1,
@@ -34,7 +33,7 @@ const server: ServerDto = {
 const permissions = ['MOD_VIEW', 'MOD_MODIFY'];
 
 beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockUseServer.mockReturnValue({data: server, isLoading: false} as any);
     mockUseMods.mockReturnValue({data: [], isLoading: false} as any);
     mockUseLocalMods.mockReturnValue({data: [], isLoading: false} as any);
@@ -44,14 +43,20 @@ beforeEach(() => {
 describe('ListBuilderModEdit local mods', () => {
     it('shows local mod with (LOCAL) subtitle in available list', async () => {
         mockUseLocalMods.mockReturnValue({
-            data: [{id: 1, name: '@MyLocalMod', serverType: ServerType.Arma3, loadOnClient: true, loadOnServer: true, loadOnHeadlessClient: true}],
+            data: [
+                {
+                    id: 1,
+                    name: '@MyLocalMod',
+                    serverType: ServerType.Arma3,
+                    loadOnClient: true,
+                    loadOnServer: true,
+                    loadOnHeadlessClient: true,
+                },
+            ],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('@MyLocalMod')).toBeInTheDocument());
@@ -64,14 +69,20 @@ describe('ListBuilderModEdit local mods', () => {
             isLoading: false,
         } as any);
         mockUseLocalMods.mockReturnValue({
-            data: [{id: 1, name: '@LocalMod', serverType: ServerType.Arma3, loadOnClient: true, loadOnServer: true, loadOnHeadlessClient: true}],
+            data: [
+                {
+                    id: 1,
+                    name: '@LocalMod',
+                    serverType: ServerType.Arma3,
+                    loadOnClient: true,
+                    loadOnServer: true,
+                    loadOnHeadlessClient: true,
+                },
+            ],
             isLoading: false,
         } as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('WorkshopMod')).toBeInTheDocument());
@@ -87,10 +98,7 @@ describe('ListBuilderModEdit local mods', () => {
         };
         mockUseServer.mockReturnValue({data: serverWithLocalMod, isLoading: false} as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
 
         await waitFor(() => expect(screen.getByText('@ActiveLocal')).toBeInTheDocument());
@@ -100,7 +108,7 @@ describe('ListBuilderModEdit local mods', () => {
     });
 
     it('sends activeLocalMods separately when saving', async () => {
-        const {serversApi} = require('../../../src/api/client');
+        const {serversApi} = await import('../../../src/api/client');
         const serverWithLocalMod = {
             ...server,
             activeMods: [],
@@ -108,21 +116,20 @@ describe('ListBuilderModEdit local mods', () => {
         };
         mockUseServer.mockReturnValue({data: serverWithLocalMod, isLoading: false} as any);
 
-        renderWithPermissions(
-            <ListBuilderModEdit server={server} status={null}/>,
-            permissions,
-        );
+        renderWithPermissions(<ListBuilderModEdit server={server} status={null} />, permissions);
         fireEvent.click(screen.getByRole('button', {name: /mods/i}));
         await waitFor(() => expect(screen.getByRole('button', {name: /confirm/i})).not.toBeDisabled());
 
         fireEvent.click(screen.getByRole('button', {name: /confirm/i}));
 
-        await waitFor(() => expect(serversApi.updateServer).toHaveBeenCalledWith(
-            expect.objectContaining({
-                serverDto: expect.objectContaining({
-                    activeLocalMods: [expect.objectContaining({id: 5, name: '@SelectedLocal'})],
+        await waitFor(() =>
+            expect(serversApi.updateServer).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    serverDto: expect.objectContaining({
+                        activeLocalMods: [expect.objectContaining({id: 5, name: '@SelectedLocal'})],
+                    }),
                 }),
-            })
-        ));
+            ),
+        );
     });
 });

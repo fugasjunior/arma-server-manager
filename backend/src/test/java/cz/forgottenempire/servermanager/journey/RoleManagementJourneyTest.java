@@ -1,8 +1,8 @@
 package cz.forgottenempire.servermanager.journey;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 

@@ -8,10 +8,10 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 
 ```bash
 # Start database only
-docker-compose up -d db adminer
+docker compose -f docker-compose.dev.yml up -d
 
 # Backend (skips frontend rebuild; IntelliJ also skips automatically)
-./gradlew bootRun -DskipFrontendBuild=true
+./gradlew bootRun -PskipFrontendBuild=true
 
 # Frontend dev server (http://localhost:5173, proxies API to backend)
 cd frontend && npm run dev
@@ -21,6 +21,7 @@ cd frontend && npm run dev
 ### Code style
 
 - Prefer short, well-named methods over comments.
+- Formatting: Kotlin via Spotless + ktlint (`./gradlew :backend:spotlessApply`, settings in `.editorconfig`); frontend via Prettier (`cd frontend && npm run format`). Java is legacy and intentionally not auto-formatted. CI checks both.
 - Use annotation-based Mockito with AssertJ for backend unit tests. Prefer stub-only mocks where possible.
 
 ### Build
@@ -58,8 +59,8 @@ cd frontend && npm test -- SteamAuthWizard
 ### Code generation
 
 ```bash
-# Regenerate TypeScript API client from openapi/openapi.yaml
-cd frontend && npm run generate
+# Regenerate TypeScript API client from openapi/openapi.yaml (same Gradle plugin/version as the backend)
+./gradlew :frontend:openApiGenerate
 # Output: frontend/src/api/generated/ (gitignored)
 
 # Backend generates during build automatically (output: backend/build/generated/openapi/)
@@ -141,9 +142,9 @@ All API calls go through instances exported from `src/api/client.ts`. Generator 
 
 ### Testing
 
-Backend integration tests extend `AbstractIntegrationTest` — spins up MySQL via Testcontainers. Test helpers in `backend/src/test/java/.../support/`: `Api.java` (REST Assured builder), `AuthTestHelper.java`, `Builders.java` (object mothers), fake process implementations.
+Backend integration tests extend `AbstractIntegrationTest` — spins up MySQL via Testcontainers. Test helpers in `backend/src/test/java/.../support/`: `Api.java` (MockMvc request helper), `AuthTestHelper.java`, `Builders.java` (object mothers), fake process implementations.
 
-Frontend tests use Jest + jsdom + ts-jest. Tests in `frontend/__tests__/`. Mock `src/api/client` for tests calling API methods — use `jest.mocked()` for type-safe mock access (not `as any`).
+Frontend tests use Vitest + jsdom (config in `vite.config.ts`, globals enabled; `npm test` typechecks tests via `tsconfig.test.json` first). Tests in `frontend/__tests__/`. Mock `src/api/client` for tests calling API methods — use `vi.mocked()` for type-safe mock access (not `as any`). `vi.mock` factories are hoisted: share mocks with the test body via `vi.hoisted()`.
 
 **E2E (Playwright):** use the `/e2e` skill. Before any E2E run, check for and kill a stale backend on port 8080 (`fuser -k 8080/tcp`) — Playwright's `reuseExistingServer` reuses whatever is listening and produces false failures. Playwright starts its own backend (`:backend:e2eApp`) and Vite dev server; never start them manually for E2E.
 

@@ -1,9 +1,18 @@
-import {ReactNode, useState} from "react";
-import {Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Switch} from "@mui/material";
-import {ConfigOverrideDto, ServerDto} from "../../api/generated";
-import {usePermission} from "../../hooks/usePermission";
-import {serversApi} from "../../api/client";
-import {toast} from "react-toastify";
+import {ReactNode, useState} from 'react';
+import {
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+    FormControlLabel,
+    Switch,
+} from '@mui/material';
+import {ConfigOverrideDto, ServerDto} from '../../api/generated';
+import {usePermission} from '../../hooks/usePermission';
+import {serversApi} from '../../api/client';
+import {toast} from 'react-toastify';
 
 type Props = {
     configKey: string;
@@ -22,7 +31,9 @@ export default function AdvancedConfigToggle({
     override,
     onOverrideChange,
 }: Props) {
-    const hasAdvancedPermission = usePermission('ADVANCED_CONFIG_EDIT') && usePermission('SERVER_SECRETS_VIEW');
+    const canEditAdvancedConfig = usePermission('ADVANCED_CONFIG_EDIT');
+    const canViewServerSecrets = usePermission('SERVER_SECRETS_VIEW');
+    const hasAdvancedPermission = canEditAdvancedConfig && canViewServerSecrets;
     const [dialogType, setDialogType] = useState<'enable' | 'revert' | null>(null);
     const [isSeeding, setIsSeeding] = useState(false);
 
@@ -47,7 +58,7 @@ export default function AdvancedConfigToggle({
             });
             setDialogType(null);
         } catch (e: any) {
-            toast.error(e?.response?.data?.message ?? "Failed to seed config content");
+            toast.error(e?.response?.data?.message ?? 'Failed to seed config content');
         } finally {
             setIsSeeding(false);
         }
@@ -61,25 +72,23 @@ export default function AdvancedConfigToggle({
     const handleCopyToClipboard = async () => {
         try {
             await navigator.clipboard.writeText(override?.content ?? '');
-            toast.success("Config copied to clipboard");
+            toast.success('Config copied to clipboard');
         } catch {
-            toast.error("Failed to copy to clipboard");
+            toast.error('Failed to copy to clipboard');
         }
     };
 
     return (
         <>
             <FormControlLabel
-                control={<Switch checked={!!override} onChange={handleToggleClick}/>}
+                control={<Switch checked={!!override} onChange={handleToggleClick} />}
                 label={switchLabel}
             />
 
             <Dialog open={dialogType === 'enable'} onClose={() => setDialogType(null)}>
                 <DialogTitle>Enable advanced config editing?</DialogTitle>
                 <DialogContent>
-                    <DialogContentText component="div">
-                        {enableDialogText}
-                    </DialogContentText>
+                    <DialogContentText component="div">{enableDialogText}</DialogContentText>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setDialogType(null)}>Cancel</Button>
@@ -99,7 +108,9 @@ export default function AdvancedConfigToggle({
                 <DialogActions>
                     <Button onClick={handleCopyToClipboard}>Copy raw config to clipboard</Button>
                     <Button onClick={() => setDialogType(null)}>Cancel</Button>
-                    <Button color="error" onClick={handleRevertConfirm} autoFocus>Revert</Button>
+                    <Button color="error" onClick={handleRevertConfirm} autoFocus>
+                        Revert
+                    </Button>
                 </DialogActions>
             </Dialog>
         </>

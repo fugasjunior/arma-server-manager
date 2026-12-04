@@ -2,9 +2,11 @@ package cz.forgottenempire.servermanager.additionalserver;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cz.forgottenempire.servermanager.common.ServerStatus;
@@ -39,7 +41,7 @@ class CheckAdditionalServerInstancesStatusCronJobUnitTest {
         cronJob.checkServers();
 
         verify(process, times(1)).isAlive();
-        verify(instanceInfoRepository, times(0)).storeServerInstanceInfo(any(), any());
+        verify(instanceInfoRepository, times(0)).replaceServerInstanceInfo(any(), any(), any());
     }
 
     @Test
@@ -51,14 +53,28 @@ class CheckAdditionalServerInstancesStatusCronJobUnitTest {
         server.setId(1L);
         when(additionalServersService.getServer(1L)).thenReturn(Optional.of(server));
         when(instanceInfoRepository.getAll()).thenReturn(List.of(instanceInfo));
+        AdditionalServerInstanceInfo expectedInstanceInfo
+                = new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null);
+        when(instanceInfoRepository.replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo)).thenReturn(true);
 
         cronJob.checkServers();
 
-        AdditionalServerInstanceInfo expectedInstanceInfo
-                = new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null);
         verify(process, times(1)).isAlive();
         verify(instanceInfoRepository, times(1))
-                .storeServerInstanceInfo(1L, expectedInstanceInfo);
+                .replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo);
+    }
+
+    @Test
+    void whenServerHasCrashedButInfoChangedMeanwhile_thenNothingIsOverwritten() {
+        when(process.isAlive()).thenReturn(false);
+        AdditionalServerInstanceInfo instanceInfo =
+                new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), process);
+        when(instanceInfoRepository.getAll()).thenReturn(List.of(instanceInfo));
+        when(instanceInfoRepository.replaceServerInstanceInfo(eq(1L), eq(instanceInfo), any())).thenReturn(false);
+
+        cronJob.checkServers();
+
+        verifyNoInteractions(additionalServersService);
     }
 
     @Test
@@ -68,16 +84,17 @@ class CheckAdditionalServerInstancesStatusCronJobUnitTest {
                 new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), process);
         when(additionalServersService.getServer(1L)).thenReturn(Optional.empty());
         when(instanceInfoRepository.getAll()).thenReturn(List.of(instanceInfo));
+        AdditionalServerInstanceInfo expectedInstanceInfo
+                = new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null);
+        when(instanceInfoRepository.replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo)).thenReturn(true);
 
         assertThatThrownBy(cronJob::checkServers)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Invalid ID 1 in additional server instances map");
 
-        AdditionalServerInstanceInfo expectedInstanceInfo
-                = new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null);
         verify(process, times(1)).isAlive();
         verify(instanceInfoRepository, times(1))
-                .storeServerInstanceInfo(1L, expectedInstanceInfo);
+                .replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo);
     }
 
     @Test
@@ -86,6 +103,6 @@ class CheckAdditionalServerInstancesStatusCronJobUnitTest {
 
         cronJob.checkServers();
 
-        verify(instanceInfoRepository, times(0)).storeServerInstanceInfo(any(), any());
+        verify(instanceInfoRepository, times(0)).replaceServerInstanceInfo(any(), any(), any());
     }
 }

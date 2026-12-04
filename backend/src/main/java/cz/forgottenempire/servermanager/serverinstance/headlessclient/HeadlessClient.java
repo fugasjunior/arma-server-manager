@@ -2,6 +2,7 @@ package cz.forgottenempire.servermanager.serverinstance.headlessclient;
 
 import com.google.common.base.Joiner;
 import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.serverinstance.LogFile;
 import cz.forgottenempire.servermanager.serverinstance.process.ServerProcessCreator;
@@ -29,6 +30,7 @@ public class HeadlessClient {
     private final Path profilesPath;
     private final String[] additionalMods;
     private final int logMaxFiles;
+    private final ProcessStopper processStopper;
 
     private Process process;
 
@@ -39,7 +41,8 @@ public class HeadlessClient {
             ServerProcessCreator serverProcessCreator,
             Path profilesPath,
             @Nullable String[] additionalMods,
-            int logMaxFiles
+            int logMaxFiles,
+            ProcessStopper processStopper
     ) {
         this.id = id;
         this.server = server;
@@ -48,6 +51,7 @@ public class HeadlessClient {
         this.profilesPath = profilesPath;
         this.additionalMods = additionalMods;
         this.logMaxFiles = logMaxFiles;
+        this.processStopper = processStopper;
     }
 
     public HeadlessClient start() {
@@ -72,7 +76,7 @@ public class HeadlessClient {
         if (!isAlive()) {
             return;
         }
-        process.destroy();
+        processStopper.stop(process);
     }
 
     public boolean isAlive() {

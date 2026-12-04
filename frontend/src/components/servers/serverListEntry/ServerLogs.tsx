@@ -1,8 +1,8 @@
-import {useEffect, useRef, useState} from "react";
-import {Box, Modal, TextField, Typography} from "@mui/material";
-import {serversApi} from "../../../api/client";
-import {downloadServerLog} from "../../../api/downloads";
-import IconButton from "@mui/material/IconButton";
+import {useEffect, useRef, useState} from 'react';
+import {Box, Modal, TextField, Typography} from '@mui/material';
+import {serversApi} from '../../../api/client';
+import {downloadServerLog} from '../../../api/downloads';
+import IconButton from '@mui/material/IconButton';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
@@ -19,12 +19,12 @@ const modalStyle = {
 };
 
 type ServerLogsProps = {
-    serverId: number,
-    onClose: () => void
-}
+    serverId: number;
+    onClose: () => void;
+};
 
 const ServerLogs = ({serverId, onClose}: ServerLogsProps) => {
-    const [logs, setLogs] = useState("");
+    const [logs, setLogs] = useState('');
     const logTextArea = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
@@ -50,22 +50,26 @@ const ServerLogs = ({serverId, onClose}: ServerLogsProps) => {
     return (
         <Modal open onClose={onClose}>
             <Box sx={modalStyle}>
-                {isLogEmpty() ?
+                {isLogEmpty() ? (
                     <Typography sx={{m: 2}}>No logs available for this server</Typography>
-                    :
-                    <TextField multiline value={logs} disabled fullWidth rows={25}/>
-                }
+                ) : (
+                    <TextField multiline value={logs} disabled fullWidth rows={25} />
+                )}
                 <IconButton color="primary" aria-label="refresh logs" component="label" onClick={fetchLogs}>
-                    <RefreshIcon/>
+                    <RefreshIcon />
                 </IconButton>
-                <IconButton color="primary" aria-label="download log file" component="label"
-                            onClick={handleDownloadLogFile} disabled={isLogEmpty()}
+                <IconButton
+                    color="primary"
+                    aria-label="download log file"
+                    component="label"
+                    onClick={handleDownloadLogFile}
+                    disabled={isLogEmpty()}
                 >
-                    <FileDownloadIcon/>
+                    <FileDownloadIcon />
                 </IconButton>
             </Box>
         </Modal>
     );
-}
+};
 
-export default ServerLogs
+export default ServerLogs;

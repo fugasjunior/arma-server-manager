@@ -9,15 +9,11 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @PreAuthorize("hasAuthority('" + PermissionCode.MANAGE_APP_SETTINGS + "')")
-class AppSettingsController(
-    private val service: AppSettingsService
-) : AppSettingsApi {
+class AppSettingsController(private val service: AppSettingsService) : AppSettingsApi {
 
-    override fun getAppSettings(): ResponseEntity<AppSettingsDto> {
-        return ResponseEntity.ok(service.toDto(service.getSettings()))
-    }
+    override fun getAppSettings(): ResponseEntity<AppSettingsDto> =
+        ResponseEntity.ok(service.toDto(service.getSettings()))
 
-    override fun updateAppSettings(appSettingsDto: AppSettingsDto): ResponseEntity<AppSettingsDto> {
-        return ResponseEntity.ok(service.toDto(service.updateSettings(appSettingsDto)))
-    }
+    override fun updateAppSettings(appSettingsDto: AppSettingsDto): ResponseEntity<AppSettingsDto> =
+        ResponseEntity.ok(service.toDto(service.updateSettings(appSettingsDto)))
 }
