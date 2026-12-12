@@ -30,6 +30,19 @@
       '400':
         $ref: '../components/responses.yaml#/ApiError'
 
+/additionalServers/status-scripts:
+  get:
+    tags: [AdditionalServers]
+    operationId: getAdditionalServerStatusScripts
+    summary: List the status scripts additional servers can be queried with
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerStatusScriptsDto'
+
 /additionalServers/{serverId}:
   get:
     tags: [AdditionalServers]

@@ -32,6 +32,9 @@ AdditionalServerDto:
       $ref: '#/AdditionalServerQueryType'
     queryPort:
       type: integer
+    queryScript:
+      type: string
+      description: File name of the status script in the status-queries directory; set when queryType is SCRIPT.
     playersOnline:
       type: integer
       description: Players online, as last reported by the server query. Absent until the server has answered.
@@ -43,9 +46,10 @@ AdditionalServerQueryType:
   type: string
   description: >
     How ASM asks the server for its status. NONE only watches the process; A2S uses the Steam server query
-    protocol on queryPort and reports the server as running once it answers.
-  enum: [NONE, A2S]
-  x-enum-varnames: [NONE, A2S]
+    protocol on queryPort; SCRIPT runs queryScript from the status-queries directory. A queried server is
+    reported as running once it answers.
+  enum: [NONE, A2S, SCRIPT]
+  x-enum-varnames: [NONE, A2S, SCRIPT]
 
 AdditionalServerRequestDto:
   type: object
@@ -88,6 +92,24 @@ AdditionalServerRequestDto:
       minimum: 1
       maximum: 65535
       description: Required unless queryType is NONE. Also counts as a used port.
+    queryScript:
+      type: string
+      maxLength: 255
+      description: >
+        Required when queryType is SCRIPT: the file name of an executable in the status-queries directory inside
+        the executable base path. Ignored for other query types.
+
+AdditionalServerStatusScriptsDto:
+  type: object
+  required: [scripts]
+  properties:
+    scripts:
+      type: array
+      description: >
+        File names of the status scripts in the status-queries directory inside the executable base path, sorted.
+        Empty when the base path or the directory doesn't exist.
+      items:
+        type: string
 
 AdditionalServersDto:
   type: object

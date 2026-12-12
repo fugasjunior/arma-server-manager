@@ -5,6 +5,7 @@ import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
 import cz.forgottenempire.servermanager.support.dsl.Builders
 import org.awaitility.Awaitility.await
+import org.hamcrest.Matchers.hasItem
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -35,6 +36,9 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
 
     @Autowired
     private lateinit var repository: AdditionalServerRepository
+
+    @Autowired
+    private lateinit var statusQueryJob: AdditionalServerStatusQueryJob
 
     private val path = "/api/additionalServers"
     private lateinit var executable: Path
@@ -106,6 +110,58 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         api().post("$path/$css/start")
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.message").value("Port conflict: Server 'Garry's Mod' already uses port 27016."))
+    }
+
+    @Test
+    fun `server queried by a status script becomes running with its player counts`() {
+        val scripts = Files.createDirectories(BASE_DIR.resolve(StatusScripts.DIRECTORY_NAME))
+        val script = Files.writeString(
+            scripts.resolve("journey-status.sh"),
+            "#!/bin/sh\necho '{\"playersOnline\": 2, \"maxPlayers\": 10}'\n",
+        )
+        script.toFile().setExecutable(true)
+
+        api().get("$path/status-scripts")
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.scripts").value(hasItem("journey-status.sh")))
+        val id = createServer(
+            "Minecraft",
+            "[]",
+            queryType = "SCRIPT",
+            queryPort = 25565,
+            queryScript = "journey-status.sh",
+        )
+        api().get("$path/$id").andExpect(jsonPath("$.queryScript").value("journey-status.sh"))
+
+        api().post("$path/$id/start").andExpect(status().isOk)
+        statusQueryJob.queryServers()
+
+        api().get("$path/$id")
+            .andExpect(jsonPath("$.status").value("RUNNING"))
+            .andExpect(jsonPath("$.playersOnline").value(2))
+            .andExpect(jsonPath("$.maxPlayers").value(10))
+    }
+
+    @Test
+    fun `server queried by an unknown or missing status script is rejected`() {
+        api().postJson(path, requestJson("No script", "[]", queryType = "SCRIPT", queryPort = 25565))
+            .andExpect(status().isBadRequest)
+        api().postJson(
+            path,
+            requestJson("Unknown", "[]", queryType = "SCRIPT", queryPort = 25565, queryScript = "missing.sh"),
+        ).andExpect(status().isBadRequest)
+        api().postJson(
+            path,
+            requestJson("Escape", "[]", queryType = "SCRIPT", queryPort = 25565, queryScript = "../server.sh"),
+        ).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `user without manage permission can't list status scripts`() {
+        mockMvc.perform(
+            MockMvcRequestBuilders.get("$path/status-scripts")
+                .with(user("viewer").authorities(SimpleGrantedAuthority(PermissionCode.ADDITIONAL_SERVER_VIEW))),
+        ).andExpect(status().isForbidden)
     }
 
     @Test
@@ -216,10 +272,18 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         ports: String = "[]",
         queryType: String = "NONE",
         queryPort: Int? = null,
+        queryScript: String? = null,
     ): Long {
         val response = api().postJson(
             path,
-            requestJson(name, arguments, ports = ports, queryType = queryType, queryPort = queryPort),
+            requestJson(
+                name,
+                arguments,
+                ports = ports,
+                queryType = queryType,
+                queryPort = queryPort,
+                queryScript = queryScript,
+            ),
         )
             .andExpect(status().isCreated)
             .andReturn().response.contentAsString
@@ -238,9 +302,10 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         ports: String = "[]",
         queryType: String = "NONE",
         queryPort: Int? = null,
+        queryScript: String? = null,
     ) = """
         {"name": "$name", "executable": "$executable", "arguments": $arguments, "ports": $ports,
-         "queryType": "$queryType", "queryPort": $queryPort,
+         "queryType": "$queryType", "queryPort": $queryPort, "queryScript": ${queryScript?.let { "\"$it\"" }},
          "workingDirectory": "$workingDirectory", "imageUrl": "https://example.com/image.png"}
     """.trimIndent()
 }

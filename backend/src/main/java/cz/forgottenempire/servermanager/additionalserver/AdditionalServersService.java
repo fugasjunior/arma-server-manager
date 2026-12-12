@@ -39,6 +39,7 @@ public class AdditionalServersService {
     private final ProcessStopper processStopper;
     private final ServerLifecycleExecutor lifecycleExecutor;
     private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
+    private final StatusScripts statusScripts;
     private final PortConflictChecker portConflictChecker;
     private final String logDirectory;
     private final int logMaxFiles;
@@ -51,6 +52,7 @@ public class AdditionalServersService {
             ProcessStopper processStopper,
             ServerLifecycleExecutor lifecycleExecutor,
             AdditionalServerLaunchSettingsValidator launchSettingsValidator,
+            StatusScripts statusScripts,
             PortConflictChecker portConflictChecker,
             DirectoryProperties directories,
             LogRotationProperties logRotationProperties
@@ -61,6 +63,7 @@ public class AdditionalServersService {
         this.processStopper = processStopper;
         this.lifecycleExecutor = lifecycleExecutor;
         this.launchSettingsValidator = launchSettingsValidator;
+        this.statusScripts = statusScripts;
         this.portConflictChecker = portConflictChecker;
         this.logDirectory = directories.getLogs();
         this.logMaxFiles = logRotationProperties.getMaxFiles();
@@ -95,10 +98,17 @@ public class AdditionalServersService {
         return launchSettingsValidator.getExecutableBasePath();
     }
 
+    public List<String> getStatusScripts() {
+        return statusScripts.list();
+    }
+
     public AdditionalServer createServer(AdditionalServer server) {
         rejectDuplicatePorts(server.getPorts());
-        requireQueryPortIfQueried(server);
+        validateQuery(server);
         launchSettingsValidator.validate(server.getExecutable(), server.getWorkingDirectory());
+        if (server.getQueryType() == AdditionalServerQueryType.SCRIPT) {
+            statusScripts.resolve(server.getQueryScript());
+        }
         return serverRepository.save(server);
     }
 
@@ -106,9 +116,14 @@ public class AdditionalServersService {
     public AdditionalServer updateServer(Long serverId, AdditionalServer changes) {
         AdditionalServer server = findServer(serverId);
         rejectDuplicatePorts(changes.getPorts());
-        requireQueryPortIfQueried(changes);
+        validateQuery(changes);
         if (launchSettingsDiffer(server, changes)) {
             launchSettingsValidator.validate(changes.getExecutable(), changes.getWorkingDirectory());
+        }
+        // Like launch settings: a script chosen earlier stays even if it's gone, so other fields can still be edited
+        if (changes.getQueryType() == AdditionalServerQueryType.SCRIPT
+                && !Objects.equals(server.getQueryScript(), changes.getQueryScript())) {
+            statusScripts.resolve(changes.getQueryScript());
         }
         server.setName(changes.getName());
         server.setImageUrl(changes.getImageUrl());
@@ -118,6 +133,7 @@ public class AdditionalServersService {
         server.setPorts(new ArrayList<>(changes.getPorts()));
         server.setQueryType(changes.getQueryType());
         server.setQueryPort(changes.getQueryPort());
+        server.setQueryScript(changes.getQueryScript());
         return serverRepository.save(server);
     }
 
@@ -145,9 +161,14 @@ public class AdditionalServersService {
                 });
     }
 
-    private void requireQueryPortIfQueried(AdditionalServer server) {
+    private void validateQuery(AdditionalServer server) {
         if (server.getQueryType() != AdditionalServerQueryType.NONE && server.getQueryPort() == null) {
             throw new CustomUserErrorException("Query port is required when the server is queried");
+        }
+        if (server.getQueryType() != AdditionalServerQueryType.SCRIPT) {
+            server.setQueryScript(null);
+        } else if (server.getQueryScript() == null || server.getQueryScript().isBlank()) {
+            throw new CustomUserErrorException("Status script is required when the server is queried by a script");
         }
     }
 

@@ -49,6 +49,8 @@ class AdditionalServer {
     @Enumerated(EnumType.STRING)
     private AdditionalServerQueryType queryType = AdditionalServerQueryType.NONE;
     private Integer queryPort;
+    /** File name of the status script, set when {@link #queryType} is {@code SCRIPT}. */
+    private String queryScript;
     private String imageUrl;
     private boolean autoStart;
 

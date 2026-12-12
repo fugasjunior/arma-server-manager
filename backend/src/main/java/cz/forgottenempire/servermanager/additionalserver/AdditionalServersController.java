@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.additionalserver;
 import cz.forgottenempire.servermanager.api.AdditionalServersApi;
 import cz.forgottenempire.servermanager.api.model.AdditionalServerDto;
 import cz.forgottenempire.servermanager.api.model.AdditionalServerRequestDto;
+import cz.forgottenempire.servermanager.api.model.AdditionalServerStatusScriptsDto;
 import cz.forgottenempire.servermanager.api.model.AdditionalServersDto;
 import cz.forgottenempire.servermanager.api.model.AutoStartDto;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
@@ -44,6 +45,12 @@ public class AdditionalServersController implements AdditionalServersApi {
                 .servers(servers)
                 .launchSettingsEditable(serversService.isLaunchSettingsEditable())
                 .executableBasePath(serversService.getExecutableBasePath()));
+    }
+
+    @Override
+    @PreAuthorize("hasAuthority('" + PermissionCode.ADDITIONAL_SERVER_MANAGE + "')")
+    public ResponseEntity<AdditionalServerStatusScriptsDto> getAdditionalServerStatusScripts() {
+        return ResponseEntity.ok(new AdditionalServerStatusScriptsDto().scripts(serversService.getStatusScripts()));
     }
 
     @Override

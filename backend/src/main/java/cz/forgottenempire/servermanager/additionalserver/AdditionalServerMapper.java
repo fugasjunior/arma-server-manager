@@ -20,6 +20,7 @@ interface AdditionalServerMapper {
     @Mapping(source = "additionalServer.ports", target = "ports")
     @Mapping(source = "additionalServer.queryType", target = "queryType")
     @Mapping(source = "additionalServer.queryPort", target = "queryPort")
+    @Mapping(source = "additionalServer.queryScript", target = "queryScript")
     @Mapping(source = "instanceInfo.playersOnline", target = "playersOnline")
     @Mapping(source = "instanceInfo.maxPlayers", target = "maxPlayers")
     @Mapping(source = "instanceInfo.alive", target = "alive")
