@@ -61,6 +61,8 @@ services:
       - TZ=${TIMEZONE}
       # Optional: session timeout before re-login, e.g. 30m (default 2h)
       - SERVER_SERVLET_SESSION_TIMEOUT
+      # Optional: directory additional server executables must be in (see README, Additional servers)
+      - ADDITIONALSERVERS_EXECUTABLEBASEPATH
       # Optional, advanced: single sign-on via OIDC (see docs/sso-oidc.md). Values come from .env;
       # anything left unset there is not passed to the container, so local login stays unchanged.
       - SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENTID
