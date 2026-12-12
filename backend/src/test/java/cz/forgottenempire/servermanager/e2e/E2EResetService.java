@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -46,6 +47,7 @@ class E2EResetService {
             "mod_preset",
             "local_mod",
             "steam_auth",
+            "additional_server_arguments",
             "additional_server"
     );
 
@@ -70,6 +72,9 @@ class E2EResetService {
     @Value("${directory.logs}")
     private String logsDir;
 
+    @Value("${additional-servers.executable-base-path}")
+    private String additionalServerExecutableDir;
+
     @Transactional
     public void reset(boolean seedSteamAuth) {
         truncateDatabase();
@@ -80,6 +85,18 @@ class E2EResetService {
         serverProcessRepository.clear();
         wipeDirs(serversDir, modsDir, logsDir);
         new File(serversDir, "ARMA3/mpmissions").mkdirs();
+        createAdditionalServerExecutable();
+    }
+
+    /** Never really run: processes are faked. It only has to pass the executable checks. */
+    private void createAdditionalServerExecutable() {
+        try {
+            Path script = Files.createDirectories(Path.of(additionalServerExecutableDir)).resolve("server.sh");
+            Files.writeString(script, "#!/bin/sh\n");
+            script.toFile().setExecutable(true);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to create additional server executable", e);
+        }
     }
 
     private void seedFakeSteamAuth() {

@@ -55,6 +55,15 @@ export class BackendHelper {
         return res;
     }
 
+    async getJson<T>(path: string): Promise<T> {
+        await this.ensureLoggedIn();
+        const res = await this.ctx.get(`${BACKEND}${path}`);
+        if (!res.ok()) {
+            throw new Error(`GET ${path} failed: ${res.status()} ${await res.text()}`);
+        }
+        return (await res.json()) as T;
+    }
+
     async postJson<T>(path: string, jsonBody?: unknown): Promise<T> {
         const res = await this.post(path, jsonBody);
         return await res.json() as T;
