@@ -15,6 +15,9 @@ steam:
   api:
     key: e2e-test-api-key
 
+additional-servers:
+  executable-base-path: ${java.io.tmpdir}/arma-server-manager-e2e/additional-server-bin
+
 database:
   encryption:
     secret: e2eEncryptionSecretKey0123456789

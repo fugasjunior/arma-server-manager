@@ -16,6 +16,40 @@ AdditionalServerDto:
       type: string
     autoStart:
       type: boolean
+    executable:
+      type: string
+    arguments:
+      type: array
+      items:
+        type: string
+    workingDirectory:
+      type: string
+
+AdditionalServerRequestDto:
+  type: object
+  required: [name, executable, arguments, workingDirectory]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+    imageUrl:
+      type: string
+      maxLength: 1024
+    executable:
+      type: string
+      minLength: 1
+      maxLength: 1024
+    arguments:
+      type: array
+      description: Arguments passed to the executable, in this order. No shell parsing is applied.
+      items:
+        type: string
+        maxLength: 1024
+    workingDirectory:
+      type: string
+      minLength: 1
+      maxLength: 1024
 
 AdditionalServersDto:
   type: object
@@ -24,3 +58,11 @@ AdditionalServersDto:
       type: array
       items:
         $ref: '#/AdditionalServerDto'
+    launchSettingsEditable:
+      type: boolean
+      description: >
+        Whether executable, arguments and working directory can be set through the API. False unless
+        additional-servers.executable-base-path is configured.
+    executableBasePath:
+      type: string
+      description: Directory that executables must be located in; absent when launch settings aren't editable.

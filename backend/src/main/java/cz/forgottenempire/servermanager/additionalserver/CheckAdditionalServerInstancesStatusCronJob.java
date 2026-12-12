@@ -42,14 +42,14 @@ class CheckAdditionalServerInstancesStatusCronJob {
     }
 
     private void logWarningMessage(AdditionalServerInstanceInfo instance) {
-        AdditionalServer server = additionalServersService.getServer(instance.id())
-                .orElseThrow(() -> new IllegalStateException("Invalid ID " + instance.id() +
-                        " in additional server instances map"));
+        String serverName = additionalServersService.getServer(instance.id())
+                .map(AdditionalServer::getName)
+                .orElse("<deleted>");
 
         log.warn("Server '{}' (ID {}) likely crashed or was exited outside the admin UI. "
                         + "Server was started on {} with process ID {}.",
-                server.getName(), server.getId(),
-                instance.startedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd hh:mm:ss")),
+                serverName, instance.id(),
+                instance.startedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
                 instance.process().pid());
     }
 }

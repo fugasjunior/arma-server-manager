@@ -1,0 +1,161 @@
+package cz.forgottenempire.servermanager.additionalserver
+
+import com.jayway.jsonpath.JsonPath
+import cz.forgottenempire.servermanager.security.permission.PermissionCode
+import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
+import org.awaitility.Awaitility.await
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.MediaType
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
+import org.springframework.test.context.TestPropertySource
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+
+private val TEST_ROOT: Path = Path.of(System.getProperty("java.io.tmpdir"), "arma-server-manager-test")
+private val BASE_DIR: Path = TEST_ROOT.resolve("additional-server-bin")
+
+@TestPropertySource(
+    properties = [
+        "additional-servers.executable-base-path=" +
+            "\${java.io.tmpdir}/arma-server-manager-test/additional-server-bin",
+    ],
+)
+class AdditionalServerJourneyTest : AbstractIntegrationTest() {
+
+    @Autowired
+    private lateinit var repository: AdditionalServerRepository
+
+    private val path = "/api/additionalServers"
+    private lateinit var executable: Path
+    private lateinit var workingDirectory: Path
+
+    @BeforeEach
+    fun createExecutable() {
+        Files.createDirectories(BASE_DIR)
+        executable = BASE_DIR.resolve("server.sh")
+        Files.writeString(executable, "#!/bin/sh\n")
+        executable.toFile().setExecutable(true)
+        workingDirectory = Files.createDirectories(TEST_ROOT.resolve("additional-server-workdir"))
+    }
+
+    @AfterEach
+    fun removeServers() {
+        repository.findAll().forEach { server ->
+            api().post("$path/${server.id}/stop")
+            await().atMost(Duration.ofSeconds(5)).until { isOff(server.id) }
+        }
+        repository.deleteAll()
+    }
+
+    @Test
+    fun `server is created, updated, started, stopped and deleted`() {
+        val id = createServer("Minecraft", """["-jar", "server.jar"]""")
+
+        api().get(path)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.launchSettingsEditable").value(true))
+            .andExpect(jsonPath("$.servers[0].name").value("Minecraft"))
+            .andExpect(jsonPath("$.servers[0].arguments[1]").value("server.jar"))
+
+        api().put("$path/$id", requestJson("Minecraft SMP", """["nogui"]"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.name").value("Minecraft SMP"))
+            .andExpect(jsonPath("$.arguments.length()").value(1))
+            .andExpect(jsonPath("$.arguments[0]").value("nogui"))
+
+        api().post("$path/$id/start").andExpect(status().isOk)
+        api().get("$path/$id").andExpect(jsonPath("$.status").value("RUNNING"))
+        api().delete("$path/$id").andExpect(status().isConflict)
+
+        api().post("$path/$id/stop").andExpect(status().isOk)
+        await().atMost(Duration.ofSeconds(5)).until { isOff(id) }
+
+        api().delete("$path/$id").andExpect(status().isNoContent)
+        api().get("$path/$id").andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `executable outside base path is rejected`() {
+        val outside = TEST_ROOT.resolve("outside.sh")
+        Files.writeString(outside, "#!/bin/sh\n")
+        outside.toFile().setExecutable(true)
+
+        api().postJson(path, requestJson("Outside", "[]", outside))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("must be located in")))
+    }
+
+    @Test
+    fun `blank name is rejected`() {
+        api().postJson(path, requestJson("", "[]")).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `log tail and download return the server log`() {
+        val id = createServer("Valheim", "[]")
+        val logFile = TEST_ROOT.resolve("logs/additional-server-$id/log.txt")
+        Files.createDirectories(logFile.parent)
+        Files.writeString(logFile, "first line\nsecond line\n")
+
+        api().get("$path/$id/log?count=1")
+            .andExpect(status().isOk)
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("second line")))
+        api().get("$path/$id/log/download")
+            .andExpect(status().isOk)
+            .andExpect(content().string("first line\nsecond line\n"))
+    }
+
+    @Test
+    fun `user without manage permission can't create servers`() {
+        mockMvc.perform(
+            MockMvcRequestBuilders.post(path)
+                .with(csrf())
+                .with(
+                    user("operator").authorities(
+                        SimpleGrantedAuthority(PermissionCode.ADDITIONAL_SERVER_VIEW),
+                        SimpleGrantedAuthority(PermissionCode.ADDITIONAL_SERVER_OPERATE),
+                    ),
+                )
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson("Sneaky", "[]")),
+        ).andExpect(status().isForbidden)
+    }
+
+    @Test
+    fun `user without logs permission can't read logs`() {
+        val id = createServer("Terraria", "[]")
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.get("$path/$id/log")
+                .with(user("viewer").authorities(SimpleGrantedAuthority(PermissionCode.ADDITIONAL_SERVER_VIEW))),
+        ).andExpect(status().isForbidden)
+    }
+
+    private fun createServer(name: String, arguments: String): Long {
+        val response = api().postJson(path, requestJson(name, arguments))
+            .andExpect(status().isCreated)
+            .andReturn().response.contentAsString
+        return JsonPath.parse(response).read("$.id", Long::class.java)
+    }
+
+    private fun isOff(id: Long): Boolean {
+        val response = api().get("$path/$id").andReturn().response.contentAsString
+        return JsonPath.read<String>(response, "$.status") != "RUNNING" &&
+            JsonPath.read<String>(response, "$.status") != "STOPPING"
+    }
+
+    private fun requestJson(name: String, arguments: String, executable: Path = this.executable) = """
+        {"name": "$name", "executable": "$executable", "arguments": $arguments,
+         "workingDirectory": "$workingDirectory", "imageUrl": "https://example.com/image.png"}
+    """.trimIndent()
+}

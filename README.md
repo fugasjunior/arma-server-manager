@@ -101,9 +101,9 @@ Advanced: communities with an existing identity provider (Authentik, Keycloak, .
 sign-on via OIDC, optionally syncing roles from provider groups. See [Single sign-on (OIDC)](docs/sso-oidc.md).
 
 ### Additional game servers
-Besides the main supported games, you can also use the manager for very basic control of any other server you wish. That's
-very useful in case you want to run other servers like Minecraft besides your primary Arma/DayZ servers. For setup,
-see [Additional servers](#additional-servers).
+Besides the main supported games, you can also use the manager to start, stop and watch the logs of any other server you
+install yourself. That's useful if you want to run other servers like Minecraft besides your primary Arma/DayZ servers.
+For setup, see [Additional servers](#additional-servers).
 
 
 ## Installation
@@ -234,18 +234,33 @@ Local mods are mod folders you manage yourself — they are not downloaded from 
 
 ### Additional servers
 If you need to manage other servers than the ones natively supported, you can use the Additional servers feature.
-This allows you to start and stop any gaming servers you have previously installed on the machine.
+This allows you to start and stop any server you have installed on the machine yourself, view its logs and start it
+automatically with the application.
 
-Setup of an additional server requires you to access the database directly and import the settings manually.
+#### Enabling it
+An additional server runs a program of your choice on the host, as the user the application runs as. To keep that under
+control, servers can only be added and their launch settings changed when you choose a directory the executables must be
+located in:
 
-1. Install and configure the server you wish to control with the app.
-2. Create a shell script used to start the server executable with necessary parameters.
-3. Execute the following statement in the database (e.g. using Adminer which comes with the basic docker-compose file)
-
-```sql
-INSERT INTO `additional_server` (`id`, `name`, `command`, `server_dir`, `image_url`)
-VALUES (0, 'Minecraft', '/path/to/minecraft.sh', '/path/to/minecraft/server/directory', 'https://optionalIconUrl.com/minecraft.png');
+```properties
+additional-servers.executable-base-path=/path/to/scripts
 ```
+
+With Docker, set `ADDITIONALSERVERS_EXECUTABLEBASEPATH` in `.env` instead, to a path inside the container, for example
+`/home/steam/armaservermanager/scripts` (a `scripts` directory in your `STORAGE_PATH`).
+
+Only keep scripts and programs you trust in that directory. In particular, don't put interpreters like `java`, `python`
+or `bash` there: their arguments can make them run anything.
+
+Adding, editing and deleting servers requires the *ADDITIONAL_SERVER_MANAGE* permission (Admin role by default). Viewing
+logs requires *ADDITIONAL_SERVER_LOGS_VIEW*.
+
+#### Adding a server
+1. Install and configure the server you wish to control with the app.
+2. Create a script in the executable directory that starts the server. A script is also the place to set environment
+   variables the server needs.
+3. In the Additional servers tab, click *Add server* and fill in the script path, the working directory (usually the
+   server's directory) and optional arguments, one per row.
 
 The script might look like:
 `minecraft.sh`
@@ -255,8 +270,12 @@ cd /path/to/minecraft/server/directory
 java --add-opens java.desktop/java.awt=ALL-UNNAMED -Xms2G -Xmx8G -XX:+UseG1GC -jar server.jar nogui
 ```
 
-After the setup, you should be able to see the server listed in Additional servers tab, and start it with a click
-of a button.
+When stopping a server, the app sends it SIGTERM and kills it if it doesn't exit within
+`server.stop.grace-period-seconds`.
+
+**Docker:** the server's ports must be published in `docker-compose.yml`, which means recreating the container when you
+add a server with new ports. The executable and everything it needs (for example a Java runtime) must exist inside the
+container, so keep them in your `STORAGE_PATH`.
 
 ## Discord
 Have some feedback, need help or just want to chat? Join the [Discord server](https://discord.gg/Yn93vCADPg).

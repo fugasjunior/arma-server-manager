@@ -1,6 +1,5 @@
 package cz.forgottenempire.servermanager.additionalserver;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -78,23 +77,22 @@ class CheckAdditionalServerInstancesStatusCronJobUnitTest {
     }
 
     @Test
-    void whenServerHasCrashedAndHasInvalidId_thenIllegalStateExceptionIsThrown() {
+    void whenDeletedServerHasCrashed_thenOtherServersAreStillChecked() {
         when(process.isAlive()).thenReturn(false);
-        AdditionalServerInstanceInfo instanceInfo =
+        AdditionalServerInstanceInfo deleted =
                 new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), process);
+        AdditionalServerInstanceInfo other =
+                new AdditionalServerInstanceInfo(2L, true, ServerStatus.RUNNING, LocalDateTime.now(), process);
         when(additionalServersService.getServer(1L)).thenReturn(Optional.empty());
-        when(instanceInfoRepository.getAll()).thenReturn(List.of(instanceInfo));
-        AdditionalServerInstanceInfo expectedInstanceInfo
-                = new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null);
-        when(instanceInfoRepository.replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo)).thenReturn(true);
+        when(instanceInfoRepository.getAll()).thenReturn(List.of(deleted, other));
+        when(instanceInfoRepository.replaceServerInstanceInfo(any(), any(), any())).thenReturn(true);
 
-        assertThatThrownBy(cronJob::checkServers)
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Invalid ID 1 in additional server instances map");
+        cronJob.checkServers();
 
-        verify(process, times(1)).isAlive();
-        verify(instanceInfoRepository, times(1))
-                .replaceServerInstanceInfo(1L, instanceInfo, expectedInstanceInfo);
+        verify(instanceInfoRepository).replaceServerInstanceInfo(1L, deleted,
+                new AdditionalServerInstanceInfo(1L, false, ServerStatus.ERROR, null, null));
+        verify(instanceInfoRepository).replaceServerInstanceInfo(2L, other,
+                new AdditionalServerInstanceInfo(2L, false, ServerStatus.ERROR, null, null));
     }
 
     @Test

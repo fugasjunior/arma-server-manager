@@ -102,8 +102,9 @@ class AdditionalServersControllerUnitTest {
         AdditionalServer server = new AdditionalServer();
         server.setId(id);
         server.setName(name);
-        server.setCommand("/bin/sh dostuff");
-        server.setServerDir("/home/server/additionalserver/" + name);
+        server.setExecutable("/bin/sh");
+        server.setArguments(List.of("dostuff"));
+        server.setWorkingDirectory("/home/server/additionalserver/" + name);
         server.setImageUrl("https://example.com/image.jpg");
         return server;
     }
@@ -114,6 +115,9 @@ class AdditionalServersControllerUnitTest {
         server.setName(name);
         server.setImageUrl("https://example.com/image.jpg");
         server.setAutoStart(false);
+        server.setExecutable("/bin/sh");
+        server.setArguments(List.of("dostuff"));
+        server.setWorkingDirectory("/home/server/additionalserver/" + name);
         return server;
     }
 

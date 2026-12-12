@@ -22,6 +22,8 @@ public final class PermissionCode {
     public static final String STEAM_AUTH_ADMIN          = "STEAM_AUTH_ADMIN";
     public static final String ADDITIONAL_SERVER_VIEW    = "ADDITIONAL_SERVER_VIEW";
     public static final String ADDITIONAL_SERVER_OPERATE = "ADDITIONAL_SERVER_OPERATE";
+    public static final String ADDITIONAL_SERVER_MANAGE  = "ADDITIONAL_SERVER_MANAGE";
+    public static final String ADDITIONAL_SERVER_LOGS_VIEW = "ADDITIONAL_SERVER_LOGS_VIEW";
     public static final String SYSTEM_VIEW               = "SYSTEM_VIEW";
     public static final String USER_ADMIN                = "USER_ADMIN";
     public static final String ADVANCED_CONFIG_EDIT      = "ADVANCED_CONFIG_EDIT";

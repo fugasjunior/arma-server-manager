@@ -56,6 +56,14 @@ log.rotation.max-size-mb=10
 # Default: 60
 server.stop.grace-period-seconds=60
 
+### Additional servers
+# Directory that additional server executables must be located in. While unset, additional servers can't be added and
+# their launch settings can't be changed from the UI.
+# They run as the application user, so only keep trusted scripts there - no interpreters like java, python or bash,
+# whose arguments can make them run anything.
+# Default: unset
+additional-servers.executable-base-path=
+
 # Additional mods to be activated when running the server that are not managed through the UI.
 # Comma separated list, such as: mod1,mod2,mod3. Can be left blank in most cases.
 additionalMods=

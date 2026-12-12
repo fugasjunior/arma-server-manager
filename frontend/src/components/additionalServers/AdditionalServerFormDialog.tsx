@@ -1,0 +1,228 @@
+import {
+    Alert,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import DeleteIcon from '@mui/icons-material/Delete';
+import {Controller, useFieldArray, useForm} from 'react-hook-form';
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {toast} from 'react-toastify';
+import {additionalServersApi} from '../../api/client';
+import {queryKeys} from '../../api/queryKeys';
+import {AdditionalServerDto, AdditionalServerRequestDto} from '../../api/generated';
+
+type FormValues = {
+    name: string;
+    imageUrl: string;
+    executable: string;
+    workingDirectory: string;
+    arguments: {value: string}[];
+};
+
+type AdditionalServerFormDialogProps = {
+    server?: AdditionalServerDto;
+    launchSettingsEditable: boolean;
+    executableBasePath?: string;
+    onClose: () => void;
+};
+
+const toFormValues = (server?: AdditionalServerDto): FormValues => ({
+    name: server?.name ?? '',
+    imageUrl: server?.imageUrl ?? '',
+    executable: server?.executable ?? '',
+    workingDirectory: server?.workingDirectory ?? '',
+    arguments: (server?.arguments ?? []).map((value) => ({value})),
+});
+
+const AdditionalServerFormDialog = ({
+    server,
+    launchSettingsEditable,
+    executableBasePath,
+    onClose,
+}: AdditionalServerFormDialogProps) => {
+    const queryClient = useQueryClient();
+    const isCreate = !server;
+    const {control, handleSubmit} = useForm<FormValues>({defaultValues: toFormValues(server)});
+    const {fields, append, remove, move} = useFieldArray({control, name: 'arguments'});
+
+    const saveMutation = useMutation({
+        mutationFn: (request: AdditionalServerRequestDto) =>
+            isCreate
+                ? additionalServersApi.createAdditionalServer({additionalServerRequestDto: request})
+                : additionalServersApi.updateAdditionalServer({
+                      serverId: server.id!,
+                      additionalServerRequestDto: request,
+                  }),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+            toast.success(isCreate ? 'Server created.' : 'Server updated.');
+            onClose();
+        },
+    });
+
+    const onSubmit = (values: FormValues) => {
+        // Launch settings the user can't edit are sent unchanged, which the backend accepts.
+        const launchSettings = launchSettingsEditable ? values : toFormValues(server);
+        saveMutation.mutate({
+            name: values.name.trim(),
+            imageUrl: values.imageUrl.trim() || undefined,
+            executable: launchSettings.executable.trim(),
+            workingDirectory: launchSettings.workingDirectory.trim(),
+            arguments: launchSettings.arguments.map((argument) => argument.value),
+        });
+    };
+
+    const launchDisabled = !launchSettingsEditable;
+
+    return (
+        <Dialog open onClose={onClose} maxWidth="md" fullWidth>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <DialogTitle>{isCreate ? 'Add additional server' : `Edit ${server.name}`}</DialogTitle>
+                <DialogContent>
+                    <Stack spacing={2} sx={{pt: 1}}>
+                        <Controller
+                            name="name"
+                            control={control}
+                            rules={{validate: (value) => value.trim().length > 0 || 'Name is required'}}
+                            render={({field, fieldState}) => (
+                                <TextField
+                                    {...field}
+                                    label="Name"
+                                    required
+                                    error={!!fieldState.error}
+                                    helperText={fieldState.error?.message}
+                                />
+                            )}
+                        />
+                        <Controller
+                            name="imageUrl"
+                            control={control}
+                            render={({field}) => <TextField {...field} label="Image URL" />}
+                        />
+
+                        <Typography variant="h6">Launch settings</Typography>
+                        {launchDisabled ? (
+                            <Alert severity="info">
+                                Launch settings can only be changed when{' '}
+                                <code>additional-servers.executable-base-path</code> is configured.
+                            </Alert>
+                        ) : (
+                            server?.alive && (
+                                <Alert severity="info">Changes to launch settings apply on the next start.</Alert>
+                            )
+                        )}
+                        <Controller
+                            name="executable"
+                            control={control}
+                            rules={{
+                                validate: (value) =>
+                                    launchDisabled || value.trim().length > 0 || 'Executable is required',
+                            }}
+                            render={({field, fieldState}) => (
+                                <TextField
+                                    {...field}
+                                    label="Executable"
+                                    required
+                                    disabled={launchDisabled}
+                                    error={!!fieldState.error}
+                                    helperText={
+                                        fieldState.error?.message ??
+                                        (executableBasePath && `Absolute path inside ${executableBasePath}`)
+                                    }
+                                />
+                            )}
+                        />
+                        <Controller
+                            name="workingDirectory"
+                            control={control}
+                            rules={{
+                                validate: (value) =>
+                                    launchDisabled || value.trim().length > 0 || 'Working directory is required',
+                            }}
+                            render={({field, fieldState}) => (
+                                <TextField
+                                    {...field}
+                                    label="Working directory"
+                                    required
+                                    disabled={launchDisabled}
+                                    error={!!fieldState.error}
+                                    helperText={fieldState.error?.message}
+                                />
+                            )}
+                        />
+
+                        <Typography variant="subtitle1">Arguments</Typography>
+                        {fields.length === 0 && (
+                            <Typography variant="body2" color="text.secondary">
+                                No arguments
+                            </Typography>
+                        )}
+                        {fields.map((field, index) => (
+                            <Stack key={field.id} direction="row" spacing={1} sx={{alignItems: 'center'}}>
+                                <Controller
+                                    name={`arguments.${index}.value`}
+                                    control={control}
+                                    render={({field: argumentField}) => (
+                                        <TextField
+                                            {...argumentField}
+                                            label={`Argument ${index + 1}`}
+                                            size="small"
+                                            fullWidth
+                                            disabled={launchDisabled}
+                                        />
+                                    )}
+                                />
+                                {!launchDisabled && (
+                                    <>
+                                        <IconButton
+                                            aria-label={`move argument ${index + 1} up`}
+                                            disabled={index === 0}
+                                            onClick={() => move(index, index - 1)}
+                                        >
+                                            <ArrowUpwardIcon />
+                                        </IconButton>
+                                        <IconButton
+                                            aria-label={`move argument ${index + 1} down`}
+                                            disabled={index === fields.length - 1}
+                                            onClick={() => move(index, index + 1)}
+                                        >
+                                            <ArrowDownwardIcon />
+                                        </IconButton>
+                                        <IconButton
+                                            aria-label={`remove argument ${index + 1}`}
+                                            onClick={() => remove(index)}
+                                        >
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    </>
+                                )}
+                            </Stack>
+                        ))}
+                        {!launchDisabled && (
+                            <Button sx={{alignSelf: 'flex-start'}} onClick={() => append({value: ''})}>
+                                Add argument
+                            </Button>
+                        )}
+                    </Stack>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={onClose}>Cancel</Button>
+                    <Button type="submit" variant="contained" disabled={saveMutation.isPending}>
+                        Save
+                    </Button>
+                </DialogActions>
+            </form>
+        </Dialog>
+    );
+};
+
+export default AdditionalServerFormDialog;

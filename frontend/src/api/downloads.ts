@@ -1,5 +1,5 @@
 import {AxiosResponse} from 'axios';
-import {applicationLogApi, armaLauncherPresetApi, serversApi, steamCmdApi} from './client';
+import {additionalServersApi, applicationLogApi, armaLauncherPresetApi, serversApi, steamCmdApi} from './client';
 import {scenariosApi} from './client';
 
 function triggerBrowserDownload(response: AxiosResponse, fallbackName: string) {
@@ -18,6 +18,12 @@ function triggerBrowserDownload(response: AxiosResponse, fallbackName: string) {
 
 export function downloadServerLog(id: number) {
     serversApi.downloadServerLog({id}, {responseType: 'blob'}).then((response) => {
+        triggerBrowserDownload(response, 'log.txt');
+    });
+}
+
+export function downloadAdditionalServerLog(serverId: number) {
+    additionalServersApi.downloadAdditionalServerLog({serverId}, {responseType: 'blob'}).then((response) => {
         triggerBrowserDownload(response, 'log.txt');
     });
 }

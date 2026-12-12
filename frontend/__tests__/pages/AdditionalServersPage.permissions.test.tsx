@@ -33,7 +33,7 @@ describe('AdditionalServersPage permissions', () => {
     it('does not poll API without ADDITIONAL_SERVER_VIEW', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [],
+            data: {servers: []},
             isLoading: false,
         } as any);
 
@@ -45,7 +45,7 @@ describe('AdditionalServersPage permissions', () => {
     it('polls API with ADDITIONAL_SERVER_VIEW', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [],
+            data: {servers: []},
             isLoading: false,
         } as any);
 
@@ -57,7 +57,7 @@ describe('AdditionalServersPage permissions', () => {
     it('hides server list without ADDITIONAL_SERVER_VIEW', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [mockServer],
+            data: {servers: [mockServer]},
             isLoading: false,
         } as any);
 
@@ -69,7 +69,7 @@ describe('AdditionalServersPage permissions', () => {
     it('shows server list with ADDITIONAL_SERVER_VIEW', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [mockServer],
+            data: {servers: [mockServer]},
             isLoading: false,
         } as any);
 
@@ -81,7 +81,7 @@ describe('AdditionalServersPage permissions', () => {
     it('hides Stop button without ADDITIONAL_SERVER_OPERATE', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [mockServer],
+            data: {servers: [mockServer]},
             isLoading: false,
         } as any);
 
@@ -93,7 +93,7 @@ describe('AdditionalServersPage permissions', () => {
     it('shows Stop button with ADDITIONAL_SERVER_OPERATE', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [mockServer],
+            data: {servers: [mockServer]},
             isLoading: false,
         } as any);
 
@@ -111,7 +111,7 @@ describe('AdditionalServersPage permissions', () => {
 
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [notStartedServer],
+            data: {servers: [notStartedServer]},
             isLoading: false,
         } as any);
 
@@ -129,12 +129,66 @@ describe('AdditionalServersPage permissions', () => {
 
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({
-            data: [notStartedServer],
+            data: {servers: [notStartedServer]},
             isLoading: false,
         } as any);
 
         renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
 
         expect(screen.getByRole('button', {name: 'Start'})).toBeInTheDocument();
+    });
+
+    const mockServers = (servers: AdditionalServerDto[], launchSettingsEditable = true) => {
+        vi.spyOn(useAdditionalServersModule, 'useAdditionalServers').mockReturnValue({
+            data: {servers, launchSettingsEditable},
+            isLoading: false,
+        } as any);
+    };
+
+    it('hides management actions without ADDITIONAL_SERVER_MANAGE', () => {
+        mockServers([mockServer]);
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_OPERATE']);
+
+        expect(screen.queryByRole('button', {name: 'Add server'})).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', {name: 'edit Minecraft Server'})).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', {name: 'delete Minecraft Server'})).not.toBeInTheDocument();
+    });
+
+    it('shows management actions with ADDITIONAL_SERVER_MANAGE', () => {
+        mockServers([mockServer]);
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_MANAGE']);
+
+        expect(screen.getByRole('button', {name: 'Add server'})).toBeEnabled();
+        expect(screen.getByRole('button', {name: 'edit Minecraft Server'})).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'delete Minecraft Server'})).toBeInTheDocument();
+    });
+
+    it('disables Add server when launch settings are not editable', () => {
+        mockServers([mockServer], false);
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_MANAGE']);
+
+        expect(screen.getByRole('button', {name: 'Add server'})).toBeDisabled();
+    });
+
+    it('disables delete while the server is running', () => {
+        mockServers([mockServer]);
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_MANAGE']);
+
+        expect(screen.getByRole('button', {name: 'delete Minecraft Server'})).toBeDisabled();
+    });
+
+    it('shows logs button only with ADDITIONAL_SERVER_LOGS_VIEW', () => {
+        mockServers([mockServer]);
+
+        const {unmount} = renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
+        expect(screen.queryByRole('button', {name: 'logs of Minecraft Server'})).not.toBeInTheDocument();
+        unmount();
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW', 'ADDITIONAL_SERVER_LOGS_VIEW']);
+        expect(screen.getByRole('button', {name: 'logs of Minecraft Server'})).toBeInTheDocument();
     });
 });
