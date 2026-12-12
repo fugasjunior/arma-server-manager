@@ -10,6 +10,25 @@
           application/json:
             schema:
               $ref: '../components/schemas/additional-servers.yaml#/AdditionalServersDto'
+  post:
+    tags: [AdditionalServers]
+    operationId: createAdditionalServer
+    summary: Create an additional server
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerRequestDto'
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerDto'
+      '400':
+        $ref: '../components/responses.yaml#/ApiError'
 
 /additionalServers/{serverId}:
   get:
@@ -31,6 +50,52 @@
             schema:
               $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerDto'
       '404':
+        $ref: '../components/responses.yaml#/ApiError'
+  put:
+    tags: [AdditionalServers]
+    operationId: updateAdditionalServer
+    summary: Update an additional server (launch setting changes apply on next start)
+    parameters:
+      - name: serverId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerRequestDto'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas/additional-servers.yaml#/AdditionalServerDto'
+      '400':
+        $ref: '../components/responses.yaml#/ApiError'
+      '404':
+        $ref: '../components/responses.yaml#/ApiError'
+  delete:
+    tags: [AdditionalServers]
+    operationId: deleteAdditionalServer
+    summary: Delete an additional server (must be stopped)
+    parameters:
+      - name: serverId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: No Content
+      '404':
+        $ref: '../components/responses.yaml#/ApiError'
+      '409':
         $ref: '../components/responses.yaml#/ApiError'
 
 /additionalServers/{serverId}/start:
@@ -92,5 +157,56 @@
     responses:
       '200':
         description: OK
+      '404':
+        $ref: '../components/responses.yaml#/ApiError'
+
+/additionalServers/{serverId}/log:
+  get:
+    tags: [AdditionalServers]
+    operationId: getAdditionalServerLog
+    summary: Get additional server log (last N lines)
+    parameters:
+      - name: serverId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: count
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 100
+    responses:
+      '200':
+        description: OK
+        content:
+          text/plain:
+            schema:
+              type: string
+      '404':
+        $ref: '../components/responses.yaml#/ApiError'
+
+/additionalServers/{serverId}/log/download:
+  get:
+    tags: [AdditionalServers]
+    operationId: downloadAdditionalServerLog
+    summary: Download additional server log file
+    parameters:
+      - name: serverId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: OK
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
       '404':
         $ref: '../components/responses.yaml#/ApiError'

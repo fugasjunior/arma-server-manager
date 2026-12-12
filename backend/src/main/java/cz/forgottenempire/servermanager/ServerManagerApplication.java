@@ -1,5 +1,6 @@
 package cz.forgottenempire.servermanager;
 
+import cz.forgottenempire.servermanager.additionalserver.AdditionalServerProperties;
 import cz.forgottenempire.servermanager.common.DirectoryProperties;
 import cz.forgottenempire.servermanager.common.SteamCmdProperties;
 import cz.forgottenempire.servermanager.security.AuthProperties;
@@ -14,7 +15,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableScheduling
 @EnableCaching
 @EnableTransactionManagement
-@EnableConfigurationProperties({AuthProperties.class, DirectoryProperties.class, SteamCmdProperties.class})
+@EnableConfigurationProperties({AuthProperties.class, DirectoryProperties.class, SteamCmdProperties.class,
+        AdditionalServerProperties.class})
 public class ServerManagerApplication {
 
     static void main(String[] args) {

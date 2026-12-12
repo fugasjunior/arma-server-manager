@@ -13,8 +13,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,6 +35,7 @@ public class AdditionalServersService {
     private final ProcessFactory processFactory;
     private final ProcessStopper processStopper;
     private final ServerLifecycleExecutor lifecycleExecutor;
+    private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
     private final String logDirectory;
     private final int logMaxFiles;
 
@@ -44,6 +46,7 @@ public class AdditionalServersService {
             ProcessFactory processFactory,
             ProcessStopper processStopper,
             ServerLifecycleExecutor lifecycleExecutor,
+            AdditionalServerLaunchSettingsValidator launchSettingsValidator,
             DirectoryProperties directories,
             LogRotationProperties logRotationProperties
     ) {
@@ -52,6 +55,7 @@ public class AdditionalServersService {
         this.processFactory = processFactory;
         this.processStopper = processStopper;
         this.lifecycleExecutor = lifecycleExecutor;
+        this.launchSettingsValidator = launchSettingsValidator;
         this.logDirectory = directories.getLogs();
         this.logMaxFiles = logRotationProperties.getMaxFiles();
     }
@@ -77,6 +81,58 @@ public class AdditionalServersService {
         return serverRepository.findAll();
     }
 
+    public boolean isLaunchSettingsEditable() {
+        return launchSettingsValidator.getLaunchSettingsEditable();
+    }
+
+    public String getExecutableBasePath() {
+        return launchSettingsValidator.getExecutableBasePath();
+    }
+
+    public AdditionalServer createServer(AdditionalServer server) {
+        launchSettingsValidator.validate(server.getExecutable(), server.getWorkingDirectory());
+        return serverRepository.save(server);
+    }
+
+    /** Changes to launch settings of a running server apply on its next start. */
+    public AdditionalServer updateServer(Long serverId, AdditionalServer changes) {
+        AdditionalServer server = findServer(serverId);
+        if (launchSettingsDiffer(server, changes)) {
+            launchSettingsValidator.validate(changes.getExecutable(), changes.getWorkingDirectory());
+        }
+        server.setName(changes.getName());
+        server.setImageUrl(changes.getImageUrl());
+        server.setExecutable(changes.getExecutable());
+        server.setWorkingDirectory(changes.getWorkingDirectory());
+        server.setArguments(new ArrayList<>(changes.getArguments()));
+        return serverRepository.save(server);
+    }
+
+    public void deleteServer(Long serverId) {
+        AdditionalServer server = findServer(serverId);
+        if (instanceInfoRepository.getServerInstanceInfo(serverId).process() != null) {
+            throw new CustomUserErrorException("Stop the server before deleting it.", HttpStatus.CONFLICT);
+        }
+        serverRepository.delete(server);
+        instanceInfoRepository.remove(serverId);
+    }
+
+    public LogFile getLog(Long serverId) {
+        findServer(serverId);
+        return new LogFile(getLogFilePath(serverId).toFile());
+    }
+
+    private boolean launchSettingsDiffer(AdditionalServer server, AdditionalServer changes) {
+        return !Objects.equals(server.getExecutable(), changes.getExecutable())
+                || !Objects.equals(server.getWorkingDirectory(), changes.getWorkingDirectory())
+                || !List.copyOf(server.getArguments()).equals(changes.getArguments());
+    }
+
+    private AdditionalServer findServer(Long serverId) {
+        return serverRepository.findById(serverId)
+                .orElseThrow(() -> new NotFoundException("Additional server with ID " + serverId + " not found"));
+    }
+
     public void startAutoStartServers() {
         serverRepository.findAll().stream()
                 .filter(AdditionalServer::isAutoStart)
@@ -92,8 +148,7 @@ public class AdditionalServersService {
     }
 
     public void setAutoStart(Long serverId, boolean enabled) {
-        AdditionalServer server = serverRepository.findById(serverId)
-                .orElseThrow(() -> new NotFoundException("Additional server with ID " + serverId + " not found"));
+        AdditionalServer server = findServer(serverId);
         server.setAutoStart(enabled);
         serverRepository.save(server);
     }
@@ -108,25 +163,22 @@ public class AdditionalServersService {
             return;
         }
 
-        AdditionalServer settings = serverRepository
-                .findById(serverId)
-                .orElseThrow(() -> new NotFoundException("Additional server with ID " + serverId + " not found"));
+        AdditionalServer settings = findServer(serverId);
 
         try {
-            File executable = new File(settings.getCommand());
-            File logFileOnDisk = getLogFile(settings.getName());
-            LogFile logFile = new LogFile(logFileOnDisk);
+            File executable = new File(settings.getExecutable());
+            LogFile logFile = new LogFile(createLogFile(serverId));
             logFile.prepare(logMaxFiles);
 
-            Process process = processFactory.startProcessWithRedirectedOutput(executable, Collections.emptyList(),
-                    logFile.getFile());
+            Process process = processFactory.startProcessWithRedirectedOutput(executable,
+                    List.copyOf(settings.getArguments()), new File(settings.getWorkingDirectory()), logFile.getFile());
 
             instanceInfoRepository.storeServerInstanceInfo(serverId,
                     new AdditionalServerInstanceInfo(serverId, true, ServerStatus.RUNNING, LocalDateTime.now(), process));
             log.info("Server '{}' started (PID {})", settings.getName(), process.pid());
         } catch (IOException e) {
-            log.error("Could not start server {} with command {} in directory {}",
-                    settings.getName(), settings.getCommand(), settings.getServerDir(), e);
+            log.error("Could not start server {} with executable {} in directory {}",
+                    settings.getName(), settings.getExecutable(), settings.getWorkingDirectory(), e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Failed to start server '" + settings.getName() + "'");
         }
@@ -171,8 +223,8 @@ public class AdditionalServersService {
         return instanceInfo.alive();
     }
 
-    private File getLogFile(String serverName) {
-        File logFile = new File(Path.of(logDirectory, sanitizeServerName(serverName), "log.txt").toUri());
+    private File createLogFile(Long serverId) {
+        File logFile = getLogFilePath(serverId).toFile();
         File parent = logFile.getParentFile();
         if (!parent.exists() && !parent.mkdirs()) {
             log.error("Failed to create log directory '{}'", parent);
@@ -181,7 +233,7 @@ public class AdditionalServersService {
         return logFile;
     }
 
-    private String sanitizeServerName(String serverName) {
-        return serverName.replaceAll("[^a-zA-Z0-9.\\-]", "_");
+    private Path getLogFilePath(Long serverId) {
+        return Path.of(logDirectory, "additional-server-" + serverId, "log.txt");
     }
 }

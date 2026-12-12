@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -21,7 +22,9 @@ import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorExcepti
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
 import cz.forgottenempire.servermanager.support.fakes.SynchronousServerLifecycleExecutor;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -32,10 +35,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 class AdditionalServersServiceUnitTest {
 
+    private static final String LOG_DIRECTORY =
+            Path.of(System.getProperty("java.io.tmpdir"), "arma-server-manager-test", "unit-logs").toString();
+
     private final AdditionalServerRepository serverRepository;
     private final AdditionalServerInstanceInfoRepository instanceInfoRepository;
     private final ProcessFactory processFactory;
     private final ProcessStopper processStopper;
+    private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
     private final AdditionalServersService serversService;
 
     public AdditionalServersServiceUnitTest() {
@@ -43,18 +50,21 @@ class AdditionalServersServiceUnitTest {
         instanceInfoRepository = mock(AdditionalServerInstanceInfoRepository.class);
         processFactory = mock(ProcessFactory.class);
         processStopper = mock(ProcessStopper.class);
+        launchSettingsValidator = mock(AdditionalServerLaunchSettingsValidator.class);
 
         LogRotationProperties props = new LogRotationProperties();
         props.setMaxFiles(5);
         serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory,
-                processStopper, new SynchronousServerLifecycleExecutor(), new DirectoryProperties("", "", ""), props);
+                processStopper, new SynchronousServerLifecycleExecutor(), launchSettingsValidator,
+                new DirectoryProperties("", "", LOG_DIRECTORY), props);
     }
 
     private static AdditionalServer createServer(Long id, String name) {
         AdditionalServer server = new AdditionalServer();
         server.setId(id);
         server.setName(name);
-        server.setCommand("/bin/sh");
+        server.setExecutable("/bin/sh");
+        server.setWorkingDirectory("/tmp");
         return server;
     }
 
@@ -112,12 +122,12 @@ class AdditionalServersServiceUnitTest {
         when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(instanceInfo);
         Process newProcess = mock(Process.class);
         when(newProcess.pid()).thenReturn(1234L);
-        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any())).thenReturn(newProcess);
+        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any(), any())).thenReturn(newProcess);
 
         serversService.startServer(1L);
 
         verify(serverRepository).findById(1L);
-        verify(processFactory).startProcessWithRedirectedOutput(any(), any(), any());
+        verify(processFactory).startProcessWithRedirectedOutput(any(), any(), any(), any());
         verify(instanceInfoRepository).storeServerInstanceInfo(any(), any());
     }
 
@@ -143,7 +153,7 @@ class AdditionalServersServiceUnitTest {
         AdditionalServerInstanceInfo instanceInfo =
                 new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, LocalDateTime.now(), originalProcess);
         when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(instanceInfo);
-        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any())).thenThrow(new IOException());
+        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any(), any())).thenThrow(new IOException());
 
         assertThatThrownBy(() -> serversService.startServer(1L))
                 .isInstanceOf(ResponseStatusException.class)
@@ -242,5 +252,118 @@ class AdditionalServersServiceUnitTest {
         serversService.stopServer(1L);
 
         verify(instanceInfoRepository, times(0)).storeServerInstanceInfo(any(), any());
+    }
+
+    @Test
+    void whenStartServer_thenArgumentsAndWorkingDirectoryArePassed() throws IOException {
+        AdditionalServer server = createServer(1L, "Test server");
+        server.setArguments(List.of("-port", "2456"));
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(server));
+        when(instanceInfoRepository.getServerInstanceInfo(1L))
+                .thenReturn(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
+        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any(), any()))
+                .thenReturn(mock(Process.class));
+
+        serversService.startServer(1L);
+
+        verify(processFactory).startProcessWithRedirectedOutput(eq(new File("/bin/sh")),
+                eq(List.of("-port", "2456")), eq(new File("/tmp")), any());
+    }
+
+    @Test
+    void whenCreateServer_thenLaunchSettingsAreValidatedAndServerSaved() {
+        AdditionalServer server = createServer(null, "New server");
+        when(serverRepository.save(server)).thenReturn(server);
+
+        AdditionalServer created = serversService.createServer(server);
+
+        verify(launchSettingsValidator).validate("/bin/sh", "/tmp");
+        assertThat(created).isSameAs(server);
+    }
+
+    @Test
+    void whenCreateServerWithInvalidLaunchSettings_thenServerIsNotSaved() {
+        AdditionalServer server = createServer(null, "New server");
+        doThrow(new CustomUserErrorException("invalid")).when(launchSettingsValidator).validate(any(), any());
+
+        assertThatThrownBy(() -> serversService.createServer(server)).isInstanceOf(CustomUserErrorException.class);
+
+        verify(serverRepository, never()).save(any());
+    }
+
+    @Test
+    void whenUpdateServerWithoutLaunchSettingChanges_thenLaunchSettingsAreNotValidated() {
+        AdditionalServer existing = createServer(1L, "Old name");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(serverRepository.save(existing)).thenReturn(existing);
+        AdditionalServer changes = createServer(null, "New name");
+        changes.setImageUrl("https://example.com/new.png");
+
+        AdditionalServer updated = serversService.updateServer(1L, changes);
+
+        verifyNoInteractions(launchSettingsValidator);
+        assertThat(updated.getName()).isEqualTo("New name");
+        assertThat(updated.getImageUrl()).isEqualTo("https://example.com/new.png");
+    }
+
+    @Test
+    void whenUpdateServerArguments_thenLaunchSettingsAreValidatedAndApplied() {
+        AdditionalServer existing = createServer(1L, "Server");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(serverRepository.save(existing)).thenReturn(existing);
+        AdditionalServer changes = createServer(null, "Server");
+        changes.setArguments(List.of("nogui"));
+
+        AdditionalServer updated = serversService.updateServer(1L, changes);
+
+        verify(launchSettingsValidator).validate("/bin/sh", "/tmp");
+        assertThat(updated.getArguments()).containsExactly("nogui");
+    }
+
+    @Test
+    void whenUpdateServerWithRejectedLaunchSettings_thenServerIsNotSaved() {
+        AdditionalServer existing = createServer(1L, "Server");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        AdditionalServer changes = createServer(null, "Server");
+        changes.setExecutable("/usr/bin/python3");
+        doThrow(new CustomUserErrorException("invalid")).when(launchSettingsValidator).validate(any(), any());
+
+        assertThatThrownBy(() -> serversService.updateServer(1L, changes))
+                .isInstanceOf(CustomUserErrorException.class);
+
+        verify(serverRepository, never()).save(any());
+        assertThat(existing.getExecutable()).isEqualTo("/bin/sh");
+    }
+
+    @Test
+    void whenDeleteServerWithTrackedProcess_thenConflictIsThrown() {
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(createServer(1L, "Server")));
+        when(instanceInfoRepository.getServerInstanceInfo(1L)).thenReturn(new AdditionalServerInstanceInfo(
+                1L, true, ServerStatus.RUNNING, LocalDateTime.now(), mock(Process.class)));
+
+        assertThatThrownBy(() -> serversService.deleteServer(1L))
+                .isInstanceOf(CustomUserErrorException.class)
+                .extracting("httpStatus").isEqualTo(HttpStatus.CONFLICT);
+        verify(serverRepository, never()).delete(any());
+    }
+
+    @Test
+    void whenDeleteStoppedServer_thenServerAndInstanceInfoAreRemoved() {
+        AdditionalServer server = createServer(1L, "Server");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(server));
+        when(instanceInfoRepository.getServerInstanceInfo(1L))
+                .thenReturn(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
+
+        serversService.deleteServer(1L);
+
+        verify(serverRepository).delete(server);
+        verify(instanceInfoRepository).remove(1L);
+    }
+
+    @Test
+    void whenGetLogOfNonExistentServer_thenNotFoundExceptionIsThrown() {
+        when(serverRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> serversService.getLog(1L)).isInstanceOf(NotFoundException.class);
     }
 }

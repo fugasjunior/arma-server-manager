@@ -29,6 +29,10 @@ class AdditionalServerInstanceInfoRepository {
         return statusMap.replace(id, expected, replacement);
     }
 
+    public void remove(Long id) {
+        statusMap.remove(id);
+    }
+
     public AdditionalServerInstanceInfo getServerInstanceInfo(Long id) {
         return Optional.ofNullable(statusMap.get(id)).orElseGet(() -> {
             AdditionalServerInstanceInfo instanceInfo =

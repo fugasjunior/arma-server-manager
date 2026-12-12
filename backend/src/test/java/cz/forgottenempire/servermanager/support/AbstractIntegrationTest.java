@@ -19,7 +19,7 @@ import org.testcontainers.containers.MySQLContainer;
 public abstract class AbstractIntegrationTest {
 
     // Single container started once per JVM, shared across all test classes.
-    static final MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0");
+    protected static final MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0");
 
     static {
         mysql.start();
