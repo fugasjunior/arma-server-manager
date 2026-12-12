@@ -1,7 +1,7 @@
 // credit to Maximilian Schwarzmüller, React - The Complete Guide
 import {ChangeEvent, useState} from 'react';
 
-const useInput = (validateValue: (value: any) => boolean) => {
+const useInput = (validateValue: (value: string) => boolean) => {
     const [enteredValue, setEnteredValue] = useState('');
     const [isTouched, setIsTouched] = useState(false);
 

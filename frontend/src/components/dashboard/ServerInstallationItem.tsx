@@ -98,7 +98,7 @@ const ServerInstallationItem = (props: ServerInstallationItemProps) => {
         }
 
         if (isInstalling(installation) && steamCmdItemInfo !== undefined) {
-            let displayText = '';
+            let displayText: string;
             if (steamCmdItemInfo.status === SteamCmdStatus.Finished) {
                 displayText = 'Dry running';
             } else if (steamCmdItemInfo.status === SteamCmdStatus.InQueue) {

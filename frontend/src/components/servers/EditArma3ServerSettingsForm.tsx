@@ -1,4 +1,4 @@
-import {useForm, FormProvider} from 'react-hook-form';
+import {useForm, useWatch, FormProvider} from 'react-hook-form';
 import {Box, FormGroup, Grid} from '@mui/material';
 import Arma3DifficultySettingsForm from './difficulty/Arma3DifficultySettingsForm.tsx';
 import {Arma3NetworkSettingsDto, ServerDto} from '../../api/generated';
@@ -30,8 +30,9 @@ const EditArma3ServerSettingsForm = (props: EditArma3ServerSettingsFormProps) =>
         defaultValues: props.server,
     });
 
+    const formValues = useWatch({control: methods.control});
     const serverDraft = (() => {
-        const draft = {...methods.watch()} as unknown as ServerDto;
+        const draft = {...formValues} as unknown as ServerDto;
         if (!draft.id && !draft.name) {
             draft.name = '(new server)';
         }

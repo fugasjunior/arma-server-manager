@@ -63,7 +63,7 @@ export default function NewServerButton() {
             <Popper
                 open={open}
                 sx={{zIndex: 9999}}
-                anchorEl={anchorRef.current}
+                anchorEl={() => anchorRef.current!}
                 placement="bottom-start"
                 transition
                 disablePortal

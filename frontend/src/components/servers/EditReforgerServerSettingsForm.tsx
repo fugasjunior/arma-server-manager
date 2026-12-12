@@ -1,5 +1,5 @@
 import React from 'react';
-import {useForm, FormProvider} from 'react-hook-form';
+import {useForm, useWatch, FormProvider} from 'react-hook-form';
 import {AutocompleteValue, Box, FormGroup, Grid, Typography} from '@mui/material';
 import {ReforgerScenarioDto, ServerDto} from '../../api/generated';
 import {ReforgerServerDto} from '../../api/serverModels';
@@ -29,8 +29,9 @@ export default function EditReforgerServerSettingsForm(props: EditReforgerServer
         defaultValues: props.server,
     });
 
+    const formValues = useWatch({control: methods.control});
     const serverDraft = (() => {
-        const draft = {...methods.watch()} as unknown as ServerDto;
+        const draft = {...formValues} as unknown as ServerDto;
         if (!draft.id && !draft.name) {
             draft.name = '(new server)';
         }

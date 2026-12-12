@@ -8,7 +8,7 @@ const ModsPage = () => {
     const {section} = useParams();
     const navigate = useNavigate();
 
-    const handleTabSelect = (_: any, newValue: string) => {
+    const handleTabSelect = (_: unknown, newValue: string) => {
         navigate('/mods/' + newValue);
     };
 

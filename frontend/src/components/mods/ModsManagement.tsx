@@ -84,7 +84,7 @@ export default function ModsManagement() {
         setSelectedModsIds(newSelected);
     };
 
-    const handleFilterChange = (_: any, newValue: string) => {
+    const handleFilterChange = (_: unknown, newValue: string) => {
         setSelectedModsIds([]);
         setFilter(newValue);
     };

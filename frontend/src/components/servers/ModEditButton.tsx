@@ -10,7 +10,7 @@ type ModEditButtonProps = {
 
 const ModEditButton = ({server, serverStatus}: ModEditButtonProps) => {
     if (server.type === 'REFORGER') {
-        const configOverrides = (server as any).configOverrides as ConfigOverrideDto[] | undefined;
+        const {configOverrides} = server as ServerDto & {configOverrides?: ConfigOverrideDto[]};
         const isAdvanced = (configOverrides ?? []).some((o) => o.configKey === 'REFORGER_JSON');
         if (isAdvanced) {
             return (

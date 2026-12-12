@@ -1,4 +1,4 @@
-import {useForm, FormProvider} from 'react-hook-form';
+import {useForm, useWatch, FormProvider} from 'react-hook-form';
 import {Box, FormGroup, Grid} from '@mui/material';
 import {DayZServerDto} from '../../api/serverModels';
 import {SwitchField} from '../../UI/Form/SwitchField.tsx';
@@ -28,8 +28,9 @@ const EditDayZServerSettingsForm = (props: EditDayZServerSettingsFormProps) => {
         defaultValues: props.server,
     });
 
+    const formValues = useWatch({control: methods.control});
     const serverDraft = (() => {
-        const draft = {...methods.watch()} as unknown as ServerDto;
+        const draft = {...formValues} as unknown as ServerDto;
         if (!draft.id && !draft.name) {
             draft.name = '(new server)';
         }

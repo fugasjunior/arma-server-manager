@@ -3,7 +3,7 @@ import React from 'react';
 import {render, screen, waitFor, act} from '@testing-library/react';
 import {MemoryRouter, Routes, Route} from 'react-router';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import {AuthContextProvider} from '../../src/store/auth-context';
+import {AuthContextProvider} from '../../src/store/AuthContextProvider';
 import ProtectedRoute from '../../src/components/ProtectedRoute';
 import PermissionRoute from '../../src/components/auth/PermissionRoute';
 import {usersApi} from '../../src/api/client';

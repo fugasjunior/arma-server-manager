@@ -1,8 +1,8 @@
-import {useContext, useEffect} from 'react';
+import {ReactNode, useContext, useEffect} from 'react';
 import {useNavigate} from 'react-router';
 import {AuthContext} from '../store/auth-context';
 
-const ProtectedRoute = ({children}: any) => {
+const ProtectedRoute = ({children}: {children: ReactNode}) => {
     const authCtx = useContext(AuthContext);
     const navigate = useNavigate();
 

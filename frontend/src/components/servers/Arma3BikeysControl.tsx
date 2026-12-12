@@ -60,7 +60,7 @@ const Arma3BikeysControl = ({server, status}: Arma3BikeysControlProps) => {
             await keysApi.uploadServerKeys({id: serverId, file: Array.from(e.target.files)});
             toast.success('Bikey(s) successfully uploaded');
             await queryClient.invalidateQueries({queryKey: queryKeys.serverKeys(serverId)});
-        } catch (ex: any) {
+        } catch (ex) {
             console.error(ex);
         }
         setUploadInProgress(false);

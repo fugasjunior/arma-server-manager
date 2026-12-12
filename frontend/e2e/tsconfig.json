@@ -8,7 +8,7 @@
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "outDir": "../node_modules/.e2e-build",
-        "baseUrl": ".",
+        "types": ["node"],
         "paths": {
             "@/*": ["./*"]
         }
