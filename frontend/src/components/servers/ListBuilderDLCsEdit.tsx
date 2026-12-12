@@ -81,9 +81,9 @@ const ListBuilderDLCsEdit = (props: ListBuilderDLCsEditProps) => {
             });
             toast.success('DLCs successfully set');
             await queryClient.invalidateQueries({queryKey: queryKeys.servers});
-        } catch (e: any) {
+        } catch (e) {
             console.error(e);
-            toast.error(e.data?.response || 'Failed to update the server');
+            toast.error('Failed to update the server');
         }
     }
 

@@ -1,5 +1,5 @@
 import {ReactNode} from 'react';
-import {alpha} from '@mui/material/styles';
+import {alpha, Theme} from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Toolbar from '@mui/material/Toolbar';
 import {Box, Divider, Stack, TextField} from '@mui/material';
@@ -50,7 +50,7 @@ export const EnhancedTableTopControls = ({
 
     const highlightSx =
         selectedRowsCount > 0
-            ? {bgcolor: (theme: any) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity)}
+            ? {bgcolor: (theme: Theme) => alpha(theme.palette.primary.main, theme.palette.action.activatedOpacity)}
             : {};
 
     if (!twoRow) {

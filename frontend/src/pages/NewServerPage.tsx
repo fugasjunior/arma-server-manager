@@ -9,16 +9,15 @@ import EditDayZServerSettingsForm from '../components/servers/EditDayZServerSett
 import SERVER_NAMES from '../util/serverNames';
 import EditReforgerServerSettingsForm from '../components/servers/EditReforgerServerSettingsForm';
 import {arma3ServerInitialState, dayzServerInitialState, reforgerServerInitialState} from './initialServerStateCreator';
-import {ServerType} from '../api/generated';
+import {ServerDto, ServerType} from '../api/generated';
+import {Arma3ServerDto, DayZServerDto, ReforgerServerDto} from '../api/serverModels';
 
 const NewServerPage = () => {
     const {type} = useParams<{type: string}>();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    type FixMeLater = any;
-
-    const handleSubmit = async (values: FixMeLater) => {
+    const handleSubmit = async (values: Arma3ServerDto | DayZServerDto | ReforgerServerDto) => {
         const server = {
             ...values,
             type,
@@ -27,7 +26,7 @@ const NewServerPage = () => {
         };
 
         try {
-            await serversApi.createServer({serverDto: server});
+            await serversApi.createServer({serverDto: server as ServerDto});
             toast.success('Server successfully created');
             await queryClient.invalidateQueries({queryKey: queryKeys.servers});
             navigate('/servers');

@@ -1,4 +1,5 @@
 import {ChangeEvent, useEffect, useState} from 'react';
+import {isAxiosError} from 'axios';
 import Table from '@mui/material/Table';
 import TableContainer from '@mui/material/TableContainer';
 import Paper from '@mui/material/Paper';
@@ -76,9 +77,9 @@ export default function PresetsManagement() {
             await modPresetsApi.deletePreset({id});
             toast.success(`Preset '${deletedPreset.name}' successfully deleted`);
             await queryClient.invalidateQueries({queryKey: queryKeys.presets()});
-        } catch (e: any) {
+        } catch (e) {
             console.error(e);
-            toast.error(e.response.data || 'Could not delete preset');
+            toast.error((isAxiosError<string>(e) && e.response?.data) || 'Could not delete preset');
         }
     }
 
@@ -105,9 +106,9 @@ export default function PresetsManagement() {
                 await modPresetsApi.updatePreset({id: editedPreset.id, updatePresetRequestDto: request});
                 toast.success(`Preset '${editedPreset.name}' successfully updated`);
                 await queryClient.invalidateQueries({queryKey: queryKeys.presets()});
-            } catch (e: any) {
+            } catch (e) {
                 console.error(e);
-                toast.error(e.response.data || 'Could not update preset');
+                toast.error((isAxiosError<string>(e) && e.response?.data) || 'Could not update preset');
             }
         }
 
@@ -172,10 +173,10 @@ export default function PresetsManagement() {
             setIsUploadInProgress(false);
             toast.success(`Preset '${importedPreset.name}' successfully imported`);
             await queryClient.invalidateQueries({queryKey: queryKeys.presets()});
-        } catch (e: any) {
+        } catch (e) {
             setIsUploadInProgress(false);
             console.error(e);
-            toast.error(e.response.data || 'Error during mod import');
+            toast.error((isAxiosError<string>(e) && e.response?.data) || 'Error during mod import');
         } finally {
             setImportFile(null);
         }
@@ -199,18 +200,18 @@ export default function PresetsManagement() {
             setRenamePresetId(null);
             toast.success(`Preset successfully renamed to '${renamedPreset.name}'`);
             await queryClient.invalidateQueries({queryKey: queryKeys.presets()});
-        } catch (e: any) {
+        } catch (e) {
             console.error(e);
-            toast.error(e.response.data || 'Could not rename preset');
+            toast.error((isAxiosError<string>(e) && e.response?.data) || 'Could not rename preset');
         }
     }
 
     function handleDownload(presetId: number) {
         try {
             downloadExportedPreset(presetId);
-        } catch (e: any) {
+        } catch (e) {
             console.error(e);
-            toast.error(e.response.data || 'Error during mod export');
+            toast.error((isAxiosError<string>(e) && e.response?.data) || 'Error during mod export');
         }
     }
 

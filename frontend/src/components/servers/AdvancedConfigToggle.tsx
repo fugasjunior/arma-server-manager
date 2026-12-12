@@ -1,4 +1,5 @@
 import {ReactNode, useState} from 'react';
+import {isAxiosError} from 'axios';
 import {
     Button,
     Dialog,
@@ -57,8 +58,9 @@ export default function AdvancedConfigToggle({
                 content: response.data.content ?? '',
             });
             setDialogType(null);
-        } catch (e: any) {
-            toast.error(e?.response?.data?.message ?? 'Failed to seed config content');
+        } catch (e) {
+            const message = isAxiosError<{message?: string}>(e) ? e.response?.data?.message : undefined;
+            toast.error(message ?? 'Failed to seed config content');
         } finally {
             setIsSeeding(false);
         }

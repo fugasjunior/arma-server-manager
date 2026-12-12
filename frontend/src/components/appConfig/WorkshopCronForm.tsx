@@ -1,7 +1,7 @@
 import {Button, FormControlLabel, Grid, Switch, Typography} from '@mui/material';
 import {TimeField} from '@mui/x-date-pickers';
 import {useEffect, useState} from 'react';
-import {useForm, FormProvider} from 'react-hook-form';
+import {useForm, useWatch, FormProvider} from 'react-hook-form';
 import {appSettingsApi} from '../../api/client';
 import dayjs from 'dayjs';
 import {toast} from 'react-toastify';
@@ -26,8 +26,9 @@ const WorkshopCronForm = () => {
         defaultValues: {enabled: true, time: parseTimeToDayjs('03:00')},
     });
 
-    const {reset, watch} = methods;
-    const enabled = watch('enabled');
+    const {reset, control} = methods;
+    const enabled = useWatch({control, name: 'enabled'});
+    const time = useWatch({control, name: 'time'});
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -83,7 +84,7 @@ const WorkshopCronForm = () => {
                                 control={
                                     <Switch
                                         {...methods.register('enabled')}
-                                        checked={methods.watch('enabled')}
+                                        checked={enabled}
                                         onChange={(_, checked) => methods.setValue('enabled', checked)}
                                     />
                                 }
@@ -95,7 +96,7 @@ const WorkshopCronForm = () => {
                                 label="Update time"
                                 format="HH:mm"
                                 size="small"
-                                value={methods.watch('time')}
+                                value={time}
                                 disabled={!enabled}
                                 required={enabled}
                                 onChange={(newValue) => methods.setValue('time', newValue, {shouldValidate: true})}

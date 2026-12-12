@@ -1,4 +1,5 @@
-import {ChangeEvent, useState} from 'react';
+import {ChangeEvent, MouseEvent, useState} from 'react';
+import {isAxiosError} from 'axios';
 import {Box, Button, Modal} from '@mui/material';
 import {ServerDto, ServerInstanceInfoDto} from '../../api/generated';
 import {scenariosApi} from '../../api/client';
@@ -59,15 +60,15 @@ const Arma3ScenariosControl = ({server, status}: Arma3ScenariosControlProps) => 
             await scenariosApi.uploadServerScenarios({id: serverId, file: Array.from(e.target.files)});
             toast.success('Scenario(s) successfully uploaded');
             await queryClient.invalidateQueries({queryKey: queryKeys.serverScenarios(serverId)});
-        } catch (ex: any) {
+        } catch (ex) {
             console.error(ex);
-            toast.error(ex.response?.data ?? 'Error uploading scenarios');
+            toast.error((isAxiosError<string>(ex) ? ex.response?.data : undefined) ?? 'Error uploading scenarios');
         }
         setUploadInProgress(false);
         setPercentUploaded(0);
     };
 
-    const handleDownload = async (name: string, event: Event) => {
+    const handleDownload = async (name: string, event: MouseEvent) => {
         event.stopPropagation();
         try {
             downloadScenario(serverId, name);

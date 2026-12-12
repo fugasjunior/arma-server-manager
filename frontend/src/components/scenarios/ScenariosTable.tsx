@@ -1,4 +1,4 @@
-import {ChangeEvent, ChangeEventHandler, MouseEventHandler} from 'react';
+import {ChangeEvent, ChangeEventHandler, MouseEvent, MouseEventHandler} from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import {humanFileSize} from '../../util/util';
@@ -32,7 +32,7 @@ type ScenariosTableProps = {
     onRowClick: (rowId: number | string) => void;
     onSelectAllRowsClick: (event: ChangeEvent<HTMLInputElement>) => void;
     onFileChange: ChangeEventHandler;
-    onDownloadClicked: (name: string, event: any) => void;
+    onDownloadClicked: (name: string, event: MouseEvent) => void;
     uploadInProgress: boolean;
     percentUploaded: number;
     disabled?: boolean;

@@ -18,9 +18,12 @@ const isLocalhost = Boolean(
     window.location.hostname.match(/^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/),
 );
 
-type FixMeLater = any;
+type Config = {
+    onSuccess?: (registration: ServiceWorkerRegistration) => void;
+    onUpdate?: (registration: ServiceWorkerRegistration) => void;
+};
 
-export function register(config: FixMeLater) {
+export function register(config?: Config) {
     const publicUrl = import.meta.env.BASE_URL;
     if (!publicUrl) {
         return;
@@ -59,7 +62,7 @@ export function register(config: FixMeLater) {
     }
 }
 
-function registerValidSW(swUrl: string, config: FixMeLater) {
+function registerValidSW(swUrl: string, config?: Config) {
     navigator.serviceWorker
         .register(swUrl)
         .then((registration) => {
@@ -103,7 +106,7 @@ function registerValidSW(swUrl: string, config: FixMeLater) {
         });
 }
 
-function checkValidServiceWorker(swUrl: string, config: FixMeLater) {
+function checkValidServiceWorker(swUrl: string, config?: Config) {
     // Check if the service worker can be found. If it can't reload the page.
     fetch(swUrl, {
         headers: {'Service-Worker': 'script'},
