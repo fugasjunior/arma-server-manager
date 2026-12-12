@@ -20,6 +20,7 @@ import {toast} from 'react-toastify';
 import {additionalServersApi} from '../../api/client';
 import {queryKeys} from '../../api/queryKeys';
 import {AdditionalServerDto, AdditionalServerQueryType, AdditionalServerRequestDto} from '../../api/generated';
+import {useAdditionalServerStatusScripts} from '../../hooks/queries/useAdditionalServerStatusScripts';
 
 type FormValues = {
     name: string;
@@ -28,7 +29,8 @@ type FormValues = {
     workingDirectory: string;
     arguments: {value: string}[];
     ports: string;
-    queryType: AdditionalServerQueryType;
+    /** NONE, A2S, or SCRIPT_PREFIX followed by the script's file name */
+    query: string;
     queryPort: string;
 };
 
@@ -46,9 +48,21 @@ const toFormValues = (server?: AdditionalServerDto): FormValues => ({
     workingDirectory: server?.workingDirectory ?? '',
     arguments: (server?.arguments ?? []).map((value) => ({value})),
     ports: (server?.ports ?? []).join(', '),
-    queryType: server?.queryType ?? AdditionalServerQueryType.NONE,
+    query: toQueryOption(server),
     queryPort: server?.queryPort?.toString() ?? '',
 });
+
+const SCRIPT_PREFIX = 'script:';
+
+const toQueryOption = (server?: AdditionalServerDto): string =>
+    server?.queryType === AdditionalServerQueryType.SCRIPT
+        ? SCRIPT_PREFIX + (server.queryScript ?? '')
+        : (server?.queryType ?? AdditionalServerQueryType.NONE);
+
+const fromQueryOption = (query: string): Pick<AdditionalServerRequestDto, 'queryType' | 'queryScript'> =>
+    query.startsWith(SCRIPT_PREFIX)
+        ? {queryType: AdditionalServerQueryType.SCRIPT, queryScript: query.slice(SCRIPT_PREFIX.length)}
+        : {queryType: query as AdditionalServerQueryType};
 
 const isValidPort = (port: number) => Number.isInteger(port) && port >= 1 && port <= 65535;
 
@@ -78,7 +92,15 @@ const AdditionalServerFormDialog = ({
     const isCreate = !server;
     const {control, handleSubmit} = useForm<FormValues>({defaultValues: toFormValues(server)});
     const {fields, append, remove, move} = useFieldArray({control, name: 'arguments'});
-    const queried = useWatch({control, name: 'queryType'}) !== AdditionalServerQueryType.NONE;
+    const queried = useWatch({control, name: 'query'}) !== AdditionalServerQueryType.NONE;
+    const statusScripts = useAdditionalServerStatusScripts({enabled: launchSettingsEditable});
+    const availableScripts = statusScripts.data ?? [];
+    const storedScript = server?.queryType === AdditionalServerQueryType.SCRIPT ? server.queryScript : undefined;
+    const scriptOptions =
+        storedScript && !availableScripts.includes(storedScript)
+            ? [...availableScripts, storedScript]
+            : availableScripts;
+    const isMissing = (script: string) => statusScripts.isSuccess && !availableScripts.includes(script);
 
     const saveMutation = useMutation({
         mutationFn: (request: AdditionalServerRequestDto) =>
@@ -105,7 +127,7 @@ const AdditionalServerFormDialog = ({
             workingDirectory: launchSettings.workingDirectory.trim(),
             arguments: launchSettings.arguments.map((argument) => argument.value),
             ports: parsePorts(values.ports),
-            queryType: values.queryType,
+            ...fromQueryOption(values.query),
             queryPort: queried ? Number(values.queryPort) : undefined,
         });
     };
@@ -154,17 +176,30 @@ const AdditionalServerFormDialog = ({
                             )}
                         />
                         <Controller
-                            name="queryType"
+                            name="query"
                             control={control}
                             render={({field}) => (
                                 <TextField
                                     {...field}
                                     select
                                     label="Status query"
-                                    helperText="A queried server shows as running once it answers, with its player count."
+                                    helperText={
+                                        'A queried server shows as running once it answers, with its player count.' +
+                                        (launchSettingsEditable &&
+                                        statusScripts.isSuccess &&
+                                        availableScripts.length === 0
+                                            ? ` For other games, add status scripts to ${executableBasePath}/status-queries (see the README).`
+                                            : '')
+                                    }
                                 >
                                     <MenuItem value={AdditionalServerQueryType.NONE}>None (process only)</MenuItem>
                                     <MenuItem value={AdditionalServerQueryType.A2S}>Steam server query (A2S)</MenuItem>
+                                    {scriptOptions.map((script) => (
+                                        <MenuItem key={script} value={SCRIPT_PREFIX + script}>
+                                            Script: {script}
+                                            {isMissing(script) && ' (missing)'}
+                                        </MenuItem>
+                                    ))}
                                 </TextField>
                             )}
                         />
