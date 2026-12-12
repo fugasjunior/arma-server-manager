@@ -93,7 +93,12 @@ test('edit server persists changes', async ({browser}) => {
 
     await page.goto(`/servers/${id}`);
     await page.locator('#name').fill('Updated Name');
+    // Reload only once the save is done, otherwise the form may load the old name
+    const saved = page.waitForResponse(
+        (response) => response.request().method() === 'PUT' && response.url().endsWith(`/api/server/${id}`),
+    );
     await page.locator('#submit-btn').click();
+    expect((await saved).ok()).toBe(true);
 
     await page.goto(`/servers/${id}`);
     await expect(page.locator('#name')).toHaveValue('Updated Name');
