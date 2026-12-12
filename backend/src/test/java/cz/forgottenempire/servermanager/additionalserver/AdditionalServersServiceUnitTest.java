@@ -137,6 +137,36 @@ class AdditionalServersServiceUnitTest {
     }
 
     @Test
+    void whenStartQueriedServer_thenItIsStartingUntilItAnswers() throws IOException {
+        AdditionalServer server = createServer(1L, "Test server");
+        server.setQueryType(AdditionalServerQueryType.A2S);
+        server.setQueryPort(27016);
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(server));
+        when(instanceInfoRepository.getServerInstanceInfo(1L))
+                .thenReturn(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
+        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any(), any()))
+                .thenReturn(mock(Process.class));
+
+        serversService.startServer(1L);
+
+        verify(portConflictChecker).requirePortsFree(ServerKind.ADDITIONAL, 1L, "Test server", List.of(27016));
+        verify(instanceInfoRepository).storeServerInstanceInfo(eq(1L),
+                argThat(info -> info.status() == ServerStatus.STARTING && info.alive()));
+    }
+
+    @Test
+    void whenCreateQueriedServerWithoutQueryPort_thenServerIsNotSaved() {
+        AdditionalServer server = createServer(null, "Server");
+        server.setQueryType(AdditionalServerQueryType.A2S);
+
+        assertThatThrownBy(() -> serversService.createServer(server))
+                .isInstanceOf(CustomUserErrorException.class)
+                .hasMessage("Query port is required when the server is queried");
+
+        verify(serverRepository, never()).save(any());
+    }
+
+    @Test
     void whenStartServerAndServerAlreadyRunning_thenNoServiceIsCalled() {
         AdditionalServerInstanceInfo instanceInfo =
                 new AdditionalServerInstanceInfo(1L, true, ServerStatus.RUNNING, LocalDateTime.now(), null);

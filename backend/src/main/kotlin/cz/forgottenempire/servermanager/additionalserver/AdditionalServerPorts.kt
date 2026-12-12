@@ -15,6 +15,6 @@ class AdditionalServerPorts internal constructor(
     override fun runningServerPorts(): List<PortUsage> {
         val runningIds = instanceInfoRepository.all.filter { it.process() != null }.map { it.id() }
         return serverRepository.findAllById(runningIds)
-            .map { PortUsage(ServerKind.ADDITIONAL, it.id, it.name, it.ports.toSet()) }
+            .map { PortUsage(ServerKind.ADDITIONAL, it.id, it.name, it.usedPorts().toSet()) }
     }
 }

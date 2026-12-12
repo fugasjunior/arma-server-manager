@@ -118,6 +118,7 @@ class AdditionalServersControllerUnitTest {
         server.setExecutable("/bin/sh");
         server.setArguments(List.of("dostuff"));
         server.setWorkingDirectory("/home/server/additionalserver/" + name);
+        server.setQueryType(cz.forgottenempire.servermanager.api.model.AdditionalServerQueryType.NONE);
         return server;
     }
 

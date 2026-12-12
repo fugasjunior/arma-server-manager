@@ -97,6 +97,7 @@ public class AdditionalServersService {
 
     public AdditionalServer createServer(AdditionalServer server) {
         rejectDuplicatePorts(server.getPorts());
+        requireQueryPortIfQueried(server);
         launchSettingsValidator.validate(server.getExecutable(), server.getWorkingDirectory());
         return serverRepository.save(server);
     }
@@ -105,6 +106,7 @@ public class AdditionalServersService {
     public AdditionalServer updateServer(Long serverId, AdditionalServer changes) {
         AdditionalServer server = findServer(serverId);
         rejectDuplicatePorts(changes.getPorts());
+        requireQueryPortIfQueried(changes);
         if (launchSettingsDiffer(server, changes)) {
             launchSettingsValidator.validate(changes.getExecutable(), changes.getWorkingDirectory());
         }
@@ -114,6 +116,8 @@ public class AdditionalServersService {
         server.setWorkingDirectory(changes.getWorkingDirectory());
         server.setArguments(new ArrayList<>(changes.getArguments()));
         server.setPorts(new ArrayList<>(changes.getPorts()));
+        server.setQueryType(changes.getQueryType());
+        server.setQueryPort(changes.getQueryPort());
         return serverRepository.save(server);
     }
 
@@ -139,6 +143,12 @@ public class AdditionalServersService {
                 .ifPresent(port -> {
                     throw new CustomUserErrorException("Port " + port + " is listed more than once");
                 });
+    }
+
+    private void requireQueryPortIfQueried(AdditionalServer server) {
+        if (server.getQueryType() != AdditionalServerQueryType.NONE && server.getQueryPort() == null) {
+            throw new CustomUserErrorException("Query port is required when the server is queried");
+        }
     }
 
     private boolean launchSettingsDiffer(AdditionalServer server, AdditionalServer changes) {
@@ -183,7 +193,7 @@ public class AdditionalServersService {
         }
 
         AdditionalServer settings = findServer(serverId);
-        portConflictChecker.requirePortsFree(ServerKind.ADDITIONAL, serverId, settings.getName(), settings.getPorts());
+        portConflictChecker.requirePortsFree(ServerKind.ADDITIONAL, serverId, settings.getName(), settings.usedPorts());
 
         try {
             File executable = new File(settings.getExecutable());
@@ -193,8 +203,12 @@ public class AdditionalServersService {
             Process process = processFactory.startProcessWithRedirectedOutput(executable,
                     List.copyOf(settings.getArguments()), new File(settings.getWorkingDirectory()), logFile.getFile());
 
+            // A queried server counts as running once it answers its first query
+            ServerStatus status = settings.getQueryType() == AdditionalServerQueryType.NONE
+                    ? ServerStatus.RUNNING
+                    : ServerStatus.STARTING;
             instanceInfoRepository.storeServerInstanceInfo(serverId,
-                    new AdditionalServerInstanceInfo(serverId, true, ServerStatus.RUNNING, LocalDateTime.now(), process));
+                    new AdditionalServerInstanceInfo(serverId, true, status, LocalDateTime.now(), process));
             log.info("Server '{}' started (PID {})", settings.getName(), process.pid());
         } catch (IOException e) {
             log.error("Could not start server {} with executable {} in directory {}",

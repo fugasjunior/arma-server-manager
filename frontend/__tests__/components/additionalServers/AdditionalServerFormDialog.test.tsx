@@ -60,6 +60,8 @@ describe('AdditionalServerFormDialog', () => {
                 workingDirectory: '/srv/valheim',
                 arguments: ['-port', '2456'],
                 ports: [],
+                queryType: 'NONE',
+                queryPort: undefined,
             },
         });
     });
@@ -131,7 +133,35 @@ describe('AdditionalServerFormDialog', () => {
                 workingDirectory: '/srv/minecraft',
                 arguments: ['-jar', 'server.jar', 'nogui'],
                 ports: [],
+                queryType: 'NONE',
+                queryPort: undefined,
             },
         });
+    });
+
+    it('sends query type and port, requiring the port when queried', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        renderWithPermissions(
+            <AdditionalServerFormDialog server={existingServer} launchSettingsEditable onClose={onClose} />,
+            [],
+        );
+
+        expect(screen.queryByLabelText(/^Query port/)).not.toBeInTheDocument();
+        await user.click(screen.getByRole('combobox', {name: 'Status query'}));
+        await user.click(screen.getByRole('option', {name: 'Steam server query (A2S)'}));
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+        expect(await screen.findByText('Query port must be a number between 1 and 65535')).toBeInTheDocument();
+        expect(updateAdditionalServer).not.toHaveBeenCalled();
+
+        await user.type(screen.getByLabelText(/^Query port/), '27016');
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(updateAdditionalServer).toHaveBeenCalledWith(
+            expect.objectContaining({
+                additionalServerRequestDto: expect.objectContaining({queryType: 'A2S', queryPort: 27016}),
+            }),
+        );
     });
 });

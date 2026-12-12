@@ -135,6 +135,11 @@ const AdditionalServersPage = () => {
                                                     )}
                                                 </Typography>
                                             )}
+                                            {server.playersOnline != null && server.maxPlayers != null && (
+                                                <Typography variant="body2" color="text.secondary" noWrap>
+                                                    {server.playersOnline}/{server.maxPlayers} players
+                                                </Typography>
+                                            )}
                                             <ServerStatusIndicator status={server.status} />
                                             <PermissionGuard permission="ADDITIONAL_SERVER_LOGS_VIEW">
                                                 <IconButton

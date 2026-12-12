@@ -78,6 +78,18 @@ describe('AdditionalServersPage permissions', () => {
         expect(screen.getByText('Minecraft Server')).toBeInTheDocument();
     });
 
+    it('shows player count reported by the status query', () => {
+        const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
+        mockUseAdditionalServers.mockReturnValue({
+            data: {servers: [{...mockServer, playersOnline: 12, maxPlayers: 32}]},
+            isLoading: false,
+        } as any);
+
+        renderWithPermissions(<AdditionalServersPage />, ['ADDITIONAL_SERVER_VIEW']);
+
+        expect(screen.getByText('12/32 players')).toBeInTheDocument();
+    });
+
     it('hides Stop button without ADDITIONAL_SERVER_OPERATE', () => {
         const mockUseAdditionalServers = vi.spyOn(useAdditionalServersModule, 'useAdditionalServers');
         mockUseAdditionalServers.mockReturnValue({

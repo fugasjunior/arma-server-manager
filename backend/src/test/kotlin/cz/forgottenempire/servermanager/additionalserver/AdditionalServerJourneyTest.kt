@@ -97,6 +97,23 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
     }
 
     @Test
+    fun `queried server starts as starting and its query port counts as used`() {
+        val gmod = createServer("Garry's Mod", "[]", queryType = "A2S", queryPort = 27016)
+        val css = createServer("Counter-Strike: Source", "[]", ports = "[27016]")
+
+        api().post("$path/$gmod/start").andExpect(status().isOk)
+        api().get("$path/$gmod").andExpect(jsonPath("$.status").value("STARTING"))
+        api().post("$path/$css/start")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Port conflict: Server 'Garry's Mod' already uses port 27016."))
+    }
+
+    @Test
+    fun `queried server without query port is rejected`() {
+        api().postJson(path, requestJson("No port", "[]", queryType = "A2S")).andExpect(status().isBadRequest)
+    }
+
+    @Test
     fun `port conflicts between native and additional servers are refused in both directions`() {
         val nativeId = createNativeServer(port = 2402)
         val additional = createServer("Side server", "[]", ports = "[2403]")
@@ -193,8 +210,17 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         }
     }
 
-    private fun createServer(name: String, arguments: String, ports: String = "[]"): Long {
-        val response = api().postJson(path, requestJson(name, arguments, ports = ports))
+    private fun createServer(
+        name: String,
+        arguments: String,
+        ports: String = "[]",
+        queryType: String = "NONE",
+        queryPort: Int? = null,
+    ): Long {
+        val response = api().postJson(
+            path,
+            requestJson(name, arguments, ports = ports, queryType = queryType, queryPort = queryPort),
+        )
             .andExpect(status().isCreated)
             .andReturn().response.contentAsString
         return JsonPath.parse(response).read("$.id", Long::class.java)
@@ -202,8 +228,7 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
 
     private fun isOff(id: Long): Boolean {
         val response = api().get("$path/$id").andReturn().response.contentAsString
-        return JsonPath.read<String>(response, "$.status") != "RUNNING" &&
-            JsonPath.read<String>(response, "$.status") != "STOPPING"
+        return JsonPath.read<String>(response, "$.status") !in setOf("STARTING", "RUNNING", "STOPPING")
     }
 
     private fun requestJson(
@@ -211,8 +236,11 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         arguments: String,
         executable: Path = this.executable,
         ports: String = "[]",
+        queryType: String = "NONE",
+        queryPort: Int? = null,
     ) = """
         {"name": "$name", "executable": "$executable", "arguments": $arguments, "ports": $ports,
+         "queryType": "$queryType", "queryPort": $queryPort,
          "workingDirectory": "$workingDirectory", "imageUrl": "https://example.com/image.png"}
     """.trimIndent()
 }
