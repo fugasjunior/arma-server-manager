@@ -1,5 +1,7 @@
 package cz.forgottenempire.servermanager.serverinstance.process;
 
+import cz.forgottenempire.servermanager.common.PortConflictChecker;
+import cz.forgottenempire.servermanager.common.ServerKind;
 import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
@@ -8,7 +10,6 @@ import cz.forgottenempire.servermanager.serverinstance.ServerInstanceInfo;
 import cz.forgottenempire.servermanager.serverinstance.ServerRepository;
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
-import cz.forgottenempire.servermanager.serverinstance.exceptions.PortAlreadyTakenException;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -28,6 +30,7 @@ public class ServerProcessService {
     private final ServerProcessFactory processFactory;
     private final AutomaticRestartScheduler restartScheduler;
     private final ServerLifecycleExecutor lifecycleExecutor;
+    private final PortConflictChecker portConflictChecker;
 
     @Autowired
     public ServerProcessService(
@@ -35,13 +38,15 @@ public class ServerProcessService {
             ServerProcessRepository processRepository,
             ServerProcessFactory processFactory,
             AutomaticRestartScheduler restartScheduler,
-            ServerLifecycleExecutor lifecycleExecutor
+            ServerLifecycleExecutor lifecycleExecutor,
+            PortConflictChecker portConflictChecker
     ) {
         this.serverRepository = serverRepository;
         this.processRepository = processRepository;
         this.processFactory = processFactory;
         this.restartScheduler = restartScheduler;
         this.lifecycleExecutor = lifecycleExecutor;
+        this.portConflictChecker = portConflictChecker;
     }
 
     @PreDestroy
@@ -63,7 +68,8 @@ public class ServerProcessService {
             return;
         }
 
-        validatePortsNotTaken(server);
+        portConflictChecker.requirePortsFree(ServerKind.NATIVE, id, server.getName(),
+                List.of(server.getPort(), server.getQueryPort()));
         serverProcess.start(server);
 
         if (serverProcess.isAlive() && server instanceof Arma3Server arma3Server && serverProcess instanceof Arma3ServerProcess arma3Process) {
@@ -134,25 +140,6 @@ public class ServerProcessService {
                     ServerProcess process = processFactory.create(server);
                     processRepository.store(server.getId(), process);
                     return process;
-                });
-    }
-
-    private void validatePortsNotTaken(Server server) {
-        serverRepository.findAllByPortOrQueryPort(server.getPort(), server.getQueryPort()).stream()
-                .filter(s -> !s.equals(server))
-                .forEach(s -> {
-                    ServerProcess process = getOrCreateServerProcess(s);
-                    if (process.isAlive()) {
-                        int conflictingPort = s.getPort() == server.getPort() ?
-                                server.getPort()
-                                : server.getQueryPort();
-                        String errorMessage = String.format("Port conflict: Server '%s' already uses port %d.",
-                                s.getName(), conflictingPort);
-                        log.error("Server '{}' (ID {}) could not be started because of port conflict (port {})"
-                                        + " with server '{}' (ID {})",
-                                server.getName(), server.getId(), conflictingPort, s.getName(), s.getId());
-                        throw new PortAlreadyTakenException(errorMessage);
-                    }
                 });
     }
 

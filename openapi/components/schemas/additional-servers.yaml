@@ -24,10 +24,14 @@ AdditionalServerDto:
         type: string
     workingDirectory:
       type: string
+    ports:
+      type: array
+      items:
+        type: integer
 
 AdditionalServerRequestDto:
   type: object
-  required: [name, executable, arguments, workingDirectory]
+  required: [name, executable, arguments, workingDirectory, ports]
   properties:
     name:
       type: string
@@ -50,6 +54,15 @@ AdditionalServerRequestDto:
       type: string
       minLength: 1
       maxLength: 1024
+    ports:
+      type: array
+      description: >
+        Ports the server uses. Starting it is refused while another running server (native or additional) uses one
+        of them.
+      items:
+        type: integer
+        minimum: 1
+        maximum: 65535
 
 AdditionalServersDto:
   type: object

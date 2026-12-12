@@ -59,8 +59,39 @@ describe('AdditionalServerFormDialog', () => {
                 executable: '/srv/scripts/valheim.sh',
                 workingDirectory: '/srv/valheim',
                 arguments: ['-port', '2456'],
+                ports: [],
             },
         });
+    });
+
+    it('sends ports and rejects invalid ones', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        renderWithPermissions(
+            <AdditionalServerFormDialog server={existingServer} launchSettingsEditable onClose={onClose} />,
+            [],
+        );
+
+        await user.type(screen.getByLabelText(/^Ports/), '25565, 25565');
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+        expect(await screen.findByText('Port 25565 is listed more than once')).toBeInTheDocument();
+
+        await user.clear(screen.getByLabelText(/^Ports/));
+        await user.type(screen.getByLabelText(/^Ports/), '70000');
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+        expect(await screen.findByText('Ports must be whole numbers between 1 and 65535')).toBeInTheDocument();
+        expect(updateAdditionalServer).not.toHaveBeenCalled();
+
+        await user.clear(screen.getByLabelText(/^Ports/));
+        await user.type(screen.getByLabelText(/^Ports/), '25565 25575');
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(updateAdditionalServer).toHaveBeenCalledWith(
+            expect.objectContaining({
+                additionalServerRequestDto: expect.objectContaining({ports: [25565, 25575]}),
+            }),
+        );
     });
 
     it('requires a name', async () => {
@@ -99,6 +130,7 @@ describe('AdditionalServerFormDialog', () => {
                 executable: '/srv/scripts/java/bin/java',
                 workingDirectory: '/srv/minecraft',
                 arguments: ['-jar', 'server.jar', 'nogui'],
+                ports: [],
             },
         });
     });

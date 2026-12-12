@@ -1,8 +1,10 @@
 package cz.forgottenempire.servermanager.additionalserver;
 
 import cz.forgottenempire.servermanager.common.DirectoryProperties;
+import cz.forgottenempire.servermanager.common.PortConflictChecker;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.ServerKind;
 import cz.forgottenempire.servermanager.common.ServerLifecycleExecutor;
 import cz.forgottenempire.servermanager.common.ServerStatus;
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
@@ -14,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,6 +39,7 @@ public class AdditionalServersService {
     private final ProcessStopper processStopper;
     private final ServerLifecycleExecutor lifecycleExecutor;
     private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
+    private final PortConflictChecker portConflictChecker;
     private final String logDirectory;
     private final int logMaxFiles;
 
@@ -47,6 +51,7 @@ public class AdditionalServersService {
             ProcessStopper processStopper,
             ServerLifecycleExecutor lifecycleExecutor,
             AdditionalServerLaunchSettingsValidator launchSettingsValidator,
+            PortConflictChecker portConflictChecker,
             DirectoryProperties directories,
             LogRotationProperties logRotationProperties
     ) {
@@ -56,6 +61,7 @@ public class AdditionalServersService {
         this.processStopper = processStopper;
         this.lifecycleExecutor = lifecycleExecutor;
         this.launchSettingsValidator = launchSettingsValidator;
+        this.portConflictChecker = portConflictChecker;
         this.logDirectory = directories.getLogs();
         this.logMaxFiles = logRotationProperties.getMaxFiles();
     }
@@ -90,6 +96,7 @@ public class AdditionalServersService {
     }
 
     public AdditionalServer createServer(AdditionalServer server) {
+        rejectDuplicatePorts(server.getPorts());
         launchSettingsValidator.validate(server.getExecutable(), server.getWorkingDirectory());
         return serverRepository.save(server);
     }
@@ -97,6 +104,7 @@ public class AdditionalServersService {
     /** Changes to launch settings of a running server apply on its next start. */
     public AdditionalServer updateServer(Long serverId, AdditionalServer changes) {
         AdditionalServer server = findServer(serverId);
+        rejectDuplicatePorts(changes.getPorts());
         if (launchSettingsDiffer(server, changes)) {
             launchSettingsValidator.validate(changes.getExecutable(), changes.getWorkingDirectory());
         }
@@ -105,6 +113,7 @@ public class AdditionalServersService {
         server.setExecutable(changes.getExecutable());
         server.setWorkingDirectory(changes.getWorkingDirectory());
         server.setArguments(new ArrayList<>(changes.getArguments()));
+        server.setPorts(new ArrayList<>(changes.getPorts()));
         return serverRepository.save(server);
     }
 
@@ -120,6 +129,16 @@ public class AdditionalServersService {
     public LogFile getLog(Long serverId) {
         findServer(serverId);
         return new LogFile(getLogFilePath(serverId).toFile());
+    }
+
+    private void rejectDuplicatePorts(List<Integer> ports) {
+        HashSet<Integer> seen = new HashSet<>();
+        ports.stream()
+                .filter(port -> !seen.add(port))
+                .findFirst()
+                .ifPresent(port -> {
+                    throw new CustomUserErrorException("Port " + port + " is listed more than once");
+                });
     }
 
     private boolean launchSettingsDiffer(AdditionalServer server, AdditionalServer changes) {
@@ -164,6 +183,7 @@ public class AdditionalServersService {
         }
 
         AdditionalServer settings = findServer(serverId);
+        portConflictChecker.requirePortsFree(ServerKind.ADDITIONAL, serverId, settings.getName(), settings.getPorts());
 
         try {
             File executable = new File(settings.getExecutable());

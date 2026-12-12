@@ -37,6 +37,11 @@ class AdditionalServer {
     @Column(name = "argument")
     @OrderColumn(name = "argument_order")
     private List<String> arguments = new ArrayList<>();
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "additional_server_ports", joinColumns = @JoinColumn(name = "additional_server_id"))
+    @Column(name = "port")
+    @OrderColumn(name = "port_order")
+    private List<Integer> ports = new ArrayList<>();
     private String imageUrl;
     private boolean autoStart;
 }

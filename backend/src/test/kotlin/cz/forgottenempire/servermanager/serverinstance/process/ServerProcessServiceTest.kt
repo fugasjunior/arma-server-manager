@@ -1,5 +1,6 @@
 package cz.forgottenempire.servermanager.serverinstance.process
 
+import cz.forgottenempire.servermanager.common.PortConflictChecker
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException
 import cz.forgottenempire.servermanager.serverinstance.AutomaticRestartScheduler
 import cz.forgottenempire.servermanager.serverinstance.ServerRepository
@@ -52,6 +53,7 @@ class ServerProcessServiceTest {
             processFactory,
             restartScheduler,
             SynchronousServerLifecycleExecutor(),
+            PortConflictChecker(emptyList()),
         )
     }
 

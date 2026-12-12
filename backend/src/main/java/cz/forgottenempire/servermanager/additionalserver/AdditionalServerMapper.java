@@ -17,6 +17,7 @@ interface AdditionalServerMapper {
     @Mapping(source = "additionalServer.executable", target = "executable")
     @Mapping(source = "additionalServer.arguments", target = "arguments")
     @Mapping(source = "additionalServer.workingDirectory", target = "workingDirectory")
+    @Mapping(source = "additionalServer.ports", target = "ports")
     @Mapping(source = "instanceInfo.alive", target = "alive")
     @Mapping(source = "instanceInfo.startedAt", target = "startedAt")
     @Mapping(source = "instanceInfo.status", target = "status")

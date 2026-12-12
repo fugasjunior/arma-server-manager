@@ -26,6 +26,7 @@ type FormValues = {
     executable: string;
     workingDirectory: string;
     arguments: {value: string}[];
+    ports: string;
 };
 
 type AdditionalServerFormDialogProps = {
@@ -41,7 +42,24 @@ const toFormValues = (server?: AdditionalServerDto): FormValues => ({
     executable: server?.executable ?? '',
     workingDirectory: server?.workingDirectory ?? '',
     arguments: (server?.arguments ?? []).map((value) => ({value})),
+    ports: (server?.ports ?? []).join(', '),
 });
+
+const parsePorts = (ports: string): number[] =>
+    ports
+        .split(/[\s,]+/)
+        .filter((port) => port.length > 0)
+        .map(Number);
+
+const validatePorts = (ports: string): true | string => {
+    const parsed = parsePorts(ports);
+    const invalid = parsed.find((port) => !Number.isInteger(port) || port < 1 || port > 65535);
+    if (invalid !== undefined) {
+        return 'Ports must be whole numbers between 1 and 65535';
+    }
+    const duplicate = parsed.find((port, index) => parsed.indexOf(port) !== index);
+    return duplicate === undefined || `Port ${duplicate} is listed more than once`;
+};
 
 const AdditionalServerFormDialog = ({
     server,
@@ -78,6 +96,7 @@ const AdditionalServerFormDialog = ({
             executable: launchSettings.executable.trim(),
             workingDirectory: launchSettings.workingDirectory.trim(),
             arguments: launchSettings.arguments.map((argument) => argument.value),
+            ports: parsePorts(values.ports),
         });
     };
 
@@ -107,6 +126,22 @@ const AdditionalServerFormDialog = ({
                             name="imageUrl"
                             control={control}
                             render={({field}) => <TextField {...field} label="Image URL" />}
+                        />
+                        <Controller
+                            name="ports"
+                            control={control}
+                            rules={{validate: validatePorts}}
+                            render={({field, fieldState}) => (
+                                <TextField
+                                    {...field}
+                                    label="Ports"
+                                    error={!!fieldState.error}
+                                    helperText={
+                                        fieldState.error?.message ??
+                                        'Comma-separated. The server is not started while another server uses one of them.'
+                                    }
+                                />
+                            )}
                         />
 
                         <Typography variant="h6">Launch settings</Typography>
