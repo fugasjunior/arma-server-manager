@@ -86,6 +86,7 @@ class E2EResetService {
         wipeDirs(serversDir, modsDir, logsDir);
         new File(serversDir, "ARMA3/mpmissions").mkdirs();
         createAdditionalServerExecutable();
+        createStatusScript();
     }
 
     /** Never really run: processes are faked. It only has to pass the executable checks. */
@@ -96,6 +97,19 @@ class E2EResetService {
             script.toFile().setExecutable(true);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to create additional server executable", e);
+        }
+    }
+
+    /** Really run by the status query job, unlike the faked server processes. */
+    private void createStatusScript() {
+        try {
+            Path directory = Path.of(additionalServerExecutableDir, "status-queries");
+            FileUtils.deleteDirectory(directory.toFile());
+            Path script = Files.createDirectories(directory).resolve("e2e-status.sh");
+            Files.writeString(script, "#!/bin/sh\necho '{\"playersOnline\": 2, \"maxPlayers\": 10}'\n");
+            script.toFile().setExecutable(true);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to create status script", e);
         }
     }
 
