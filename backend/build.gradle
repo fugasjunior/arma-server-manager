@@ -95,7 +95,6 @@ dependencies {
     testImplementation libs.testcontainers.junit.jupiter
     testImplementation libs.testcontainers.mysql
     testImplementation libs.awaitility
-    testImplementation 'org.flywaydb:flyway-core'
     testImplementation libs.wiremock.standalone
     testCompileOnly libs.lombok
     testAnnotationProcessor libs.lombok
