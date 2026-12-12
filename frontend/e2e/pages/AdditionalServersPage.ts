@@ -5,6 +5,7 @@ export type AdditionalServerForm = {
     executable?: string;
     workingDirectory?: string;
     arguments?: string[];
+    ports?: string;
 };
 
 export class AdditionalServersPage {
@@ -32,6 +33,7 @@ export class AdditionalServersPage {
         if (form.workingDirectory !== undefined) {
             await this.dialog.getByLabel('Working directory').fill(form.workingDirectory);
         }
+        if (form.ports !== undefined) await this.dialog.getByLabel('Ports').fill(form.ports);
         for (const argument of form.arguments ?? []) {
             await this.dialog.getByRole('button', {name: 'Add argument'}).click();
             await this.dialog
@@ -47,6 +49,15 @@ export class AdditionalServersPage {
 
     startButton(): Locator {
         return this.page.getByRole('button', {name: 'Start', exact: true});
+    }
+
+    /** The innermost element holding both the server's name and its edit button. */
+    serverRow(name: string): Locator {
+        return this.page
+            .locator('div')
+            .filter({has: this.page.getByText(name, {exact: true})})
+            .filter({has: this.page.getByRole('button', {name: `edit ${name}`})})
+            .last();
     }
 
     stopButton(): Locator {
