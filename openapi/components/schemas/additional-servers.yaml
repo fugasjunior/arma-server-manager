@@ -24,10 +24,32 @@ AdditionalServerDto:
         type: string
     workingDirectory:
       type: string
+    ports:
+      type: array
+      items:
+        type: integer
+    queryType:
+      $ref: '#/AdditionalServerQueryType'
+    queryPort:
+      type: integer
+    playersOnline:
+      type: integer
+      description: Players online, as last reported by the server query. Absent until the server has answered.
+    maxPlayers:
+      type: integer
+      description: Player limit, as last reported by the server query. Absent until the server has answered.
+
+AdditionalServerQueryType:
+  type: string
+  description: >
+    How ASM asks the server for its status. NONE only watches the process; A2S uses the Steam server query
+    protocol on queryPort and reports the server as running once it answers.
+  enum: [NONE, A2S]
+  x-enum-varnames: [NONE, A2S]
 
 AdditionalServerRequestDto:
   type: object
-  required: [name, executable, arguments, workingDirectory]
+  required: [name, executable, arguments, workingDirectory, ports, queryType]
   properties:
     name:
       type: string
@@ -50,6 +72,22 @@ AdditionalServerRequestDto:
       type: string
       minLength: 1
       maxLength: 1024
+    ports:
+      type: array
+      description: >
+        Ports the server uses. Starting it is refused while another running server (native or additional) uses one
+        of them.
+      items:
+        type: integer
+        minimum: 1
+        maximum: 65535
+    queryType:
+      $ref: '#/AdditionalServerQueryType'
+    queryPort:
+      type: integer
+      minimum: 1
+      maximum: 65535
+      description: Required unless queryType is NONE. Also counts as a used port.
 
 AdditionalServersDto:
   type: object

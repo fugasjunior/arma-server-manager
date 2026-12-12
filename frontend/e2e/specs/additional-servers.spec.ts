@@ -70,3 +70,40 @@ test('executable outside the configured directory is rejected', async ({browser}
 
     await page.close();
 });
+
+test('server is not started while another server uses one of its ports', async ({browser}) => {
+    const page = await getAuthenticatedPage(browser);
+    const serversPage = new AdditionalServersPage(page);
+    await serversPage.goto();
+
+    for (const [name, ports] of [
+        ["Garry's Mod", '27015'],
+        ['Counter-Strike', '27020, 27015'],
+    ]) {
+        await serversPage.openAddDialog();
+        await serversPage.fill({
+            name,
+            executable: `${executableDir}/server.sh`,
+            workingDirectory: executableDir,
+            ports,
+        });
+        await serversPage.save();
+        await expect(serversPage.dialog).toBeHidden();
+    }
+
+    await serversPage.serverRow("Garry's Mod").getByRole('button', {name: 'Start', exact: true}).click();
+    await expect(serversPage.serverRow("Garry's Mod").getByText('Running', {exact: true})).toBeVisible();
+
+    await serversPage.serverRow('Counter-Strike').getByRole('button', {name: 'Start', exact: true}).click();
+    await expect(page.getByText("Port conflict: Server 'Garry's Mod' already uses port 27015.")).toBeVisible();
+    await expect(
+        serversPage.serverRow('Counter-Strike').getByRole('button', {name: 'Start', exact: true}),
+    ).toBeVisible();
+
+    await serversPage.serverRow("Garry's Mod").getByRole('button', {name: 'Stop', exact: true}).click();
+    await expect(serversPage.serverRow("Garry's Mod").getByRole('button', {name: 'Start', exact: true})).toBeVisible({
+        timeout: 10_000,
+    });
+
+    await page.close();
+});

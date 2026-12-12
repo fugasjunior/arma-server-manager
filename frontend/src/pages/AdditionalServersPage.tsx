@@ -42,13 +42,23 @@ const AdditionalServersPage = () => {
     const [logsServer, setLogsServer] = useState<AdditionalServerDto | null>(null);
     const [deletedServer, setDeletedServer] = useState<AdditionalServerDto | null>(null);
 
+    // Refreshes even when the call fails, which undoes the optimistic update. The API client shows the error.
+    const runAndRefresh = async (action: () => Promise<unknown>) => {
+        try {
+            await action();
+        } catch {
+            // already reported by the API client
+        } finally {
+            await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+        }
+    };
+
     const handleStart = async (id: number) => {
         queryClient.setQueryData(
             queryKeys.additionalServers,
             updateServer(id, {alive: true, status: ServerStatus.Starting}),
         );
-        await additionalServersApi.startAdditionalServer({serverId: id});
-        await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+        await runAndRefresh(() => additionalServersApi.startAdditionalServer({serverId: id}));
     };
 
     const handleStop = async (id: number) => {
@@ -56,21 +66,20 @@ const AdditionalServersPage = () => {
             queryKeys.additionalServers,
             updateServer(id, {alive: false, status: ServerStatus.Stopping}),
         );
-        await additionalServersApi.stopAdditionalServer({serverId: id});
-        await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+        await runAndRefresh(() => additionalServersApi.stopAdditionalServer({serverId: id}));
     };
 
     const handleToggleAutoStart = async (id: number, enabled: boolean) => {
         queryClient.setQueryData(queryKeys.additionalServers, updateServer(id, {autoStart: enabled}));
-        await additionalServersApi.setAdditionalServerAutoStart({serverId: id, autoStartDto: {enabled}});
-        await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+        await runAndRefresh(() =>
+            additionalServersApi.setAdditionalServerAutoStart({serverId: id, autoStartDto: {enabled}}),
+        );
     };
 
     const handleDelete = async () => {
         const server = deletedServer!;
         setDeletedServer(null);
-        await additionalServersApi.deleteAdditionalServer({serverId: server.id!});
-        await queryClient.invalidateQueries({queryKey: queryKeys.additionalServers});
+        await runAndRefresh(() => additionalServersApi.deleteAdditionalServer({serverId: server.id!}));
     };
 
     const isRunning = (server: AdditionalServerDto) => server.alive || server.status === ServerStatus.Stopping;
@@ -133,6 +142,11 @@ const AdditionalServersPage = () => {
                                                         undefined,
                                                         config.dateFormat,
                                                     )}
+                                                </Typography>
+                                            )}
+                                            {server.playersOnline != null && server.maxPlayers != null && (
+                                                <Typography variant="body2" color="text.secondary" noWrap>
+                                                    {server.playersOnline}/{server.maxPlayers} players
                                                 </Typography>
                                             )}
                                             <ServerStatusIndicator status={server.status} />

@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.additionalserver
 import com.jayway.jsonpath.JsonPath
 import cz.forgottenempire.servermanager.security.permission.PermissionCode
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest
+import cz.forgottenempire.servermanager.support.dsl.Builders
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -85,6 +86,59 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
     }
 
     @Test
+    fun `server can't start while another additional server uses one of its ports`() {
+        val gmod = createServer("Garry's Mod", "[]", ports = "[27015]")
+        val css = createServer("Counter-Strike: Source", "[]", ports = "[27020, 27015]")
+
+        api().post("$path/$gmod/start").andExpect(status().isOk)
+        api().post("$path/$css/start")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Port conflict: Server 'Garry's Mod' already uses port 27015."))
+    }
+
+    @Test
+    fun `queried server starts as starting and its query port counts as used`() {
+        val gmod = createServer("Garry's Mod", "[]", queryType = "A2S", queryPort = 27016)
+        val css = createServer("Counter-Strike: Source", "[]", ports = "[27016]")
+
+        api().post("$path/$gmod/start").andExpect(status().isOk)
+        api().get("$path/$gmod").andExpect(jsonPath("$.status").value("STARTING"))
+        api().post("$path/$css/start")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Port conflict: Server 'Garry's Mod' already uses port 27016."))
+    }
+
+    @Test
+    fun `queried server without query port is rejected`() {
+        api().postJson(path, requestJson("No port", "[]", queryType = "A2S")).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `port conflicts between native and additional servers are refused in both directions`() {
+        val nativeId = createNativeServer(port = 2402)
+        val additional = createServer("Side server", "[]", ports = "[2403]")
+
+        api().post("/api/server/$nativeId/start").andExpect(status().isOk)
+        api().post("$path/$additional/start")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Port conflict: Server 'Native server' already uses port 2403."))
+
+        stopNativeServer(nativeId)
+        api().post("$path/$additional/start").andExpect(status().isOk)
+        api().post("/api/server/$nativeId/start")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Port conflict: Server 'Side server' already uses port 2403."))
+
+        api().delete("/api/server/$nativeId").andExpect(status().isNoContent)
+    }
+
+    @Test
+    fun `duplicate and out-of-range ports are rejected`() {
+        api().postJson(path, requestJson("Dupes", "[]", ports = "[27015, 27015]")).andExpect(status().isBadRequest)
+        api().postJson(path, requestJson("Range", "[]", ports = "[70000]")).andExpect(status().isBadRequest)
+    }
+
+    @Test
     fun `executable outside base path is rejected`() {
         val outside = TEST_ROOT.resolve("outside.sh")
         Files.writeString(outside, "#!/bin/sh\n")
@@ -141,8 +195,32 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
         ).andExpect(status().isForbidden)
     }
 
-    private fun createServer(name: String, arguments: String): Long {
-        val response = api().postJson(path, requestJson(name, arguments))
+    private fun createNativeServer(port: Int): Long {
+        val response = api().post("/api/server", Builders.arma3Server("Native server", port))
+            .andExpect(status().isCreated)
+            .andReturn().response.contentAsString
+        return JsonPath.parse(response).read("$.id", Long::class.java)
+    }
+
+    private fun stopNativeServer(id: Long) {
+        api().post("/api/server/$id/stop").andExpect(status().isOk)
+        await().atMost(Duration.ofSeconds(5)).until {
+            val response = api().get("/api/server/$id/status").andReturn().response.contentAsString
+            JsonPath.read<String>(response, "$.status") == "OFF"
+        }
+    }
+
+    private fun createServer(
+        name: String,
+        arguments: String,
+        ports: String = "[]",
+        queryType: String = "NONE",
+        queryPort: Int? = null,
+    ): Long {
+        val response = api().postJson(
+            path,
+            requestJson(name, arguments, ports = ports, queryType = queryType, queryPort = queryPort),
+        )
             .andExpect(status().isCreated)
             .andReturn().response.contentAsString
         return JsonPath.parse(response).read("$.id", Long::class.java)
@@ -150,12 +228,19 @@ class AdditionalServerJourneyTest : AbstractIntegrationTest() {
 
     private fun isOff(id: Long): Boolean {
         val response = api().get("$path/$id").andReturn().response.contentAsString
-        return JsonPath.read<String>(response, "$.status") != "RUNNING" &&
-            JsonPath.read<String>(response, "$.status") != "STOPPING"
+        return JsonPath.read<String>(response, "$.status") !in setOf("STARTING", "RUNNING", "STOPPING")
     }
 
-    private fun requestJson(name: String, arguments: String, executable: Path = this.executable) = """
-        {"name": "$name", "executable": "$executable", "arguments": $arguments,
+    private fun requestJson(
+        name: String,
+        arguments: String,
+        executable: Path = this.executable,
+        ports: String = "[]",
+        queryType: String = "NONE",
+        queryPort: Int? = null,
+    ) = """
+        {"name": "$name", "executable": "$executable", "arguments": $arguments, "ports": $ports,
+         "queryType": "$queryType", "queryPort": $queryPort,
          "workingDirectory": "$workingDirectory", "imageUrl": "https://example.com/image.png"}
     """.trimIndent()
 }

@@ -3,6 +3,7 @@ package cz.forgottenempire.servermanager.e2e;
 import cz.forgottenempire.servermanager.common.PathsFactory;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
+import cz.forgottenempire.servermanager.common.SourceQuery;
 import cz.forgottenempire.servermanager.installation.ServerInstallation;
 import cz.forgottenempire.servermanager.installation.TestRunService;
 import org.springframework.context.annotation.Primary;
@@ -14,8 +15,9 @@ import org.springframework.stereotype.Service;
 @Profile("e2e")
 class NoOpTestRunService extends TestRunService {
 
-    NoOpTestRunService(ProcessFactory processFactory, PathsFactory pathsFactory, ProcessStopper processStopper) {
-        super(processFactory, pathsFactory, processStopper);
+    NoOpTestRunService(ProcessFactory processFactory, PathsFactory pathsFactory, ProcessStopper processStopper,
+            SourceQuery sourceQuery) {
+        super(processFactory, pathsFactory, processStopper, sourceQuery);
     }
 
     @Override

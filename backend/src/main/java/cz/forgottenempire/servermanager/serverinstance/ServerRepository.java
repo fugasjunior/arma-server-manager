@@ -13,9 +13,6 @@ public interface ServerRepository extends CrudRepository<Server, Long> {
     @Nonnull
     List<Server> findAll();
 
-    @Nonnull
-    List<Server> findAllByPortOrQueryPort(int port, int queryPort);
-
     @Query(value = """
             SELECT arma3server_id FROM arma3server_active_mods
             WHERE active_mods_id = ?1

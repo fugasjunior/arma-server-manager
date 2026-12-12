@@ -1,6 +1,7 @@
 package cz.forgottenempire.servermanager.serverinstance
 
 import cz.forgottenempire.servermanager.common.ServerStatus
+import cz.forgottenempire.servermanager.common.SourceQuery
 import cz.forgottenempire.servermanager.serverinstance.entities.Server
 import cz.forgottenempire.servermanager.serverinstance.process.ServerProcess
 import cz.forgottenempire.servermanager.serverinstance.process.ServerProcessRepository
@@ -34,6 +35,9 @@ class CheckServerInstancesStatusCronJobTest {
 
     @Mock
     private lateinit var server: Server
+
+    @Mock
+    private lateinit var sourceQuery: SourceQuery
 
     @InjectMocks
     private lateinit var cronJob: CheckServerInstancesStatusCronJob

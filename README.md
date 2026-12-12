@@ -273,6 +273,15 @@ java --add-opens java.desktop/java.awt=ALL-UNNAMED -Xms2G -Xmx8G -XX:+UseG1GC -j
 When stopping a server, the app sends it SIGTERM and kills it if it doesn't exit within
 `server.stop.grace-period-seconds`.
 
+#### Ports and status
+List the ports a server uses in its *Ports* field. The app then refuses to start it while another running server,
+native or additional, uses one of them, and the other way round.
+
+If the server answers the Steam server query (A2S), as for example Valheim, Garry's Mod or Counter-Strike servers do,
+choose *Steam server query (A2S)* as its status query and enter its query port. The server then shows as starting until
+it answers, and once it does as running with its player count. Servers without a status query show as running as soon
+as their process starts.
+
 **Docker:** the server's ports must be published in `docker-compose.yml`, which means recreating the container when you
 add a server with new ports. The executable and everything it needs (for example a Java runtime) must exist inside the
 container, so keep them in your `STORAGE_PATH`.

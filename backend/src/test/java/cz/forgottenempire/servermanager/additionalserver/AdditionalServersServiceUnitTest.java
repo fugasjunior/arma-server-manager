@@ -15,12 +15,15 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cz.forgottenempire.servermanager.common.DirectoryProperties;
+import cz.forgottenempire.servermanager.common.PortConflictChecker;
+import cz.forgottenempire.servermanager.common.ServerKind;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerStatus;
 import cz.forgottenempire.servermanager.common.exceptions.CustomUserErrorException;
 import cz.forgottenempire.servermanager.common.exceptions.NotFoundException;
 import cz.forgottenempire.servermanager.serverinstance.LogRotationProperties;
+import cz.forgottenempire.servermanager.serverinstance.exceptions.PortAlreadyTakenException;
 import cz.forgottenempire.servermanager.support.fakes.SynchronousServerLifecycleExecutor;
 import java.io.File;
 import java.io.IOException;
@@ -43,6 +46,7 @@ class AdditionalServersServiceUnitTest {
     private final ProcessFactory processFactory;
     private final ProcessStopper processStopper;
     private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
+    private final PortConflictChecker portConflictChecker;
     private final AdditionalServersService serversService;
 
     public AdditionalServersServiceUnitTest() {
@@ -51,11 +55,12 @@ class AdditionalServersServiceUnitTest {
         processFactory = mock(ProcessFactory.class);
         processStopper = mock(ProcessStopper.class);
         launchSettingsValidator = mock(AdditionalServerLaunchSettingsValidator.class);
+        portConflictChecker = mock(PortConflictChecker.class);
 
         LogRotationProperties props = new LogRotationProperties();
         props.setMaxFiles(5);
         serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory,
-                processStopper, new SynchronousServerLifecycleExecutor(), launchSettingsValidator,
+                processStopper, new SynchronousServerLifecycleExecutor(), launchSettingsValidator, portConflictChecker,
                 new DirectoryProperties("", "", LOG_DIRECTORY), props);
     }
 
@@ -129,6 +134,36 @@ class AdditionalServersServiceUnitTest {
         verify(serverRepository).findById(1L);
         verify(processFactory).startProcessWithRedirectedOutput(any(), any(), any(), any());
         verify(instanceInfoRepository).storeServerInstanceInfo(any(), any());
+    }
+
+    @Test
+    void whenStartQueriedServer_thenItIsStartingUntilItAnswers() throws IOException {
+        AdditionalServer server = createServer(1L, "Test server");
+        server.setQueryType(AdditionalServerQueryType.A2S);
+        server.setQueryPort(27016);
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(server));
+        when(instanceInfoRepository.getServerInstanceInfo(1L))
+                .thenReturn(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
+        when(processFactory.startProcessWithRedirectedOutput(any(), any(), any(), any()))
+                .thenReturn(mock(Process.class));
+
+        serversService.startServer(1L);
+
+        verify(portConflictChecker).requirePortsFree(ServerKind.ADDITIONAL, 1L, "Test server", List.of(27016));
+        verify(instanceInfoRepository).storeServerInstanceInfo(eq(1L),
+                argThat(info -> info.status() == ServerStatus.STARTING && info.alive()));
+    }
+
+    @Test
+    void whenCreateQueriedServerWithoutQueryPort_thenServerIsNotSaved() {
+        AdditionalServer server = createServer(null, "Server");
+        server.setQueryType(AdditionalServerQueryType.A2S);
+
+        assertThatThrownBy(() -> serversService.createServer(server))
+                .isInstanceOf(CustomUserErrorException.class)
+                .hasMessage("Query port is required when the server is queried");
+
+        verify(serverRepository, never()).save(any());
     }
 
     @Test
@@ -365,5 +400,46 @@ class AdditionalServersServiceUnitTest {
         when(serverRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> serversService.getLog(1L)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void whenStartServerWithConflictingPort_thenProcessIsNotStarted() {
+        AdditionalServer server = createServer(1L, "Garry's Mod");
+        server.setPorts(List.of(27015));
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(server));
+        when(instanceInfoRepository.getServerInstanceInfo(1L))
+                .thenReturn(new AdditionalServerInstanceInfo(1L, false, ServerStatus.OFF, null, null));
+        doThrow(new PortAlreadyTakenException("conflict")).when(portConflictChecker)
+                .requirePortsFree(ServerKind.ADDITIONAL, 1L, "Garry's Mod", List.of(27015));
+
+        assertThatThrownBy(() -> serversService.startServer(1L)).isInstanceOf(PortAlreadyTakenException.class);
+
+        verifyNoInteractions(processFactory);
+    }
+
+    @Test
+    void whenCreateServerWithDuplicatePort_thenServerIsNotSaved() {
+        AdditionalServer server = createServer(null, "Server");
+        server.setPorts(List.of(27015, 27016, 27015));
+
+        assertThatThrownBy(() -> serversService.createServer(server))
+                .isInstanceOf(CustomUserErrorException.class)
+                .hasMessage("Port 27015 is listed more than once");
+
+        verify(serverRepository, never()).save(any());
+    }
+
+    @Test
+    void whenUpdateServerPorts_thenPortsAreAppliedWithoutLaunchSettingsCheck() {
+        AdditionalServer existing = createServer(1L, "Server");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(serverRepository.save(existing)).thenReturn(existing);
+        AdditionalServer changes = createServer(null, "Server");
+        changes.setPorts(List.of(25565));
+
+        AdditionalServer updated = serversService.updateServer(1L, changes);
+
+        verifyNoInteractions(launchSettingsValidator);
+        assertThat(updated.getPorts()).containsExactly(25565);
     }
 }

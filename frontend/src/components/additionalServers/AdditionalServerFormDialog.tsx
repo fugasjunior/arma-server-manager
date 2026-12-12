@@ -6,6 +6,7 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    MenuItem,
     Stack,
     TextField,
     Typography,
@@ -13,12 +14,12 @@ import {
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import DeleteIcon from '@mui/icons-material/Delete';
-import {Controller, useFieldArray, useForm} from 'react-hook-form';
+import {Controller, useFieldArray, useForm, useWatch} from 'react-hook-form';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {toast} from 'react-toastify';
 import {additionalServersApi} from '../../api/client';
 import {queryKeys} from '../../api/queryKeys';
-import {AdditionalServerDto, AdditionalServerRequestDto} from '../../api/generated';
+import {AdditionalServerDto, AdditionalServerQueryType, AdditionalServerRequestDto} from '../../api/generated';
 
 type FormValues = {
     name: string;
@@ -26,6 +27,9 @@ type FormValues = {
     executable: string;
     workingDirectory: string;
     arguments: {value: string}[];
+    ports: string;
+    queryType: AdditionalServerQueryType;
+    queryPort: string;
 };
 
 type AdditionalServerFormDialogProps = {
@@ -41,7 +45,28 @@ const toFormValues = (server?: AdditionalServerDto): FormValues => ({
     executable: server?.executable ?? '',
     workingDirectory: server?.workingDirectory ?? '',
     arguments: (server?.arguments ?? []).map((value) => ({value})),
+    ports: (server?.ports ?? []).join(', '),
+    queryType: server?.queryType ?? AdditionalServerQueryType.NONE,
+    queryPort: server?.queryPort?.toString() ?? '',
 });
+
+const isValidPort = (port: number) => Number.isInteger(port) && port >= 1 && port <= 65535;
+
+const parsePorts = (ports: string): number[] =>
+    ports
+        .split(/[\s,]+/)
+        .filter((port) => port.length > 0)
+        .map(Number);
+
+const validatePorts = (ports: string): true | string => {
+    const parsed = parsePorts(ports);
+    const invalid = parsed.find((port) => !isValidPort(port));
+    if (invalid !== undefined) {
+        return 'Ports must be whole numbers between 1 and 65535';
+    }
+    const duplicate = parsed.find((port, index) => parsed.indexOf(port) !== index);
+    return duplicate === undefined || `Port ${duplicate} is listed more than once`;
+};
 
 const AdditionalServerFormDialog = ({
     server,
@@ -53,6 +78,7 @@ const AdditionalServerFormDialog = ({
     const isCreate = !server;
     const {control, handleSubmit} = useForm<FormValues>({defaultValues: toFormValues(server)});
     const {fields, append, remove, move} = useFieldArray({control, name: 'arguments'});
+    const queried = useWatch({control, name: 'queryType'}) !== AdditionalServerQueryType.NONE;
 
     const saveMutation = useMutation({
         mutationFn: (request: AdditionalServerRequestDto) =>
@@ -78,6 +104,9 @@ const AdditionalServerFormDialog = ({
             executable: launchSettings.executable.trim(),
             workingDirectory: launchSettings.workingDirectory.trim(),
             arguments: launchSettings.arguments.map((argument) => argument.value),
+            ports: parsePorts(values.ports),
+            queryType: values.queryType,
+            queryPort: queried ? Number(values.queryPort) : undefined,
         });
     };
 
@@ -108,6 +137,56 @@ const AdditionalServerFormDialog = ({
                             control={control}
                             render={({field}) => <TextField {...field} label="Image URL" />}
                         />
+                        <Controller
+                            name="ports"
+                            control={control}
+                            rules={{validate: validatePorts}}
+                            render={({field, fieldState}) => (
+                                <TextField
+                                    {...field}
+                                    label="Ports"
+                                    error={!!fieldState.error}
+                                    helperText={
+                                        fieldState.error?.message ??
+                                        'Comma-separated. The server is not started while another server uses one of them.'
+                                    }
+                                />
+                            )}
+                        />
+                        <Controller
+                            name="queryType"
+                            control={control}
+                            render={({field}) => (
+                                <TextField
+                                    {...field}
+                                    select
+                                    label="Status query"
+                                    helperText="A queried server shows as running once it answers, with its player count."
+                                >
+                                    <MenuItem value={AdditionalServerQueryType.NONE}>None (process only)</MenuItem>
+                                    <MenuItem value={AdditionalServerQueryType.A2S}>Steam server query (A2S)</MenuItem>
+                                </TextField>
+                            )}
+                        />
+                        {queried && (
+                            <Controller
+                                name="queryPort"
+                                control={control}
+                                rules={{
+                                    validate: (value) =>
+                                        isValidPort(Number(value)) || 'Query port must be a number between 1 and 65535',
+                                }}
+                                render={({field, fieldState}) => (
+                                    <TextField
+                                        {...field}
+                                        label="Query port"
+                                        required
+                                        error={!!fieldState.error}
+                                        helperText={fieldState.error?.message}
+                                    />
+                                )}
+                            />
+                        )}
 
                         <Typography variant="h6">Launch settings</Typography>
                         {launchDisabled ? (
