@@ -1,9 +1,8 @@
 package cz.forgottenempire.servermanager.serverinstance;
 
-import com.ibasco.agql.protocols.valve.source.query.SourceQueryClient;
-import com.ibasco.agql.protocols.valve.source.query.info.SourceQueryInfoResponse;
 import com.ibasco.agql.protocols.valve.source.query.info.SourceServer;
 import cz.forgottenempire.servermanager.common.ServerStatus;
+import cz.forgottenempire.servermanager.common.SourceQuery;
 import cz.forgottenempire.servermanager.serverinstance.entities.Arma3Server;
 import cz.forgottenempire.servermanager.serverinstance.entities.Server;
 import cz.forgottenempire.servermanager.serverinstance.process.Arma3ServerProcess;
@@ -15,29 +14,31 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 
 @Component
 @Slf4j
 class CheckServerInstancesStatusCronJob {
 
-    private static final String LOCALHOST = "localhost";
+    private static final Duration QUERY_TIMEOUT = Duration.ofSeconds(30);
 
     private final ServerProcessRepository processRepository;
     private final ServerInstanceService serverService;
     private final ServerProcessService serverProcessService;
+    private final SourceQuery sourceQuery;
 
     @Autowired
     public CheckServerInstancesStatusCronJob(ServerProcessRepository processRepository,
                                              ServerInstanceService serverService,
-                                             ServerProcessService serverProcessService) {
+                                             ServerProcessService serverProcessService,
+                                             SourceQuery sourceQuery) {
         this.processRepository = processRepository;
         this.serverService = serverService;
         this.serverProcessService = serverProcessService;
+        this.sourceQuery = sourceQuery;
     }
 
     @Scheduled(fixedDelay = 10000)
@@ -67,10 +68,8 @@ class CheckServerInstancesStatusCronJob {
         if (instanceInfo == null || !instanceInfo.isAlive()) {
             return; // stopped or stopping since the check started
         }
-        try (SourceQueryClient sourceQueryClient = new SourceQueryClient()) {
-            InetSocketAddress serverAddress = new InetSocketAddress(LOCALHOST, server.getQueryPort());
-            SourceQueryInfoResponse sourceQueryInfoResponse = sourceQueryClient.getInfo(serverAddress).get(30, TimeUnit.SECONDS);
-            SourceServer sourceServer = sourceQueryInfoResponse.getResult();
+        try {
+            SourceServer sourceServer = sourceQuery.queryInfo(server.getQueryPort(), QUERY_TIMEOUT);
             updateInstanceInfoFromQueryResult(instanceInfo, sourceServer);
         } catch (ExecutionException e) {
             LocalDateTime startedAt = instanceInfo.getStartedAt();

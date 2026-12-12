@@ -4,6 +4,7 @@ import cz.forgottenempire.servermanager.common.PathsFactory
 import cz.forgottenempire.servermanager.common.ProcessFactory
 import cz.forgottenempire.servermanager.common.ProcessStopper
 import cz.forgottenempire.servermanager.common.ServerType
+import cz.forgottenempire.servermanager.common.SourceQuery
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
@@ -30,6 +31,9 @@ class TestRunServiceUnitTest {
     @Mock
     private lateinit var processStopper: ProcessStopper
 
+    @Mock(stubOnly = true)
+    private lateinit var sourceQuery: SourceQuery
+
     @TempDir
     private lateinit var tempDir: Path
 
@@ -43,7 +47,7 @@ class TestRunServiceUnitTest {
         `when`(pathsFactory.getServerDryRunLogFile(ServerType.ARMA3)).thenReturn(outputFile)
         `when`(pathsFactory.getServerExecutableWithFallback(ServerType.ARMA3))
             .thenReturn(tempDir.resolve("arma3server_x64").toFile())
-        service = TestRunService(processFactory, pathsFactory, processStopper)
+        service = TestRunService(processFactory, pathsFactory, processStopper, sourceQuery)
     }
 
     @Test

@@ -1,12 +1,11 @@
 package cz.forgottenempire.servermanager.installation;
 
-import com.ibasco.agql.protocols.valve.source.query.SourceQueryClient;
-import com.ibasco.agql.protocols.valve.source.query.info.SourceQueryInfoResponse;
 import com.ibasco.agql.protocols.valve.source.query.info.SourceServer;
 import cz.forgottenempire.servermanager.common.PathsFactory;
 import cz.forgottenempire.servermanager.common.ProcessFactory;
 import cz.forgottenempire.servermanager.common.ProcessStopper;
 import cz.forgottenempire.servermanager.common.ServerType;
+import cz.forgottenempire.servermanager.common.SourceQuery;
 import cz.forgottenempire.servermanager.util.SystemUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,31 +15,32 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
 public class TestRunService {
 
-    private static final String LOCALHOST = "localhost";
+    private static final Duration QUERY_TIMEOUT = Duration.ofSeconds(30);
     private static final int OUTPUT_TAIL_LINES = 50;
 
     private final ProcessFactory processFactory;
     private final PathsFactory pathsFactory;
     private final ProcessStopper processStopper;
+    private final SourceQuery sourceQuery;
 
     @Autowired
-    public TestRunService(
-            ProcessFactory processFactory, PathsFactory pathsFactory, ProcessStopper processStopper) {
+    public TestRunService(ProcessFactory processFactory, PathsFactory pathsFactory, ProcessStopper processStopper,
+            SourceQuery sourceQuery) {
         this.processFactory = processFactory;
         this.pathsFactory = pathsFactory;
         this.processStopper = processStopper;
+        this.sourceQuery = sourceQuery;
     }
 
     public synchronized void performServerDryRun(ServerInstallation serverInstallation) {
@@ -64,11 +64,8 @@ public class TestRunService {
         int attempts = 0;
         while (attempts < 10) {
             failIfCrashed(serverProcess, outputFile, null);
-            try (SourceQueryClient sourceQueryClient = new SourceQueryClient()) {
-                InetSocketAddress serverAddress = new InetSocketAddress(LOCALHOST, queryPort);
-
-                SourceQueryInfoResponse sourceQueryInfoResponse = sourceQueryClient.getInfo(serverAddress).get(30, TimeUnit.SECONDS);;
-                SourceServer sourceServer = sourceQueryInfoResponse.getResult();
+            try {
+                SourceServer sourceServer = sourceQuery.queryInfo(queryPort, QUERY_TIMEOUT);
                 serverInstallation.setVersion(sourceServer.getGameVersion());
                 break;
             } catch (Exception e) {
