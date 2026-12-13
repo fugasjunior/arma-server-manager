@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Smaller Docker image (1.2 GB → ~760 MB); updates now download ~85 MB instead of ~350 MB
 - `docker-compose.yml`: MySQL and Adminer now listen on localhost only. Access from other machines needs an SSH tunnel (e.g. `ssh -L 8090:localhost:8090 <host>`)
 - `docker-compose.yml`: `init: true` and `stop_grace_period: 90s` so servers can shut down cleanly when the container stops
+- `docker-compose.yml`: MySQL 8.3 → 8.4 (`mysql:8.4.13.1`). The existing database is upgraded on first start; back it up before upgrading
 - The application now refuses to start, naming the setting, if a configured data directory (`directory.servers`, `directory.mods`, `directory.logs`) can't be created or isn't writable. A missing SteamCMD binary only logs a warning
 - Upgraded to Spring Boot 4.2, Kotlin 2.4 and Flyway 13, plus dependency updates
 
