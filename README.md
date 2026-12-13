@@ -78,6 +78,7 @@ For setup, see [Additional servers](docs/additional-servers.md).
 - [Local mods](docs/local-mods.md): using mod folders you manage yourself
 - [Additional servers](docs/additional-servers.md): running other game servers, ports, status queries and status scripts
 - [Backup and restore](docs/backup-and-restore.md): what to back up, the encryption secret, backing up and restoring with Docker
+- [Upgrading](docs/upgrading.md): moving to a new version, with or without Docker, and what happens during the upgrade
 - [Single sign-on (OIDC)](docs/sso-oidc.md): logging in through an identity provider such as Authentik or Keycloak
 
 ## Discord
