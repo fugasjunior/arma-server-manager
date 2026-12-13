@@ -188,7 +188,7 @@ const AdditionalServerFormDialog = ({
                                         (launchSettingsEditable &&
                                         statusScripts.isSuccess &&
                                         availableScripts.length === 0
-                                            ? ` For other games, add status scripts to ${executableBasePath}/status-queries (see the README).`
+                                            ? ` For other games, add status scripts to ${executableBasePath}/status-queries (see the Additional servers guide in the docs).`
                                             : '')
                                     }
                                 >
