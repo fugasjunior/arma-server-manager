@@ -6,6 +6,9 @@ export type AdditionalServerForm = {
     workingDirectory?: string;
     arguments?: string[];
     ports?: string;
+    /** Option of the "Status query" select, e.g. "Script: quake3.sh" */
+    statusQuery?: string;
+    queryPort?: string;
 };
 
 export class AdditionalServersPage {
@@ -34,6 +37,11 @@ export class AdditionalServersPage {
             await this.dialog.getByLabel('Working directory').fill(form.workingDirectory);
         }
         if (form.ports !== undefined) await this.dialog.getByLabel('Ports').fill(form.ports);
+        if (form.statusQuery !== undefined) {
+            await this.dialog.getByRole('combobox', {name: 'Status query'}).click();
+            await this.page.getByRole('option', {name: form.statusQuery}).click();
+        }
+        if (form.queryPort !== undefined) await this.dialog.getByLabel('Query port').fill(form.queryPort);
         for (const argument of form.arguments ?? []) {
             await this.dialog.getByRole('button', {name: 'Add argument'}).click();
             await this.dialog

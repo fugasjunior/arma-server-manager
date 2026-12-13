@@ -64,6 +64,8 @@ paths:
   # ── Additional Servers ─────────────────────────────────────────────────────
   /additionalServers:
     $ref: './paths/additional-servers.yaml#/~1additionalServers'
+  /additionalServers/status-scripts:
+    $ref: './paths/additional-servers.yaml#/~1additionalServers~1status-scripts'
   /additionalServers/{serverId}:
     $ref: './paths/additional-servers.yaml#/~1additionalServers~1{serverId}'
   /additionalServers/{serverId}/start:
@@ -270,6 +272,8 @@ components:
       $ref: './components/schemas/additional-servers.yaml#/AdditionalServerRequestDto'
     AdditionalServersDto:
       $ref: './components/schemas/additional-servers.yaml#/AdditionalServersDto'
+    AdditionalServerStatusScriptsDto:
+      $ref: './components/schemas/additional-servers.yaml#/AdditionalServerStatusScriptsDto'
 
     # ── Server Installation ───────────────────────────────────────────────────
     ServerInstallationDto:

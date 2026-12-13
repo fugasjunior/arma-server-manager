@@ -2,12 +2,13 @@ import React from 'react';
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const {createAdditionalServer, updateAdditionalServer} = vi.hoisted(() => ({
+const {createAdditionalServer, updateAdditionalServer, getAdditionalServerStatusScripts} = vi.hoisted(() => ({
     createAdditionalServer: vi.fn(),
     updateAdditionalServer: vi.fn(),
+    getAdditionalServerStatusScripts: vi.fn(),
 }));
 vi.mock('../../../src/api/client', () => ({
-    additionalServersApi: {createAdditionalServer, updateAdditionalServer},
+    additionalServersApi: {createAdditionalServer, updateAdditionalServer, getAdditionalServerStatusScripts},
 }));
 
 import AdditionalServerFormDialog from '../../../src/components/additionalServers/AdditionalServerFormDialog';
@@ -27,6 +28,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     createAdditionalServer.mockResolvedValue({data: {}});
     updateAdditionalServer.mockResolvedValue({data: {}});
+    getAdditionalServerStatusScripts.mockResolvedValue({data: {scripts: ['minecraft-java.sh', 'quake3.sh']}});
 });
 
 describe('AdditionalServerFormDialog', () => {
@@ -163,5 +165,78 @@ describe('AdditionalServerFormDialog', () => {
                 additionalServerRequestDto: expect.objectContaining({queryType: 'A2S', queryPort: 27016}),
             }),
         );
+    });
+
+    it('queries a server with a status script', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        renderWithPermissions(
+            <AdditionalServerFormDialog server={existingServer} launchSettingsEditable onClose={onClose} />,
+            [],
+        );
+
+        await user.click(screen.getByRole('combobox', {name: 'Status query'}));
+        await user.click(await screen.findByRole('option', {name: 'Script: quake3.sh'}));
+        await user.type(screen.getByLabelText(/^Query port/), '28960');
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(updateAdditionalServer).toHaveBeenCalledWith(
+            expect.objectContaining({
+                additionalServerRequestDto: expect.objectContaining({
+                    queryType: 'SCRIPT',
+                    queryScript: 'quake3.sh',
+                    queryPort: 28960,
+                }),
+            }),
+        );
+    });
+
+    it('keeps a status script that is missing from the directory', async () => {
+        const user = userEvent.setup();
+        const onClose = vi.fn();
+        const server: AdditionalServerDto = {
+            ...existingServer,
+            queryType: 'SCRIPT',
+            queryScript: 'deleted.sh',
+            queryPort: 25565,
+        };
+        renderWithPermissions(
+            <AdditionalServerFormDialog server={server} launchSettingsEditable onClose={onClose} />,
+            [],
+        );
+
+        expect(await screen.findByText('Script: deleted.sh (missing)')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', {name: 'Save'}));
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(updateAdditionalServer).toHaveBeenCalledWith(
+            expect.objectContaining({
+                additionalServerRequestDto: expect.objectContaining({
+                    queryType: 'SCRIPT',
+                    queryScript: 'deleted.sh',
+                    queryPort: 25565,
+                }),
+            }),
+        );
+    });
+
+    it('points to the status scripts directory when there are no scripts', async () => {
+        getAdditionalServerStatusScripts.mockResolvedValue({data: {scripts: []}});
+        renderWithPermissions(
+            <AdditionalServerFormDialog launchSettingsEditable executableBasePath="/srv/scripts" onClose={vi.fn()} />,
+            [],
+        );
+
+        expect(await screen.findByText(/add status scripts to \/srv\/scripts\/status-queries/)).toBeInTheDocument();
+    });
+
+    it('does not list status scripts when launch settings are not editable', async () => {
+        renderWithPermissions(
+            <AdditionalServerFormDialog server={existingServer} launchSettingsEditable={false} onClose={vi.fn()} />,
+            [],
+        );
+
+        expect(getAdditionalServerStatusScripts).not.toHaveBeenCalled();
     });
 });

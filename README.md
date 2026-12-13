@@ -286,6 +286,38 @@ as their process starts.
 add a server with new ports. The executable and everything it needs (for example a Java runtime) must exist inside the
 container, so keep them in your `STORAGE_PATH`.
 
+#### Status scripts
+For games that don't answer the Steam server query, such as Minecraft or Call of Duty, a status script can do the
+query instead. Put executable scripts into a `status-queries` directory inside the executable base path (for example
+`/home/steam/armaservermanager/scripts/status-queries`). Each one then shows up as a *Status query* option.
+
+Ready-made scripts for Minecraft and Quake 3 based games (Call of Duty and others), with installation steps, are in
+[`examples/additional-servers/status-queries`](examples/additional-servers/status-queries).
+
+Every 10 seconds while the server runs, the app runs its script with these environment variables, without arguments:
+
+| Variable | Value |
+|---|---|
+| `ASM_STATUS_SCRIPT_VERSION` | `1` |
+| `ASM_QUERY_HOST` | `127.0.0.1` |
+| `ASM_QUERY_PORT` | The server's query port |
+
+The script answers by printing one JSON object and exiting with `0`; both fields are optional:
+
+```json
+{"playersOnline": 3, "maxPlayers": 20}
+```
+
+Exiting with `1` means the server didn't answer; the last line the script wrote to stderr is logged as the reason.
+Scripts that take longer than 5 seconds are stopped, together with any processes they started.
+
+The format only ever grows: new fields and variables may be added, so scripts must ignore variables they don't know,
+and the app ignores fields it doesn't know. Exit codes other than `0` and `1` are reserved for future use and count as
+no answer for now.
+
+Status scripts run on the host like the servers themselves. If a script needs a runtime such as Node.js or Python,
+keep that runtime **outside** the executable base path, for the same reason as above.
+
 ## Discord
 Have some feedback, need help or just want to chat? Join the [Discord server](https://discord.gg/Yn93vCADPg).
 

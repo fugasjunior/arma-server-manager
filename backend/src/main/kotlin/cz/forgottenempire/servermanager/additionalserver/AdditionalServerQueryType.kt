@@ -7,4 +7,7 @@ enum class AdditionalServerQueryType {
 
     /** Steam server query protocol on the query port. */
     A2S,
+
+    /** A status script from the status-queries directory, see [StatusScripts]. */
+    SCRIPT,
 }

@@ -9,6 +9,7 @@ export const queryKeys = {
     presets: (filter?: ServerType) => ['presets', filter ?? 'all'] as const,
     steamCmdItemInfos: ['steamCmdItemInfos'] as const,
     additionalServers: ['additionalServers'] as const,
+    additionalServerStatusScripts: ['additionalServers', 'statusScripts'] as const,
     systemDetails: ['systemDetails'] as const,
     serverInstallations: ['serverInstallations'] as const,
     creatorDlcs: (filter?: ServerType) => ['creatorDlcs', filter ?? 'all'] as const,

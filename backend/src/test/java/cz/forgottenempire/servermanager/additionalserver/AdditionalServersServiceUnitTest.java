@@ -46,6 +46,7 @@ class AdditionalServersServiceUnitTest {
     private final ProcessFactory processFactory;
     private final ProcessStopper processStopper;
     private final AdditionalServerLaunchSettingsValidator launchSettingsValidator;
+    private final StatusScripts statusScripts;
     private final PortConflictChecker portConflictChecker;
     private final AdditionalServersService serversService;
 
@@ -55,12 +56,14 @@ class AdditionalServersServiceUnitTest {
         processFactory = mock(ProcessFactory.class);
         processStopper = mock(ProcessStopper.class);
         launchSettingsValidator = mock(AdditionalServerLaunchSettingsValidator.class);
+        statusScripts = mock(StatusScripts.class);
         portConflictChecker = mock(PortConflictChecker.class);
 
         LogRotationProperties props = new LogRotationProperties();
         props.setMaxFiles(5);
         serversService = new AdditionalServersService(serverRepository, instanceInfoRepository, processFactory,
-                processStopper, new SynchronousServerLifecycleExecutor(), launchSettingsValidator, portConflictChecker,
+                processStopper, new SynchronousServerLifecycleExecutor(), launchSettingsValidator, statusScripts,
+                portConflictChecker,
                 new DirectoryProperties("", "", LOG_DIRECTORY), props);
     }
 
@@ -441,5 +444,84 @@ class AdditionalServersServiceUnitTest {
 
         verifyNoInteractions(launchSettingsValidator);
         assertThat(updated.getPorts()).containsExactly(25565);
+    }
+
+    @Test
+    void whenCreateServerQueriedByScriptWithoutScript_thenServerIsNotSaved() {
+        AdditionalServer server = scriptQueriedServer(null, null);
+
+        assertThatThrownBy(() -> serversService.createServer(server))
+                .isInstanceOf(CustomUserErrorException.class)
+                .hasMessage("Status script is required when the server is queried by a script");
+
+        verify(serverRepository, never()).save(any());
+    }
+
+    @Test
+    void whenCreateServerWithUnusableScript_thenServerIsNotSaved() {
+        AdditionalServer server = scriptQueriedServer(null, "missing.sh");
+        when(statusScripts.resolve("missing.sh")).thenThrow(new CustomUserErrorException("not a script"));
+
+        assertThatThrownBy(() -> serversService.createServer(server)).isInstanceOf(CustomUserErrorException.class);
+
+        verify(serverRepository, never()).save(any());
+    }
+
+    @Test
+    void whenCreateServerWithScript_thenScriptIsCheckedAndKept() {
+        AdditionalServer server = scriptQueriedServer(null, "minecraft-java.sh");
+        when(serverRepository.save(server)).thenReturn(server);
+
+        AdditionalServer created = serversService.createServer(server);
+
+        verify(statusScripts).resolve("minecraft-java.sh");
+        assertThat(created.getQueryScript()).isEqualTo("minecraft-java.sh");
+    }
+
+    @Test
+    void whenCreateServerWithOtherQueryType_thenScriptIsCleared() {
+        AdditionalServer server = scriptQueriedServer(null, "minecraft-java.sh");
+        server.setQueryType(AdditionalServerQueryType.A2S);
+        when(serverRepository.save(server)).thenReturn(server);
+
+        AdditionalServer created = serversService.createServer(server);
+
+        verifyNoInteractions(statusScripts);
+        assertThat(created.getQueryScript()).isNull();
+    }
+
+    @Test
+    void whenUpdateServerKeepingItsScript_thenScriptIsNotCheckedAgain() {
+        AdditionalServer existing = scriptQueriedServer(1L, "deleted-meanwhile.sh");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(serverRepository.save(existing)).thenReturn(existing);
+        AdditionalServer changes = scriptQueriedServer(null, "deleted-meanwhile.sh");
+        changes.setName("New name");
+
+        AdditionalServer updated = serversService.updateServer(1L, changes);
+
+        verifyNoInteractions(statusScripts);
+        assertThat(updated.getName()).isEqualTo("New name");
+    }
+
+    @Test
+    void whenUpdateServerScript_thenNewScriptIsCheckedAndApplied() {
+        AdditionalServer existing = scriptQueriedServer(1L, "minecraft-java.sh");
+        when(serverRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(serverRepository.save(existing)).thenReturn(existing);
+        AdditionalServer changes = scriptQueriedServer(null, "quake3.sh");
+
+        AdditionalServer updated = serversService.updateServer(1L, changes);
+
+        verify(statusScripts).resolve("quake3.sh");
+        assertThat(updated.getQueryScript()).isEqualTo("quake3.sh");
+    }
+
+    private static AdditionalServer scriptQueriedServer(Long id, String script) {
+        AdditionalServer server = createServer(id, "Minecraft");
+        server.setQueryType(AdditionalServerQueryType.SCRIPT);
+        server.setQueryPort(25565);
+        server.setQueryScript(script);
+        return server;
     }
 }

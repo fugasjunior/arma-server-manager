@@ -107,3 +107,32 @@ test('server is not started while another server uses one of its ports', async (
 
     await page.close();
 });
+
+test('server queried by a status script shows its player count', async ({browser}) => {
+    const page = await getAuthenticatedPage(browser);
+    const serversPage = new AdditionalServersPage(page);
+    await serversPage.goto();
+
+    await serversPage.openAddDialog();
+    await serversPage.fill({
+        name: 'Minecraft',
+        executable: `${executableDir}/server.sh`,
+        workingDirectory: executableDir,
+        statusQuery: 'Script: e2e-status.sh',
+        queryPort: '25565',
+    });
+    await serversPage.save();
+    await expect(serversPage.dialog).toBeHidden();
+
+    await serversPage.serverRow('Minecraft').getByRole('button', {name: 'Start', exact: true}).click();
+    // The status query job runs every 10 seconds
+    await expect(serversPage.serverRow('Minecraft').getByText('2/10 players')).toBeVisible({timeout: 20_000});
+    await expect(serversPage.serverRow('Minecraft').getByText('Running', {exact: true})).toBeVisible();
+
+    await serversPage.serverRow('Minecraft').getByRole('button', {name: 'Stop', exact: true}).click();
+    await expect(serversPage.serverRow('Minecraft').getByRole('button', {name: 'Start', exact: true})).toBeVisible({
+        timeout: 10_000,
+    });
+
+    await page.close();
+});

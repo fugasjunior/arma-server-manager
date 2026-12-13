@@ -1,0 +1,10 @@
+{
+  "name": "asm-gamedig-status",
+  "private": true,
+  "description": "Status script helper for Arma Server Manager additional servers, based on GameDig",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "gamedig": "5.3.3"
+  }
+}
