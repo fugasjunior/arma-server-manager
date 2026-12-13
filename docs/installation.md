@@ -37,8 +37,7 @@ You can find the `.jar` file in releases section of this repository. Follow the 
 ### Installing SteamCMD
 Follow [this guide](https://developer.valvesoftware.com/wiki/SteamCMD#Downloading_SteamCMD) to install SteamCMD on your
 server. After the installation is finished, set the full path to SteamCMD executable in `application.properties`. On
-Linux,
-the default path when installing with package manager is `/usr/games/steamcmd`.
+Linux, the default path when installing with package manager is `/usr/games/steamcmd`.
 
 ### Configuring the Admin UI app
 There is a `config` directory bundled with the .jar executable file. In it, you will
@@ -54,7 +53,7 @@ In the project you can find `docker-compose.yml` file for the MySQL database Doc
 variables to match `application.properties`, **especially the database properties**, comment out the `armaservermanager`
 service and then start the container with `docker-compose up -d`.
 
-You can also use your own MySQL database server instead if you prefer do to so.
+You can also use your own MySQL database server instead if you prefer to do so.
 
 ### Running the Admin UI app
 Launch the application by running: `java -jar arma-server-manager.jar`. You should be able to access the GUI through

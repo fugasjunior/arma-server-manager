@@ -8,7 +8,7 @@ providers and would prefer to host your own server but find the server configura
 
 The manager allows you to **set up, control and monitor multiple game servers** with just a couple of clicks using a 
 simple user interface. You can easily **install workshop mods**, **upload scenarios**, **manage headless clients** and more. 
-For more comprehensive list of features, see [Features](#features). 
+For a more comprehensive list of features, see [Features](#features). 
 
 
 ## Features
