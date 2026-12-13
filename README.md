@@ -12,9 +12,7 @@ For a more comprehensive list of features, see [Features](#features).
 
 
 ## Features
-![Main dashboard screenshot](https://imgur.com/LcvCtlk.jpg)
-
-[More screenshots](https://imgur.com/a/74pWsoO)
+![Server list with Arma 3, DayZ and Arma Reforger servers](docs/images/servers.webp)
 
 ### Host multiple game servers
 Manage multiple **Arma 3**, **DayZ**, **DayZ Experimental** and **Arma Reforger** servers. With SteamCMD running in 
@@ -28,10 +26,14 @@ All of the following can be configured with a simple form:
 - Difficulty settings ([server.Arma3Profile](https://community.bistudio.com/wiki/Arma_3:_Server_Profile))
 - Advanced network settings ([basic.cfg](https://community.bistudio.com/wiki/Arma_3:_Basic_Server_Config_File))
 
+![Server details with configuration and operations](docs/images/servers-expanded.webp)
+
 ### Steam Workshop mods
 The manager allows you to download and automatically install mods from Steam workshop. Just copy the ID of the mod
 into the form field and click "Install", everything will be done for you. Then, you can easily enable the downloaded
 mods for your existing server instances.
+
+![Installed Steam Workshop mods](docs/images/mods.webp)
 
 ### Local mods
 Besides Steam Workshop mods, you can also use locally stored mod files. Place mod folders in the manager's storage
@@ -48,6 +50,8 @@ the other way - create a preset in the manager, export it and share with your co
 
 ### System dashboard
 See basic info about the system resources, such as the current CPU, memory and disk usage.
+
+![System dashboard](docs/images/dashboard.webp)
 
 ### Headless clients
 When running Arma 3 servers, you can launch or stop preconfigured headless clients with a single click.
@@ -66,6 +70,8 @@ sign-on via OIDC, optionally syncing roles from provider groups. See [Single sig
 Besides the main supported games, you can also use the manager to start, stop and watch the logs of any other server you
 install yourself. That's useful if you want to run other servers like Minecraft besides your primary Arma/DayZ servers.
 For setup, see [Additional servers](docs/additional-servers.md).
+
+![Additional game servers](docs/images/additional-servers.webp)
 
 
 ## Getting started
