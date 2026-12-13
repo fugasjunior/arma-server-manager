@@ -1,8 +1,8 @@
 # Status script samples
 
 Status scripts let Arma Server Manager show whether an additional server is really up, and how many players are
-online, for games that don't answer the Steam server query (A2S). See "Status scripts" in the main
-[README](../../../README.md) for how they work.
+online, for games that don't answer the Steam server query (A2S). See "Status scripts" in the
+[Additional servers guide](../../../docs/additional-servers.md#status-scripts) for how they work.
 
 | Script | Protocol | Example games |
 |---|---|---|
@@ -56,5 +56,5 @@ Copy `quake3.sh` and replace `protocol-quake3` with another GameDig protocol (`p
 [GameDig games list](https://github.com/gamedig/node-gamedig/blob/master/GAMES_LIST.md) shows which ids exist and
 notes games that need extra setup. A game id applies that game's defaults, but the port ASM passes always wins.
 
-To use something other than GameDig, write a script that follows the contract in the main README. `tcp-port-open.sh`
+To use something other than GameDig, write a script that follows the contract in the [Additional servers guide](../../../docs/additional-servers.md#status-scripts). `tcp-port-open.sh`
 is a small example.
