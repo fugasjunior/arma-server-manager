@@ -1,6 +1,8 @@
 package cz.forgottenempire.servermanager.journey;
 
 import cz.forgottenempire.servermanager.common.InstallationStatus;
+import cz.forgottenempire.servermanager.common.PathsFactory;
+import cz.forgottenempire.servermanager.common.ServerType;
 import cz.forgottenempire.servermanager.steamauth.SteamAuthService;
 import cz.forgottenempire.servermanager.support.AbstractIntegrationTest;
 import cz.forgottenempire.servermanager.workshop.WorkshopModsService;
@@ -11,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -21,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WorkshopModInstallJourneyTest extends AbstractIntegrationTest {
 
     private static final long MOD_ID = 450814997L;
+    private static final long DELETED_MOD_ID = 3375788189L;
 
     @Autowired
     WorkshopModsService workshopModsService;
@@ -30,6 +35,9 @@ class WorkshopModInstallJourneyTest extends AbstractIntegrationTest {
 
     @Autowired
     JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    PathsFactory pathsFactory;
 
     @BeforeEach
     void setUp() {
@@ -46,6 +54,11 @@ class WorkshopModInstallJourneyTest extends AbstractIntegrationTest {
                 "UPDATE server_installation SET installation_status = NULL WHERE type = 'ARMA3'"
         );
         steamAuthService.clearAuthAccount();
+    }
+
+    @AfterEach
+    void deleteWorkshopAcf() throws Exception {
+        Files.deleteIfExists(pathsFactory.getWorkshopAcfPath(ServerType.ARMA3));
     }
 
     @Test
@@ -77,5 +90,37 @@ class WorkshopModInstallJourneyTest extends AbstractIntegrationTest {
 
         api().delete("/api/mod/" + MOD_ID)
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void workshopMod_install_removesItemsMissingOnDiskFromWorkshopAcf() throws Exception {
+        Path acfPath = pathsFactory.getWorkshopAcfPath(ServerType.ARMA3);
+        Files.createDirectories(acfPath.getParent());
+        Files.writeString(acfPath, """
+                "AppWorkshop"
+                {
+                	"appid"		"107410"
+                	"WorkshopItemsInstalled"
+                	{
+                		"%d"
+                		{
+                			"manifest"		"2107160696969528608"
+                		}
+                	}
+                }
+                """.formatted(DELETED_MOD_ID));
+        fakeProcesses.scriptSteamCmdWithFixture("workshop-download-success.txt");
+
+        api().postWithQueryParam("/api/mod", "modIds", String.valueOf(MOD_ID))
+                .andExpect(status().isOk());
+
+        Awaitility.await()
+                .atMost(Duration.ofSeconds(10))
+                .pollInterval(Duration.ofMillis(200))
+                .untilAsserted(() -> assertThat(
+                        workshopModsService.getMod(MOD_ID).map(m -> m.getInstallationStatus()).orElse(null),
+                        not(equalTo(InstallationStatus.INSTALLATION_IN_PROGRESS))));
+
+        assertThat(Files.readString(acfPath), not(containsString(String.valueOf(DELETED_MOD_ID))));
     }
 }

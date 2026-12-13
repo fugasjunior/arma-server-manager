@@ -42,6 +42,7 @@ class SteamCmdExecutor {
     private final ProcessFactory processFactory;
     private final SteamCmdOutputProcessor steamCmdOutputProcessor;
     private final SteamCmdItemInfoRepository itemInfoRepository;
+    private final WorkshopAcfPruner workshopAcfPruner;
 
     @Autowired
     public SteamCmdExecutor(
@@ -49,13 +50,15 @@ class SteamCmdExecutor {
             SteamSessionStatusHolder sessionStatusHolder,
             ProcessFactory processFactory,
             SteamCmdOutputProcessor steamCmdOutputProcessor,
-            SteamCmdItemInfoRepository itemInfoRepository
+            SteamCmdItemInfoRepository itemInfoRepository,
+            WorkshopAcfPruner workshopAcfPruner
     ) {
         this.pathsFactory = pathsFactory;
         this.sessionStatusHolder = sessionStatusHolder;
         this.processFactory = processFactory;
         this.steamCmdOutputProcessor = steamCmdOutputProcessor;
         this.itemInfoRepository = itemInfoRepository;
+        this.workshopAcfPruner = workshopAcfPruner;
     }
 
     private final ThreadPoolExecutor executor = new ThreadPoolExecutor(1, 1,
@@ -91,6 +94,7 @@ class SteamCmdExecutor {
 
     private void execute(SteamCmdJob job) {
         try {
+            pruneWorkshopItemsMissingOnDisk(job);
             int attempts = 0;
             int exitCode;
             String output;
@@ -111,6 +115,17 @@ class SteamCmdExecutor {
             log.error("SteamCMD job failed", e);
             job.setErrorStatus(ErrorStatus.GENERIC);
         }
+    }
+
+    private void pruneWorkshopItemsMissingOnDisk(SteamCmdJob job) {
+        Collection<WorkshopMod> workshopMods = job.getRelatedWorkshopMods();
+        if (workshopMods == null) {
+            return;
+        }
+        workshopMods.stream()
+                .map(WorkshopMod::getServerType)
+                .distinct()
+                .forEach(workshopAcfPruner::pruneItemsMissingOnDisk);
     }
 
     private boolean exitedDueToTimeout(int exitCode) {
