@@ -53,6 +53,11 @@ public class PathsFactory {
                 String.valueOf(Constants.GAME_IDS.get(type)));
     }
 
+    public Path getWorkshopAcfPath(ServerType type) {
+        return Path.of(getModsBasePath().toString(), "steamapps", "workshop",
+                "appworkshop_" + Constants.GAME_IDS.get(type) + ".acf");
+    }
+
     public Path getModInstallationPath(Long modId, ServerType type) {
         return Path.of(getModsPath(type).toString(), String.valueOf(modId));
     }
