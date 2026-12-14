@@ -31,7 +31,7 @@ services:
       - authentik-dev-db:/var/lib/postgresql/data
 
   server:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     command: server
     shm_size: 512mb
     depends_on:
@@ -47,7 +47,7 @@ services:
       - "127.0.0.1:9000:9000"
 
   worker:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     command: worker
     shm_size: 512mb
     depends_on:
