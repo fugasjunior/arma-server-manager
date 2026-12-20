@@ -171,7 +171,7 @@ public class TestRunService {
 
     private String getArma3TestConfig() {
         return """
-                hostName="TEST SERVER"
+                hostName="TEST SERVER";
                 """;
     }
 
