@@ -55,7 +55,7 @@ class SteamSessionProbeService(
                 return
             }
 
-            if (output.lowercase().contains("to steam public...ok")) {
+            if (removePostLogonNotice(output).lowercase().contains("to steam public...ok")) {
                 sessionStatusHolder.setActive()
                 log.debug("Session probe: ACTIVE")
             } else {
