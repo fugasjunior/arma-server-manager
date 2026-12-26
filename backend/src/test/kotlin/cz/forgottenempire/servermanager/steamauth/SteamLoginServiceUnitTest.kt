@@ -71,6 +71,33 @@ class SteamLoginServiceUnitTest {
     }
 
     @Test
+    fun `when post-logon notice is printed before the login OK, then return SUCCESS`() {
+        givenSteamCmdOutputs(
+            "Logging in user '$USERNAME' [U:1:0] to Steam Public..." +
+                "Waiting for compat in post-logon took: 0.012115sOK\n" +
+                "Waiting for client config...OK\n" +
+                "Waiting for user info...OK",
+        )
+
+        val result = loginService.login(USERNAME, PASSWORD, null)
+
+        assertThat(result.result).isEqualTo(SteamLoginResult.SUCCESS)
+    }
+
+    @Test
+    fun `when post-logon notice is printed before the mobile confirmation OK, then return SUCCESS`() {
+        givenSteamCmdOutputs(
+            "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +
+                "This account is protected by a Steam Guard mobile authenticator.\n" +
+                "Waiting for confirmation...Waiting for compat in post-logon took: 0.012115sOK",
+        )
+
+        val result = loginService.login(USERNAME, PASSWORD, null)
+
+        assertThat(result.result).isEqualTo(SteamLoginResult.SUCCESS)
+    }
+
+    @Test
     fun `when email Steam Guard code is required, then return CODE_REQUIRED with EMAIL type`() {
         givenSteamCmdOutputs(
             "Logging in user '$USERNAME' [U:1:0] to Steam Public...\n" +

@@ -5,6 +5,7 @@ import cz.forgottenempire.servermanager.api.model.SteamLoginResult
 import cz.forgottenempire.servermanager.common.PathsFactory
 import cz.forgottenempire.servermanager.common.ProcessFactory
 import cz.forgottenempire.servermanager.steamcmd.SteamCmdParameters
+import cz.forgottenempire.servermanager.steamcmd.removePostLogonNotice
 import org.apache.commons.io.FileUtils
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -69,7 +70,7 @@ class SteamLoginService(
     }
 
     private fun classifyOutput(output: String, username: String, password: String): SteamLoginServiceResult {
-        val lower = output.lowercase()
+        val lower = removePostLogonNotice(output).lowercase()
 
         if (lower.contains("to steam public...ok") || lower.contains("waiting for confirmation...ok")) {
             authService.saveCredentials(username, password)
